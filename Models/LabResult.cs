@@ -13,6 +13,8 @@ public sealed record LabResult
     public string RefRange { get; init; } = string.Empty;
     public string Status { get; init; } = "Final";
     public string? ReportUri { get; init; }
+    public Guid? CorrectionOfResultId { get; init; }
+    public string CorrectionReason { get; init; } = string.Empty;
     public string Hash { get; init; } = string.Empty;
     public DateTimeOffset RecordedAt { get; init; } = DateTimeOffset.UtcNow;
 }

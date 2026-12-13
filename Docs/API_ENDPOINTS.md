@@ -1,434 +1,212 @@
-# FydaHealth API Documentation
+# FydaHealth API Endpoints — Dev 3 (Intake, Clinical Records, Laboratory, FHIR)
 
-## Overview
+Canonical v1 paths start with `/api/v1`; FHIR starts at `/fhir/R4`. Operational check:
+`GET /health` → `200 {"status":"ok"}`.
 
-FydaHealth is an ASP.NET Core Web API for centralized healthcare records. The current implementation uses a dependency-injection-managed in-memory store. Data is shared by all requests while the application is running and is lost when the process stops.
+Conventions (from the endpoint list):
 
-Base URL during local development:
+- **Consent = Yes** endpoints require the right role, the right facility, and a valid
+  patient consent for that facility (FR-420). See *Actor, role, facility and consent*.
+- Patients only ever see their own data (no patient-facing Dev 3 endpoint exists;
+  portal reads belong to Dev 5 and consume `GET /patients/{patientId}/history` data
+  shapes via its own module).
+- **A Fayda ID (FAN) never appears in a URL** — URLs end up in logs. Patients are
+  addressed by internal `patientId` (Guid) in paths; a FAN may only be sent in a
+  request **body** (e.g. intake) where it is matched against the stored patient.
+- Clinical records have **no PUT or DELETE**. Corrections are new entries: addenda
+  for findings (FR-404) and new linked results for lab values (FR-413).
+- Enums serialize as strings (`Open`, `InQueue`, `AwaitingDoctor`, `Closed`, …).
+- Errors are RFC 7807 problem details: `400` validation, `403` role/facility/consent,
+  `404` unknown patient/visit/entry/order/result/attachment, `409` state conflicts
+  (duplicate result, sealed visit, already sealed/corrected, duplicate Fayda ID).
+- Successful responses use the legacy envelope `{"success":true,"data":…}`.
+  FHIR endpoints return bare FHIR resources/Bundles (`application/fhir+json`).
 
-```text
-http://localhost:5150
-```
+## Actor, role, facility and consent (Dev 1/2 integration seam)
 
-All successful responses use the following envelope:
+Dev 1 (identity/consent) and Dev 2 (staff/facilities) are not merged into this branch,
+so the caller is resolved per request in `Common/ActorContext.cs`, in this order:
 
-```json
-{
-  "success": true,
-  "message": null,
-  "data": {}
-}
-```
+1. JWT claims when a principal exists (`sub`, `role`, `facility_id`, …).
+2. Dev headers: `X-Actor-Id` (or `X-User-Id`/`X-Staff-Id`/`X-Doctor-Id`/…), `X-Role`,
+   `X-Facility-Id`, `X-Consent` (`true`/`false`), `X-Otp-Verified` (`true`/`false`).
+3. Identity/consent fields in the request body (`authorId`, `doctorId`, `nurseId`,
+   `technicianId`, `consentGranted` (nullable), `otpVerified` (nullable), `otpCode`).
 
-Error responses are returned as RFC 7807 problem details by the exception middleware:
+Rules enforced in `ClinicalRecordsService` on every Consent = Yes endpoint:
 
-```json
-{
-  "type": "https://httpstatuses.io/404",
-  "title": "Encounter not found.",
-  "status": 404,
-  "traceId": "..."
-}
-```
+- **Role**: an explicitly supplied role outside the endpoint's allowed set → `403`.
+  Role spellings are normalised (`LabTechnician` = `LaboratoryTechnician` = `lab tech`, …).
+- **Facility**: `X-Facility-Id` (or the body's facility) must match the visit's facility
+  → otherwise `403`. Super admin is exempt from facility scope (audited instead).
+- **Consent**, checked fresh each request (FR-905), in precedence order:
+  1. A `PatientConsent` record for (patient, facility) in the store is authoritative:
+     active → granted; revoked/expired → **denied even if the caller asserts consent**.
+  2. Otherwise the caller's assertion (header or `consentGranted` body field) applies;
+     an explicit `false` beats a header `true` (fail closed on conflict).
+  3. No information at all → legacy dev mode (allowed, still audited) so the module can
+     run before Dev 1 merges. Set `"Authorization": { "FailClosed": true }` in
+     `appsettings.json` in integrated deployments and unknown role/consent/OTP becomes
+     a `403` — this is the switch to flip when Dev 1's consent check is wired in.
+- **OTP/Fayda at intake (FR-414)**: `faydaId` in the body must match the patient's stored
+  Fayda ID (`403` on mismatch); `otpVerified:false` / `X-Otp-Verified:false` without an
+  `otpCode` → `403`. The visit stamps `faydaVerified`, `otpVerified`, `consentVerified`.
+- Every read/write of patient data appends a hash-chained audit entry (FR-105/FR-901);
+  audit resources use internal Guids only, never a FAN.
 
-## Swagger
+## Intake
 
-Swagger is enabled in every hosting environment.
+| Method | Endpoint | Who | Consent | Requirements |
+|---|---|---|---|---|
+| POST | `/api/v1/patients` | Nurse | — | registration seam until Dev 1 merges (FR-109 base data; `409` on duplicate Fayda ID) |
+| GET | `/api/v1/patients/{patientId}` | Nurse, Doctor, Lab technician, Pharmacist, Super admin | — | patient lookup by internal id |
+| GET | `/api/v1/patients/{patientId}/facility-history?facilityId=` | Nurse, Doctor | Yes | FR-414, FR-415 |
+| POST | `/api/v1/intake/visits` | Nurse, Doctor | Yes | FR-401, FR-414, FR-415, FR-416, FR-420 |
+| POST | `/api/v1/visits/{visitId}/vitals` | Nurse, Doctor | Yes | FR-405, FR-417 |
+| POST | `/api/v1/visits/{visitId}/route` | Nurse | Yes | FR-416, FR-418 |
+| GET | `/api/v1/doctors/me/queue` | Doctor | Yes* | FR-418 |
+| GET | `/api/v1/doctors/{doctorId}/queue` | Doctor (own queue only) | Yes* | FR-418 |
 
-- Swagger UI: `GET /swagger`
-- OpenAPI document: `GET /swagger/v1/swagger.json`
+\* Queues/worklists filter out patients whose consent is denied rather than failing
+the whole list; a doctor asking for another doctor's queue gets `403`.
 
-The Swagger document includes XML comments, API metadata, and a JWT Bearer security definition. Authentication is documented but not currently enforced because the scaffold does not yet include authentication middleware or an identity provider.
+- `GET …/facility-history` is read-only: `exists:false` (with `historyId:null`) means
+  intake must create the history. `facilityId` defaults to the caller's facility header.
+- `POST /intake/visits` body: `patientId` **or** `faydaId` (body only), `facilityId`,
+  `reason` (required), optional `doctorId` (pre-chosen), `otpCode`/`otpVerified`,
+  `consentGranted`. Creates the (patient, facility) history only if none exists
+  (FR-415; response `isNewFacilityHistory` + `facilityHistoryId`), each facility keeps
+  its own history (FR-420). Returns `201` with the visit.
+- `POST …/vitals` accepts `weightKg`, `heightCm`, `bpSystolic`/`bpDiastolic` **or**
+  `bloodPressure:"120/80"`, `temperatureC`, `pulseBpm`, `oxygenSaturationPct`
+  (aliases `weight`, `height`, `temperature`, `pulse`, `oxygen`/`spo2` also work).
+  Ranges are validated (e.g. SpO₂ ≤ 100, systolic > diastolic) → `400`.
+- `POST …/route` sets the chosen doctor, moves the visit to `InQueue`, stamps
+  `routedAt`/router, and records a doctor notification event (Dev 5 owns delivery).
 
-## Patient Endpoints
+Visit status flow: `Open` → routing → `InQueue` → all lab orders done → `AwaitingDoctor`
+→ seal → `Closed`. A doctor may also be pre-chosen at intake (FR-416).
 
-### Create a patient
+## Clinical records
+
+| Method | Endpoint | Who | Consent | Requirements |
+|---|---|---|---|---|
+| GET | `/api/v1/visits/{visitId}` | Nurse, Doctor, Lab technician | Yes | FR-401 (visit + vitals + entries + lab + attachments) |
+| POST | `/api/v1/visits/{visitId}/entries` | Doctor | Yes | FR-402, FR-403, FR-405 |
+| POST | `/api/v1/entries/{entryId}/addenda` | Doctor | Yes | FR-404 |
+| POST | `/api/v1/visits/{visitId}/seal` | Doctor (visit's doctor) | Yes | FR-403 |
+| GET | `/api/v1/patients/{patientId}/history?from=&to=&facility=&type=&author=&page=&pageSize=` | Nurse, Doctor, Lab technician, Super admin (audited) | Yes | FR-406, FR-407, FR-420 |
+| POST | `/api/v1/visits/{visitId}/attachments` | Doctor, Lab technician | Yes | FR-409 |
+| GET | `/api/v1/attachments/{attachmentId}` | Doctor, Lab technician | Yes | FR-409 |
+
+- Entry body: `type`, `content`, optional `diagnosisCode` (ICD-10, validated and
+  normalised to upper-case, e.g. `j06.9` → `J06.9`; invalid → `400`), `diagnosisDescription`,
+  `allergies[]`, `procedures[]`, `authorId`, `facilityId`. At least one of content /
+  diagnosis / allergies / procedures is required. Each entry is stamped with author,
+  facility and trusted time and hash-chained to the previous entry (FR-403/FR-405);
+  there is no edit/delete path.
+- Addenda link to the original entry and never modify it (FR-404). Addenda are still
+  accepted after sealing; new entries, vitals, lab orders/results and attachments are
+  refused with `409` once sealed.
+- `POST …/seal` (body optional: `sealedBy`) seals the visit; only the visit's assigned
+  doctor may seal; sealing twice → `409`.
+- History returns paged items (`recordType` = entry type / `Addendum` / `LabResult` /
+  `Vitals`) across facilities, filterable by date range, `facility`, `type` and `author`
+  (FR-406/FR-407). When consent records exist, only actively-consented facilities are
+  returned unless the caller asserts a fresh grant; asking explicitly for a
+  non-consented `facility` → `403`. Super admin reads are audited as
+  `SuperAdminHistoryRead`. **Dev 4/5 note:** allergies for prescription checks live on
+  `Diagnosis` entries (`allergies[]`); visits/history for the portal are the `VisitDto`
+  and history-item shapes above.
+- Attachments: `multipart/form-data` with field `file` (optional `uploadedBy`), max
+  10 MB, stored once with its SHA-256; download returns the exact bytes. No update/delete.
+
+## Laboratory
+
+| Method | Endpoint | Who | Consent | Requirements |
+|---|---|---|---|---|
+| POST | `/api/v1/visits/{visitId}/lab-orders` | Doctor (visit's doctor) | Yes | FR-419 |
+| GET | `/api/v1/lab-orders?status=` | Lab technician | Yes* | FR-419 |
+| GET | `/api/v1/visits/{visitId}/lab-results` | Doctor, Lab technician | Yes | FR-419 |
+| POST | `/api/v1/lab-orders/{orderId}/results` | Lab technician | Yes | FR-411, FR-412, FR-419 |
+| POST | `/api/v1/lab-results/{resultId}/corrections` | Lab technician | Yes | FR-413 |
+
+- A lab technician **cannot open a visit** (intake refuses the role — FR-411) and a
+  doctor cannot submit a result. Submitting a result stamps technician/facility/time,
+  completes the order, notifies the ordering doctor, and **never modifies doctor
+  entries** (FR-412). A second result for the same order → `409`; use a correction.
+- Corrections create a **new** result with `correctionOfResultId` + `reason`; the
+  original is preserved and reported with `isSuperseded:true`. Correcting an already
+  corrected result → `409` (correct the latest instead). Corrections are accepted even
+  on sealed visits (they are addenda-like); new results are not.
+
+## FHIR R4 (later stage, Dev 3)
+
+Base `/fhir/R4` (the bare `/fhir/…` aliases from the endpoint table also work).
+Resource ids are internal Guids; `?patient=` takes an internal patient id, never a FAN.
+
+| Method | Endpoint | Who | Consent | Source |
+|---|---|---|---|---|
+| GET | `/fhir/R4/Patient/{id}` | System integration, Super admin | Yes | patient record (Fayda ID only inside the body's `identifier`) |
+| GET | `/fhir/R4/Encounter?patient=` | System integration, Super admin | Yes | visits (`Open`/`InQueue`→`arrived`/`in-progress`, `Closed`→`finished`) |
+| GET | `/fhir/R4/Observation?patient=` | System integration, Super admin | Yes | vitals as LOINC Observations + lab results as laboratory Observations |
+| GET | `/fhir/R4/MedicationRequest?patient=` | System integration, Super admin | Yes | empty Bundle until Dev 4 prescriptions are merged |
+| GET | `/fhir/R4/MedicationDispense?patient=` | System integration, Super admin | Yes | empty Bundle until Dev 4 dispenses are merged |
+
+Searches return a `Bundle` (`total`, self `link`, `entry[].resource`).
+
+## Legacy routes (kept working, superseded by `/api/v1` above)
+
+`POST /api/encounters`, `POST|GET /api/encounters/{id}/notes`, `GET /api/notes/{id}`,
+`POST|GET /api/notes/{id}/addenda`, `POST /api/encounters/{id}/lab-orders`,
+`GET /api/lab-orders`, `POST /api/lab-orders/{id}/results`, `POST /api/lab-orders/{id}/cancel`,
+`GET /api/records/search`, `GET /api/audit-logs…`. These call the same service without an
+actor context (trusted internal calls) and exist for the pre-existing tests/clients.
+
+## Request/response examples
+
+Open a visit (nurse, Fayda + OTP verified at intake, consent asserted):
 
 ```http
-POST /api/patients
+POST /api/v1/intake/visits
+X-Actor-Id: nurse-1
+X-Role: Nurse
+X-Facility-Id: facility-1
+X-Consent: true
+X-Otp-Verified: true
 Content-Type: application/json
-```
 
-Request:
+{"patientId":"<guid>","faydaId":"FAYDA-00000001","facilityId":"facility-1","reason":"fever","doctorId":"doctor-1"}
+```
 
 ```json
-{
-  "faydaId": "FAYDA-00000001",
-  "fullName": "Test Patient",
-  "dateOfBirth": "1990-01-01",
-  "sex": "Other",
-  "phone": "+251911123456",
-  "region": "Addis Ababa"
-}
+{"success":true,"data":{"visitId":"<guid>","patientId":"<guid>","facilityId":"facility-1","doctorId":"doctor-1","reason":"fever","status":"Open","isNewFacilityHistory":true,"faydaVerified":true,"otpVerified":true,"consentVerified":true}}
 ```
 
-Returns `201 Created` with a `PatientDto`. Fayda IDs must be unique. A duplicate Fayda ID returns `409 Conflict`.
-
-### List patients
+Record a coded diagnosis entry (doctor):
 
 ```http
-GET /api/patients
+POST /api/v1/visits/<visitId>/entries
+X-Actor-Id: doctor-1
+X-Role: Doctor
+X-Facility-Id: facility-1
+X-Consent: true
+
+{"type":"Diagnosis","diagnosisCode":"J06.9","diagnosisDescription":"Acute URI","allergies":["penicillin"]}
 ```
 
-Returns patients sorted by full name.
-
-### Get a patient
-
-```http
-GET /api/patients/{id}
-```
-
-Returns `404 Not Found` when the patient does not exist.
-
-## Encounter Endpoints
-
-The original scaffold did not contain an encounter module. The following minimal endpoint provides the required encounter integration point for notes and laboratory orders.
-
-### Create an encounter
-
-```http
-POST /api/encounters
-Content-Type: application/json
-```
-
-Request:
-
-```json
-{
-  "patientId": "00000000-0000-0000-0000-000000000000",
-  "doctorId": "doctor-1",
-  "facilityId": "facility-1"
-}
-```
-
-An encounter starts in the `Open` state.
-
-Possible encounter states:
-
-- `Open` — accepts clinical notes and laboratory orders.
-- `AwaitingDoctor` — all laboratory work is complete or cancelled and the doctor can review it.
-- `Closed` — no further laboratory orders are accepted.
-
-## Clinical Notes
-
-A clinical note is represented internally as a `ClinicalEntry`. Notes are append-only. There are no update or delete endpoints.
-
-### Create a clinical note
-
-```http
-POST /api/encounters/{id}/notes
-Content-Type: application/json
-```
-
-Request:
-
-```json
-{
-  "type": "Progress",
-  "content": "Patient reports improved symptoms.",
-  "authorId": "doctor-1",
-  "facilityId": "facility-1"
-}
-```
-
-Returns `201 Created`.
-
-Each note includes:
-
-- `entryId`
-- `encounterId`
-- `type`
-- `content`
-- `authorId`
-- `facilityId`
-- `createdAt`
-- `prevHash`
-- `hash`
-
-`prevHash` references the previous clinical-entry hash. The note hash is generated with SHA-256 from deterministic field serialization.
-
-### Retrieve notes for an encounter
-
-```http
-GET /api/encounters/{id}/notes
-```
-
-Notes are returned in creation order. The encounter must exist.
-
-### Retrieve an individual note
-
-```http
-GET /api/notes/{id}
-```
-
-Returns `404 Not Found` when the note does not exist.
-
-## Addenda
-
-An addendum corrects or supplements a clinical entry without changing the original note. Addenda are also append-only.
-
-### Create an addendum
-
-```http
-POST /api/notes/{id}/addenda
-Content-Type: application/json
-```
-
-Request:
-
-```json
-{
-  "content": "The medication dosage was entered incorrectly. The correct dosage is 10 mg.",
-  "authorId": "doctor-1",
-  "facilityId": "facility-1"
-}
-```
-
-Returns `201 Created`.
-
-The original note remains unchanged.
-
-### Retrieve addenda for a note
-
-```http
-GET /api/notes/{id}/addenda
-```
-
-Returns addenda in creation order and returns `404 Not Found` if the target note does not exist.
-
-## Laboratory Endpoints
-
-### Create a laboratory order
-
-```http
-POST /api/encounters/{encounterId}/lab-orders
-Content-Type: application/json
-```
-
-Request:
-
-```json
-{
-  "doctorId": "doctor-1",
-  "test": "Complete Blood Count"
-}
-```
-
-The doctor must match the doctor assigned to the encounter. A mismatch returns `403 Forbidden`.
-
-An order starts with status `Ordered`.
-
-### Retrieve the laboratory worklist
-
-```http
-GET /api/lab-orders?status=Ordered
-```
-
-The `status` query parameter is optional. Supported values are:
-
-- `Ordered`
-- `Completed`
-- `Cancelled`
-
-Without a status filter, all laboratory orders are returned in order of creation.
-
-### Submit a laboratory result
-
-```http
-POST /api/lab-orders/{orderId}/results
-Content-Type: application/json
-```
-
-Request:
-
-```json
-{
-  "technicianId": "technician-1",
-  "value": "Normal",
-  "unit": "mg/dL",
-  "refRange": "70-100",
-  "reportUri": "https://reports.example.test/lab/123"
-}
-```
-
-Returns `201 Created`.
-
-A laboratory result contains the order, encounter, doctor, technician, test, result value, unit, reference range, report URI, timestamp, and SHA-256 hash.
-
-Only one result can be submitted for an order. A second submission returns `409 Conflict`.
-
-Submitting a result:
-
-1. Verifies that the order exists.
-2. Rejects cancelled orders.
-3. Rejects duplicate results.
-4. Creates an immutable result.
-5. Changes the order to `Completed`.
-6. Changes the encounter to `AwaitingDoctor` when every order for that encounter is completed or cancelled.
-
-### Cancel a laboratory order
-
-```http
-POST /api/lab-orders/{orderId}/cancel?actor=doctor-1
-```
-
-Only orders in the `Ordered` state can be cancelled. A completed or already cancelled order returns `409 Conflict`.
-
-## Audit Logs
-
-Audit logs are append-only and cannot be changed or deleted through the API.
-
-Each audit entry includes:
-
-- `auditId`
-- `actor`
-- `action`
-- `resource`
-- `timestamp`
-- `ip`
-- `result`
-- `prevHash`
-- `hash`
-
-Audit writes are protected by the shared store lock. This prevents concurrent requests from producing broken hash chains.
-
-### List and filter audit logs
-
-```http
-GET /api/audit-logs
-GET /api/audit-logs/search
-```
-
-Supported query parameters:
-
-- `actor`
-- `action`
-- `resource`
-- `from`
-- `to`
-- `result`
-- `page`
-- `pageSize`
-
-Example:
-
-```http
-GET /api/audit-logs/search?actor=doctor-1&action=ClinicalEntryCreated&page=1&pageSize=25
-```
-
-Dates must be valid ISO-8601 date-time values. `from` cannot be later than `to`. Page sizes must be between 1 and 100.
-
-### Retrieve one audit log
-
-```http
-GET /api/audit-logs/{id}
-```
-
-### Verify the audit chain
-
-```http
-GET /api/audit-logs/verify
-```
-
-Returns `true` when every audit record points to the preceding record and every stored hash matches the deterministic SHA-256 calculation.
-
-## Patient History and Record Search
-
-### Patient history by Fayda ID
-
-```http
-GET /api/patients/{faydaId}/history?page=1&pageSize=50
-```
-
-Returns clinical entries, addenda, and laboratory results associated with the patient's encounters. Results are sorted newest first.
-
-An unknown Fayda ID returns `404 Not Found`.
-
-### Search records
-
-```http
-GET /api/records/search
-```
-
-Supported filters:
-
-- `faydaId`
-- `encounterId`
-- `facilityId`
-- `authorId`
-- `recordType`
-- `from`
-- `to`
-- `page`
-- `pageSize`
-
-Supported record types:
-
-- `ClinicalEntry`
-- `Note`
-- `Addendum`
-- `LabResult`
-
-Example:
-
-```http
-GET /api/records/search?faydaId=FAYDA-00000001&facilityId=facility-1&recordType=ClinicalEntry&page=1&pageSize=20
-```
-
-Search results contain:
-
-```json
-{
-  "recordType": "ClinicalEntry",
-  "recordId": "00000000-0000-0000-0000-000000000000",
-  "encounterId": "00000000-0000-0000-0000-000000000000",
-  "facilityId": "facility-1",
-  "authorId": "doctor-1",
-  "createdAt": "2026-01-01T10:00:00Z",
-  "record": {}
-}
-```
-
-Results are sorted by creation time descending and then record ID. Pagination is applied after sorting.
-
-## Validation and HTTP Status Codes
-
-| Status | Meaning |
-| --- | --- |
-| `200 OK` | Successful retrieval, search, verification, or cancellation. |
-| `201 Created` | A patient, encounter, note, addendum, lab order, or lab result was created. |
-| `400 Bad Request` | Required data is missing, IDs are invalid, dates are invalid, or pagination is invalid. |
-| `403 Forbidden` | The requested doctor is not assigned to the encounter. |
-| `404 Not Found` | The referenced patient, encounter, note, lab order, or audit record does not exist. |
-| `409 Conflict` | Duplicate Fayda ID/result or invalid state transition. |
-| `500 Internal Server Error` | An unexpected server error. Internal exception details are not returned. |
-
-## Security and Integration Limitations
-
-The current scaffold contains permission and role constants, but it does not contain:
-
-- JWT authentication middleware
-- A staff/user directory
-- Doctor or laboratory-technician identity verification
-- Facility-scope authorization handlers
-- Consent records or consent validation
-
-For this reason, the current implementation records supplied actor, author, doctor, technician, and facility identifiers but does not claim to authenticate or authorize them. These are integration points for the existing authorization layer when it is added.
-
-Cross-facility consent enforcement is also not implemented because no consent model or service exists in the scaffold.
-
-## Running the API
+Refused cases return problem details, e.g. lab technician opening a visit → `403`,
+explicit consent refusal → `403`, entry after sealing → `409`,
+`GET /api/v1/patients/FAYDA-00000001/history` → `404` by design (no FAN in URLs).
+
+## Run and test
 
 ```powershell
-dotnet run --project FydaHealth.Api.csproj
-```
-
-Open `http://localhost:5150/swagger`.
-
-## Running Tests
-
-```powershell
+dotnet run --launch-profile http          # http://localhost:5211, Swagger in Development
 dotnet test Tests/FydaHealth.Api.Tests.csproj
 ```
 
-The test project verifies note/addendum preservation, duplicate laboratory result prevention, encounter status transitions, search filters, and concurrent audit-chain writes.
+Data is in-memory (`InMemoryStore` singleton); restarting clears patients, visits,
+consents and audit. Dev 1 consent records can be seeded as `PatientConsent` rows by
+that module once merged; Dev 5 notifications/audit endpoints can read the
+`ClinicalNotification` events and hash-chained `AuditLog` already recorded here.
