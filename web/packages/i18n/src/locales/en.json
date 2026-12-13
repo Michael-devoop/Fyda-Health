@@ -1,0 +1,16 @@
+{
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "am": "አማርኛ"
+  },
+  "common": {
+    "appName": "Fyda Health",
+    "home": "Home",
+    "login": "Sign in"
+  },
+  "calendar": {
+    "gregorian": "Gregorian",
+    "ethiopian": "Ethiopian"
+  }
+}

@@ -4,3 +4,6 @@ obj/
 *.user
 *.suo
 appsettings.*.local.json
+node_modules/
+dist/
+.env
