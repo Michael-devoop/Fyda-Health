@@ -1,6 +1,7 @@
 using FydaHealth.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using FydaHealth.Api.Modules.Facilities.Services;
+using FydaHealth.Api.Modules.Staff.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register Services
 builder.Services.AddScoped<IFacilityService, FacilityService>();
+builder.Services.AddScoped<IStaffService, StaffService>();
 
 var app = builder.Build();
 
