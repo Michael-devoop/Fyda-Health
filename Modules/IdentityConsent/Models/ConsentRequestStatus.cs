@@ -6,6 +6,8 @@ public enum ConsentRequestStatus
     Completing,
     AwaitingPatientApproval,
     Approving,
+    PendingOtp,
+    VerifyingOtp,
     Approved,
     Declined,
     Failed

@@ -11,4 +11,9 @@ public sealed class CreateConsentRequestDTO
     [Required]
     [StringLength(200)]
     public required string Purpose { get; init; }
+
+    [RegularExpression(@"^\d{12,19}$", ErrorMessage = "Fayda ID must be 12 to 19 digits.")]
+    public string? FaydaId { get; init; }
+
+    public bool Standing { get; init; }
 }

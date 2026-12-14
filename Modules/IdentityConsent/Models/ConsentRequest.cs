@@ -15,4 +15,7 @@ public sealed record ConsentRequest(
     ConsentRequestStatus Status,
     FaydaIdentity? Identity = null,
     string? ApprovalTokenHash = null,
-    DateTimeOffset? ApprovalExpiresAt = null);
+    DateTimeOffset? ApprovalExpiresAt = null,
+    Guid? PatientId = null,
+    Guid? OtpChallengeId = null,
+    bool Standing = false);

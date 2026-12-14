@@ -18,6 +18,15 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
         }
     }
 
+    public Task<ConsentRequest?> GetAsync(Guid requestId, CancellationToken cancellationToken = default)
+    {
+        lock (_sync)
+        {
+            _requests.TryGetValue(requestId, out var request);
+            return Task.FromResult(request);
+        }
+    }
+
     public Task<ConsentRequest?> TryBeginCompletionAsync(Guid requestId, string state, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         lock (_sync)
@@ -88,6 +97,41 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 Status = ConsentRequestStatus.Approving
             };
             return Task.FromResult<ConsentRequest?>(request);
+        }
+    }
+
+    public Task<ConsentRequest?> TryBeginOtpVerificationAsync(Guid requestId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        lock (_sync)
+        {
+            if (!_requests.TryGetValue(requestId, out var request) ||
+                request.Status != ConsentRequestStatus.PendingOtp ||
+                request.ExpiresAt <= now ||
+                request.PatientId is null ||
+                request.OtpChallengeId is null)
+            {
+                return Task.FromResult<ConsentRequest?>(null);
+            }
+
+            _requests[requestId] = request with { Status = ConsentRequestStatus.VerifyingOtp };
+            return Task.FromResult<ConsentRequest?>(request);
+        }
+    }
+
+    public Task<bool> FinishOtpAsync(Guid requestId, bool approved, CancellationToken cancellationToken = default)
+    {
+        lock (_sync)
+        {
+            if (!_requests.TryGetValue(requestId, out var request) || request.Status != ConsentRequestStatus.VerifyingOtp)
+            {
+                return Task.FromResult(false);
+            }
+
+            _requests[requestId] = request with
+            {
+                Status = approved ? ConsentRequestStatus.Approved : ConsentRequestStatus.Failed
+            };
+            return Task.FromResult(true);
         }
     }
 
