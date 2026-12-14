@@ -1,11 +1,14 @@
 using FydaHealth.Api.Modules.Administration.DTOs;
 using FydaHealth.Api.Modules.Administration.Services;
 using Microsoft.AspNetCore.Mvc;
+using FaydHealth.Api.Shared.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FydaHealth.Api.Modules.Administration.Controllers;
 
 [ApiController]
 [Route("api/v1/admin")]
+[Authorize(Roles = AuthorizationRoles.Admin)]
 public class AdminController(IAdminService adminService) : ControllerBase
 {
     /// <summary>Get all system policies (FR-804).</summary>
@@ -22,17 +25,17 @@ public class AdminController(IAdminService adminService) : ControllerBase
     [ProducesResponseType(typeof(PolicyDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PolicyDto>> UpdatePolicy(
-        string policyName, 
-        [FromBody] UpdatePolicyRequest request, 
+        string policyName,
+        [FromBody] UpdatePolicyRequest request,
         CancellationToken cancellationToken)
     {
-        // TODO: Get real Admin ID from Auth token when Dev 1 finishes
-        string adminId = "SYS-ADMIN-01"; 
+        // Get the real admin ID from the JWT token
+        var adminId = User.GetUserId()?.ToString() ?? "UNKNOWN";
 
         var (policy, error) = await adminService.UpdatePolicyAsync(policyName, request, adminId, cancellationToken);
 
         if (error == "NOT_FOUND") return NotFound(new { message = "Policy not found." });
-        
+
         return Ok(policy);
     }
 }

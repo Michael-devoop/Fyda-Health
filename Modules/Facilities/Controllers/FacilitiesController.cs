@@ -1,41 +1,48 @@
 using FydaHealth.Api.Modules.Facilities.DTOs;
 using FydaHealth.Api.Modules.Facilities.Services;
 using Microsoft.AspNetCore.Mvc;
+using FaydHealth.Api.Shared.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FydaHealth.Api.Modules.Facilities.Controllers;
 
 [ApiController]
-[Route("api/v1/facilities")] // Notice the /v1/ as per the new API docs!
+[Route("api/v1/facilities")]
 public class FacilitiesController(IFacilityService facilityService) : ControllerBase
 {
-    /// <summary>
-    /// Register a new facility. Starts as Pending.
-    /// </summary>
+    /// <summary>Register a new facility. Starts as Pending. (Public)</summary>
     [HttpPost]
     [ProducesResponseType(typeof(FacilityDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<FacilityDto>> Register(
-        [FromBody] CreateFacilityRequest request, 
+        [FromBody] CreateFacilityRequest request,
         CancellationToken cancellationToken)
     {
         var (facility, error) = await facilityService.RegisterFacilityAsync(request, cancellationToken);
 
         if (error == "DUPLICATE_LICENSE")
-        {
             return BadRequest(new { message = "A facility with this license number already exists." });
-        }
 
         return CreatedAtAction(nameof(Register), new { id = facility!.FacilityId }, facility);
     }
-        /// <summary>
-    /// Super Admin approves a pending facility.
-    /// </summary>
+
+    /// <summary>Super Admin: list all facilities.</summary>
+    [HttpGet]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
+    [ProducesResponseType(typeof(IReadOnlyList<FacilityDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<FacilityDto>>> GetAll(CancellationToken cancellationToken)
+    {
+        var facilities = await facilityService.GetAllFacilitiesAsync(cancellationToken);
+        return Ok(facilities);
+    }
+
+    /// <summary>Super Admin approves a pending facility.</summary>
     [HttpPost("{id:guid}/approve")]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
     [ProducesResponseType(typeof(FacilityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FacilityDto>> Approve(Guid id, CancellationToken cancellationToken)
     {
-        // TODO: Add [Authorize(Roles = "SuperAdmin")] when Dev 1 finishes Auth
         var (facility, error) = await facilityService.ApproveFacilityAsync(id, cancellationToken);
 
         return error switch
@@ -46,13 +53,15 @@ public class FacilitiesController(IFacilityService facilityService) : Controller
         };
     }
 
-    /// <summary>
-    /// Super Admin rejects a pending facility with a reason.
-    /// </summary>
+    /// <summary>Super Admin rejects a pending facility with a reason.</summary>
     [HttpPost("{id:guid}/reject")]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
     [ProducesResponseType(typeof(FacilityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<FacilityDto>> Reject(Guid id, [FromBody] RejectFacilityRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<FacilityDto>> Reject(
+        Guid id,
+        [FromBody] RejectFacilityRequest request,
+        CancellationToken cancellationToken)
     {
         var (facility, error) = await facilityService.RejectFacilityAsync(id, request.Reason, cancellationToken);
 
@@ -64,22 +73,34 @@ public class FacilitiesController(IFacilityService facilityService) : Controller
         };
     }
 
-    /// <summary>
-    /// Super Admin suspends or reinstates a facility.
-    /// </summary>
+    /// <summary>Super Admin suspends a verified facility.</summary>
     [HttpPost("{id:guid}/suspend")]
-    [HttpPost("{id:guid}/reinstate")]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
     [ProducesResponseType(typeof(FacilityDto), StatusCodes.Status200OK)]
-    public async Task<ActionResult<FacilityDto>> ChangeStatus(Guid id, [FromQuery] string status, CancellationToken cancellationToken)
+    public async Task<ActionResult<FacilityDto>> Suspend(Guid id, CancellationToken cancellationToken)
     {
-        // Because we have two routes pointing here, we determine status by URL or query
-        // Swagger will show 'status' as a parameter. Use "Suspended" or "Verified".
-        var (facility, error) = await facilityService.ChangeFacilityStatusAsync(id, status, cancellationToken);
+        var (facility, error) = await facilityService.SuspendFacilityAsync(id, cancellationToken);
 
         return error switch
         {
             "NOT_FOUND" => NotFound(new { message = "Facility not found." }),
-            "INVALID_STATUS" => BadRequest(new { message = "Status must be 'Suspended' or 'Verified'." }),
+            "NOT_VERIFIED" => BadRequest(new { message = "Only verified facilities can be suspended." }),
+            _ => Ok(facility)
+        };
+    }
+
+    /// <summary>Super Admin reinstates a suspended facility.</summary>
+    [HttpPost("{id:guid}/reinstate")]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
+    [ProducesResponseType(typeof(FacilityDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<FacilityDto>> Reinstate(Guid id, CancellationToken cancellationToken)
+    {
+        var (facility, error) = await facilityService.ReinstateFacilityAsync(id, cancellationToken);
+
+        return error switch
+        {
+            "NOT_FOUND" => NotFound(new { message = "Facility not found." }),
+            "NOT_SUSPENDED" => BadRequest(new { message = "Only suspended facilities can be reinstated." }),
             _ => Ok(facility)
         };
     }

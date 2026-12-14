@@ -1,6 +1,8 @@
 using FydaHealth.Api.Modules.Staff.DTOs;
 using FydaHealth.Api.Modules.Staff.Services;
 using Microsoft.AspNetCore.Mvc;
+using FaydHealth.Api.Shared.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FydaHealth.Api.Modules.Staff.Controllers;
 
@@ -10,6 +12,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 {
     /// <summary>Facility Admin adds a new staff member.</summary>
     [HttpPost("facilities/{facilityId:guid}/staff")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status201Created)]
     public async Task<ActionResult<StaffDto>> AddStaff(Guid facilityId, [FromBody] CreateStaffRequest request, CancellationToken cancellationToken)
     {
@@ -26,6 +29,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 
     /// <summary>Get all staff for a facility, optionally filtered by status.</summary>
     [HttpGet("facilities/{facilityId:guid}/staff")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(IReadOnlyList<StaffDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<StaffDto>>> GetStaff(Guid facilityId, [FromQuery] string? status, CancellationToken cancellationToken)
     {
@@ -35,6 +39,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 
     /// <summary>Super Admin verifies (approves/rejects) a staff member.</summary>
     [HttpPost("staff/{staffId:guid}/verify")]
+    [Authorize(Roles = AuthorizationRoles.Admin)]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<StaffDto>> VerifyStaff(Guid staffId, [FromBody] VerifyStaffRequest request, CancellationToken cancellationToken)
     {
@@ -48,8 +53,9 @@ public class StaffController(IStaffService staffService) : ControllerBase
         };
     }
 
-        /// <summary>Get a single staff member by ID.</summary>
+    /// <summary>Get a single staff member by ID.</summary>
     [HttpGet("staff/{staffId:guid}")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StaffDto>> GetStaffById(Guid staffId, CancellationToken cancellationToken)
@@ -61,6 +67,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 
     /// <summary>Facility Admin updates staff profile details.</summary>
     [HttpPut("staff/{staffId:guid}")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<StaffDto>> UpdateStaff(Guid staffId, [FromBody] UpdateStaffRequest request, CancellationToken cancellationToken)
     {
@@ -71,6 +78,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 
     /// <summary>Update a staff member's role (FR-305).</summary>
     [HttpPut("staff/{staffId:guid}/roles")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<StaffDto>> UpdateStaffRoles(Guid staffId, [FromBody] UpdateStaffRolesRequest request, CancellationToken cancellationToken)
     {
@@ -85,6 +93,7 @@ public class StaffController(IStaffService staffService) : ControllerBase
 
     /// <summary>Deactivate a staff member without deleting their records (FR-306).</summary>
     [HttpPost("staff/{staffId:guid}/deactivate")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
     [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<StaffDto>> DeactivateStaff(Guid staffId, CancellationToken cancellationToken)
     {

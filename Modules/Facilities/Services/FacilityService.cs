@@ -82,4 +82,42 @@ public class FacilityService(AppDbContext db) : IFacilityService
         await db.SaveChangesAsync(cancellationToken);
         return (MapToDto(facility), null);
     }
+    public async Task<IReadOnlyList<FacilityDto>> GetAllFacilitiesAsync(CancellationToken cancellationToken = default)
+    {
+        return await db.Facilities
+            .AsNoTracking()
+            .OrderBy(f => f.Name)
+            .Select(f => new FacilityDto
+            {
+                FacilityId = f.FacilityId,
+                Name = f.Name,
+                Type = f.Type,
+                LicenseNumber = f.LicenseNumber,
+                Status = f.Status,
+                CreatedAt = f.CreatedAt
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(FacilityDto? Facility, string? Error)> SuspendFacilityAsync(Guid facilityId, CancellationToken cancellationToken = default)
+    {
+        var facility = await db.Facilities.FindAsync([facilityId], cancellationToken);
+        if (facility == null) return (null, "NOT_FOUND");
+        if (facility.Status != "Verified") return (null, "NOT_VERIFIED");
+
+        facility.Status = "Suspended";
+        await db.SaveChangesAsync(cancellationToken);
+        return (MapToDto(facility), null);
+    }
+
+    public async Task<(FacilityDto? Facility, string? Error)> ReinstateFacilityAsync(Guid facilityId, CancellationToken cancellationToken = default)
+    {
+        var facility = await db.Facilities.FindAsync([facilityId], cancellationToken);
+        if (facility == null) return (null, "NOT_FOUND");
+        if (facility.Status != "Suspended") return (null, "NOT_SUSPENDED");
+
+        facility.Status = "Verified";
+        await db.SaveChangesAsync(cancellationToken);
+        return (MapToDto(facility), null);
+    }
 }
