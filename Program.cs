@@ -1,17 +1,9 @@
-<<<<<<< HEAD
+using System.Text;
 using FydaHealth.Api.Data;
-using Microsoft.EntityFrameworkCore;
 using FydaHealth.Api.Modules.Facilities.Services;
 using FydaHealth.Api.Modules.Staff.Services;
 using FydaHealth.Api.Modules.Administration.Services;
 using FydaHealth.Api.Modules.Administration.Models;
-
-var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-builder.Services.AddControllers();
-=======
-using System.Text;
 using FaydHealth.Api.Configuration;
 using FaydHealth.Api.Modules.IdentityConsent.Integrations.Fayda;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
@@ -20,6 +12,7 @@ using FaydHealth.Api.Shared.Authorization;
 using FaydHealth.Api.Shared.Authorization.Consent;
 using FaydHealth.Api.Shared.Notifications;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -36,12 +29,14 @@ if (string.IsNullOrWhiteSpace(jwtIssuer) ||
     throw new InvalidOperationException("Configure Jwt:Issuer, Jwt:Audience, and a Jwt:SigningKey of at least 32 bytes using environment variables or user secrets.");
 }
 
+// Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
->>>>>>> b6ce08e1fbb5464bdaeb2e4bc643a7e5a6032922
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.Configure<ConsentOptions>(builder.Configuration.GetSection(ConsentOptions.SectionName));
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -61,6 +56,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role"
         };
     });
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(AuthorizationPolicies.Staff, policy => policy
@@ -70,6 +66,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .RequireRole(AuthorizationRoles.Patient));
 });
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -117,7 +114,7 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 
-<<<<<<< HEAD
+// Seed system policies
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -134,8 +131,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
-=======
->>>>>>> b6ce08e1fbb5464bdaeb2e4bc643a7e5a6032922
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -146,11 +141,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-<<<<<<< HEAD
-=======
 
 app.UseAuthentication();
->>>>>>> b6ce08e1fbb5464bdaeb2e4bc643a7e5a6032922
 app.UseAuthorization();
 app.MapControllers();
 
