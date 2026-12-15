@@ -1,4 +1,4 @@
-using FydaHealth.Api.Services;
+using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using Microsoft.AspNetCore.Http;
 
 namespace FydaHealth.Api.Common;

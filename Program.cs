@@ -1,6 +1,5 @@
 using FydaHealth.Api.Common;
-using FydaHealth.Api.Services;
-using FydaHealth.Api.Services.ClinicalRecordsService;
+using FydaHealth.Api.Modules.ClinicalRecords.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,8 +1,10 @@
 using FydaHealth.Api.Common;
-using FydaHealth.Api.DTOs;
-using FydaHealth.Api.Models;
-using FydaHealth.Api.Services;
-using FydaHealth.Api.Services.ClinicalRecordsService;
+using FydaHealth.Api.Modules.ClinicalRecords.DTOs;
+using FydaHealth.Api.Modules.Intake.DTOs;
+using FydaHealth.Api.Modules.ClinicalRecords.Models;
+using FydaHealth.Api.Modules.Intake.Models;
+using FydaHealth.Api.Modules.Laboratory.Models;
+using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FydaHealth.Api.Modules.ClinicalRecords.Integrations.Fhir;
