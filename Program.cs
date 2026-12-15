@@ -1,9 +1,11 @@
 using System.Text;
+using FydaHealth.Api.Common;
 using FydaHealth.Api.Data;
+using FydaHealth.Api.Modules.Administration.Models;
+using FydaHealth.Api.Modules.Administration.Services;
+using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using FydaHealth.Api.Modules.Facilities.Services;
 using FydaHealth.Api.Modules.Staff.Services;
-using FydaHealth.Api.Modules.Administration.Services;
-using FydaHealth.Api.Modules.Administration.Models;
 using FaydHealth.Api.Configuration;
 using FaydHealth.Api.Modules.IdentityConsent.Integrations.Fayda;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
@@ -29,7 +31,6 @@ if (string.IsNullOrWhiteSpace(jwtIssuer) ||
     throw new InvalidOperationException("Configure Jwt:Issuer, Jwt:Audience, and a Jwt:SigningKey of at least 32 bytes using environment variables or user secrets.");
 }
 
-// Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
@@ -69,6 +70,9 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "FydaHealth API", Version = "v1" });
+    var xml = Path.Combine(AppContext.BaseDirectory, "FydaHealth.Api.xml");
+    if (File.Exists(xml)) options.IncludeXmlComments(xml);
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -89,6 +93,7 @@ builder.Services.AddSingleton<IOtpService, InMemoryOtpService>();
 builder.Services.AddSingleton<IStaffUserStore, InMemoryStaffUserStore>();
 builder.Services.AddSingleton<IPatientStore, InMemoryPatientStore>();
 builder.Services.AddSingleton<DevelopmentDataSeeder>();
+builder.Services.AddHttpContextAccessor();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -103,23 +108,26 @@ else
     throw new InvalidOperationException("Production Fayda and durable consent/patient stores are not configured.");
 }
 
-// SETUP THE IN-MEMORY DATABASE
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseInMemoryDatabase("FydaHealthDb"));
 
-// Register Services
 builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
+builder.Services.AddSingleton<InMemoryStore>();
+builder.Services.AddSingleton<IClinicalRecordsService>(sp => new ClinicalRecordsService(sp.GetRequiredService<InMemoryStore>())
+{
+    FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
+});
+
 var app = builder.Build();
 
-// Seed system policies
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    
-    // Check if policies exist, if not, add them
     if (!db.SystemPolicies.Any())
     {
         db.SystemPolicies.AddRange(
@@ -130,7 +138,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -141,9 +148,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/health", () => Results.Json(new { status = "ok" }));
+
 app.MapControllers();
 
 app.Run();

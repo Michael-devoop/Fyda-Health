@@ -1,0 +1,24 @@
+using FydaHealth.Api.Common;
+using FydaHealth.Api.Modules.ClinicalRecords.DTOs;
+using FydaHealth.Api.Modules.Intake.DTOs;
+using FydaHealth.Api.Modules.ClinicalRecords.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FydaHealth.Api.Modules.Audit.Controllers;
+
+[ApiController]
+[Route("api/audit-logs")]
+public sealed class AuditLogsController(IClinicalRecordsService service) : ControllerBase
+{
+    [HttpGet]
+    public ActionResult<ApiResponse<PagedResult<AuditLogDto>>> Get([FromQuery] string? actor, [FromQuery] string? action, [FromQuery] string? resource, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? result, [FromQuery] int page = 1, [FromQuery] int pageSize = 50) => Ok(ApiResponse<PagedResult<AuditLogDto>>.Ok(service.GetAuditLogs(actor, action, resource, from, to, result, page, pageSize)));
+
+    [HttpGet("{id:guid}")]
+    public ActionResult<ApiResponse<AuditLogDto>> GetById(Guid id) => Ok(ApiResponse<AuditLogDto>.Ok(service.GetAuditLog(id)));
+
+    [HttpGet("search")]
+    public ActionResult<ApiResponse<PagedResult<AuditLogDto>>> Search([FromQuery] string? actor, [FromQuery] string? action, [FromQuery] string? resource, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? result, [FromQuery] int page = 1, [FromQuery] int pageSize = 50) => Get(actor, action, resource, from, to, result, page, pageSize);
+
+    [HttpGet("verify")]
+    public ActionResult<ApiResponse<bool>> Verify() => Ok(ApiResponse<bool>.Ok(service.VerifyAuditChain()));
+}
