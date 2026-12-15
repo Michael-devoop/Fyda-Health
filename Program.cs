@@ -6,6 +6,8 @@ using FydaHealth.Api.Modules.Administration.Services;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using FydaHealth.Api.Modules.Facilities.Services;
 using FydaHealth.Api.Modules.Staff.Services;
+using PharmServices = FaydaHealth.Pharmacy.Services;
+using RxServices = FaydaHealth.Prescriptions.Services;
 using FaydHealth.Api.Configuration;
 using FaydHealth.Api.Modules.IdentityConsent.Integrations.Fayda;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
@@ -121,6 +123,43 @@ builder.Services.AddSingleton<IClinicalRecordsService>(sp => new ClinicalRecords
     FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
 });
 
+// Pharmacy module (Dev 4)
+builder.Services.Configure<PharmServices.PharmacyOptions>(
+    builder.Configuration.GetSection(PharmServices.PharmacyOptions.Section));
+builder.Services.Configure<PharmServices.PharmacyServiceClientsOptions>(
+    builder.Configuration.GetSection(PharmServices.PharmacyServiceClientsOptions.Section));
+builder.Services.AddDbContext<PharmServices.PharmacyDbContext>(options =>
+    options.UseInMemoryDatabase("PharmacyDb"));
+builder.Services.AddScoped<PharmServices.IDrugCatalogService, PharmServices.DrugCatalogService>();
+builder.Services.AddScoped<PharmServices.ICurrentUser, PharmServices.HttpCurrentUser>();
+builder.Services.AddSingleton<PharmServices.IHubPusher, PharmServices.LoggingHubPusher>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<PharmServices.IAuditApiClient, PharmServices.AuditApiClient>();
+
+// Prescription module (Dev 4)
+builder.Services.Configure<RxServices.PrescriptionOptions>(
+    builder.Configuration.GetSection(RxServices.PrescriptionOptions.Section));
+builder.Services.Configure<RxServices.PrescriptionServiceClientsOptions>(
+    builder.Configuration.GetSection(RxServices.PrescriptionServiceClientsOptions.Section));
+builder.Services.Configure<RxServices.PeerStubsOptions>(
+    builder.Configuration.GetSection(RxServices.PeerStubsOptions.Section));
+builder.Services.AddDbContext<RxServices.PrescriptionDbContext>(options =>
+    options.UseInMemoryDatabase("PrescriptionDb"));
+builder.Services.AddScoped<RxServices.ICurrentUser, RxServices.HttpCurrentUser>();
+builder.Services.AddScoped<RxServices.IFacilityResolver, RxServices.StaffFacilityResolver>();
+builder.Services.AddSingleton<RxServices.IHubPusher, RxServices.LoggingHubPusher>();
+builder.Services.AddScoped<RxServices.IConsentApiClient, RxServices.StubConsentApi>();
+builder.Services.AddScoped<RxServices.IVisitApiClient, RxServices.StubVisitApi>();
+builder.Services.AddScoped<RxServices.IAuditApiClient, RxServices.StubAuditApi>();
+builder.Services.AddScoped<RxServices.INotificationApiClient, RxServices.StubNotificationApi>();
+builder.Services.AddScoped<RxServices.IDrugApiClient, RxServices.InProcessDrugApiClient>();
+builder.Services.AddScoped<RxServices.IDrugInteractionChecker, RxServices.DrugInteractionChecker>();
+builder.Services.AddScoped<RxServices.IPrescriptionService, RxServices.PrescriptionService>();
+builder.Services.AddScoped<RxServices.IDispensingService, RxServices.DispensingService>();
+builder.Services.AddScoped<RxServices.IMedicationScheduleService, RxServices.MedicationScheduleService>();
+builder.Services.AddHostedService<RxServices.PrescriptionExpiryService>();
+builder.Services.AddHostedService<RxServices.AuditOutboxFlusher>();
+
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -145,6 +184,12 @@ if (app.Environment.IsDevelopment())
 
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>().SeedAsync();
+    await PharmServices.PharmacySeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<PharmServices.PharmacyDbContext>(),
+        Guid.Parse("00000000-0000-0000-0000-000000000001"));
+    await RxServices.PrescriptionSeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<RxServices.PrescriptionDbContext>(),
+        stubDrugsEnabled: false);
 }
 
 app.UseHttpsRedirection();
