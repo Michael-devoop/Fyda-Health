@@ -1,4 +1,9 @@
 using System.Text;
+using FydaHealth.Api.Data;
+using FydaHealth.Api.Modules.Facilities.Services;
+using FydaHealth.Api.Modules.Staff.Services;
+using FydaHealth.Api.Modules.Administration.Services;
+using FydaHealth.Api.Modules.Administration.Models;
 using FaydHealth.Api.Configuration;
 using FaydHealth.Api.Modules.IdentityConsent.Integrations.Fayda;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
@@ -7,6 +12,7 @@ using FaydHealth.Api.Shared.Authorization;
 using FaydHealth.Api.Shared.Authorization.Consent;
 using FaydHealth.Api.Shared.Notifications;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -23,11 +29,14 @@ if (string.IsNullOrWhiteSpace(jwtIssuer) ||
     throw new InvalidOperationException("Configure Jwt:Issuer, Jwt:Audience, and a Jwt:SigningKey of at least 32 bytes using environment variables or user secrets.");
 }
 
+// Add services to the container.
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.Configure<ConsentOptions>(builder.Configuration.GetSection(ConsentOptions.SectionName));
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -47,6 +56,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role"
         };
     });
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(AuthorizationPolicies.Staff, policy => policy
@@ -56,6 +66,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .RequireRole(AuthorizationRoles.Patient));
 });
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -92,8 +103,34 @@ else
     throw new InvalidOperationException("Production Fayda and durable consent/patient stores are not configured.");
 }
 
+// SETUP THE IN-MEMORY DATABASE
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseInMemoryDatabase("FydaHealthDb"));
+
+// Register Services
+builder.Services.AddScoped<IFacilityService, FacilityService>();
+builder.Services.AddScoped<IStaffService, StaffService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+
 var app = builder.Build();
 
+// Seed system policies
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    
+    // Check if policies exist, if not, add them
+    if (!db.SystemPolicies.Any())
+    {
+        db.SystemPolicies.AddRange(
+            new SystemPolicy { PolicyName = "OtpExpiryMinutes", PolicyValue = "5", Description = "How long an OTP is valid" },
+            new SystemPolicy { PolicyName = "ConsentDurationMinutes", PolicyValue = "15", Description = "Default consent window duration" }
+        );
+        db.SaveChanges();
+    }
+}
+
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -107,7 +144,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
