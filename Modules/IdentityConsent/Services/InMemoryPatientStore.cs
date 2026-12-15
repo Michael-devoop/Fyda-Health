@@ -26,6 +26,17 @@ public sealed class InMemoryPatientStore : IPatientStore
         return Task.CompletedTask;
     }
 
+    public Task<bool> UpdatePhoneAfterVerificationAsync(Guid patientId, string phone, CancellationToken cancellationToken = default)
+    {
+        if (!_patients.TryGetValue(patientId, out var patient))
+        {
+            return Task.FromResult(false);
+        }
+
+        patient.Phone = phone;
+        return Task.FromResult(true);
+    }
+
     public static string NormalizeFaydaId(string faydaId) =>
         new(faydaId.Where(char.IsAsciiDigit).ToArray());
 }

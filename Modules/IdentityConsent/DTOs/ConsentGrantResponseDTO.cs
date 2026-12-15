@@ -14,14 +14,16 @@ public sealed class ConsentGrantResponseDTO
     public required bool IsStanding { get; init; }
     public required bool IsEmergency { get; init; }
 
-    public static ConsentGrantResponseDTO FromGrant(ConsentGrant grant) => new()
+    public static ConsentGrantResponseDTO FromGrant(ConsentGrant grant, DateTimeOffset now) => new()
     {
         Id = grant.Id,
         FacilityId = grant.FacilityId,
         Scope = grant.Scope,
         Purpose = grant.Purpose,
         ExpiresAt = grant.ExpiresAt,
-        Status = grant.Status,
+        Status = grant.Status == ConsentStatus.Active && grant.ExpiresAt <= now
+            ? ConsentStatus.Expired
+            : grant.Status,
         IsStanding = grant.IsStanding,
         IsEmergency = grant.IsEmergency
     };

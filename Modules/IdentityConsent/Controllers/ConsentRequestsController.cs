@@ -177,7 +177,7 @@ public sealed class ConsentRequestsController(
             revoked: false,
             cancellationToken);
 
-        return Ok(ConsentGrantResponseDTO.FromGrant(grant));
+        return Ok(ConsentGrantResponseDTO.FromGrant(grant, now));
     }
 
     [HttpPost("{requestId:guid}/complete")]
