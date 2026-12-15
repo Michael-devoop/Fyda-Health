@@ -327,6 +327,12 @@ public sealed class ConsentRequestsControllerTests
                 .Where(grant => grant.PatientId == patientId && grant.Status == ConsentStatus.Active && grant.ExpiresAt > now)
                 .ToArray());
 
+        public Task<IReadOnlyList<ConsentGrant>> ListByPatientAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<ConsentGrant>>(Grants
+                .Where(grant => grant.PatientId == patientId)
+                .OrderByDescending(grant => grant.CreatedAt)
+                .ToArray());
+
         public Task<bool> RevokeAsync(Guid grantId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken = default)
         {
             var grant = Grants.FirstOrDefault(candidate => candidate.Id == grantId && candidate.PatientId == patientId);

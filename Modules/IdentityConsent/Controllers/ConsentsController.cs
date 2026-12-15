@@ -33,17 +33,18 @@ public sealed class ConsentsController(
             return Forbid();
         }
 
-        var grants = await grantStore.ListActiveForPatientAsync(patientId.Value, timeProvider.GetUtcNow(), cancellationToken);
+        var now = timeProvider.GetUtcNow();
+        var grants = await grantStore.ListByPatientAsync(patientId.Value, now, cancellationToken);
         await auditLogger.RecordAsync(AuditEvent.Create(
-            timeProvider.GetUtcNow(),
+            now,
             "consent.viewed",
             "success",
             actorId: patientId,
             actorRole: AuthorizationRoles.Patient,
             patientId: patientId,
-            details: $"{grants.Count} active consent(s)."), cancellationToken);
+            details: $"{grants.Count} consent(s)."), cancellationToken);
 
-        return Ok(grants.Select(ConsentGrantResponseDTO.FromGrant).ToArray());
+        return Ok(grants.Select(grant => ConsentGrantResponseDTO.FromGrant(grant, now)).ToArray());
     }
 
     [HttpDelete("{grantId:guid}")]
@@ -86,7 +87,7 @@ public sealed class ConsentsController(
             revoked: true,
             cancellationToken);
 
-        return Ok(ConsentGrantResponseDTO.FromGrant(grant));
+        return Ok(ConsentGrantResponseDTO.FromGrant(grant, now));
     }
 
     [HttpPost("emergency")]
@@ -146,6 +147,6 @@ public sealed class ConsentsController(
             grant.EmergencyReason!,
             cancellationToken);
 
-        return Ok(ConsentGrantResponseDTO.FromGrant(grant));
+        return Ok(ConsentGrantResponseDTO.FromGrant(grant, now));
     }
 }

@@ -48,6 +48,19 @@ public sealed class InMemoryConsentGrantStore : IConsentGrantStore
         return Task.FromResult(grants);
     }
 
+    public Task<IReadOnlyList<ConsentGrant>> ListByPatientAsync(
+        Guid patientId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<ConsentGrant> grants = _grants.Values
+            .Where(grant => grant.PatientId == patientId)
+            .OrderByDescending(grant => grant.CreatedAt)
+            .ToArray();
+
+        return Task.FromResult(grants);
+    }
+
     public Task<bool> RevokeAsync(Guid grantId, Guid patientId, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         if (!_grants.TryGetValue(grantId, out var grant) ||
