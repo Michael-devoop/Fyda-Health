@@ -15,6 +15,9 @@ using FaydHealth.Api.Shared.Auditing;
 using FaydHealth.Api.Shared.Authorization;
 using FaydHealth.Api.Shared.Authorization.Consent;
 using FaydHealth.Api.Shared.Notifications;
+using FydaHealth.Api.Modules.Audit.Services;
+using FydaHealth.Api.Modules.Notifications.Services;
+using FydaHealth.Api.Modules.PatientPortal.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -84,6 +87,12 @@ builder.Services.AddSwaggerGen(options =>
         In = ParameterLocation.Header,
         Description = "Enter a JWT bearer token."
     });
+    options.AddSecurityRequirement(doc =>
+    {
+        var req = new OpenApiSecurityRequirement();
+        req[new OpenApiSecuritySchemeReference("Bearer", doc)] = [];
+        return req;
+    });
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -122,6 +131,10 @@ builder.Services.AddSingleton<IClinicalRecordsService>(sp => new ClinicalRecords
 {
     FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
 });
+builder.Services.AddSingleton<IAuditService, AuditService>();
+builder.Services.AddSingleton<INotificationService, NotificationService>();
+builder.Services.AddSingleton<InMemoryPortalStore>();
+builder.Services.AddScoped<IPatientPortalService, PatientPortalService>();
 
 // Pharmacy module (Dev 4)
 builder.Services.Configure<PharmServices.PharmacyOptions>(
