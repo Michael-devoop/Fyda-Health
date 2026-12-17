@@ -1,75 +1,59 @@
-# React + TypeScript + Vite
+# Staff app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Staff web app for Fyda Health. React, TanStack Router, TanStack Query, Vite,
+and Tailwind CSS via `@fyda/ui`.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+pnpm --filter staff dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The dev server proxies other `/api` traffic to `VITE_API_PROXY`
+(default `https://localhost:7277`). For the HTTP launch profile use
+`VITE_API_PROXY=http://localhost:5211`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Sign in
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The staff sign-in flow is a full-screen two-step flow: phone number and
+password, then the 6-digit verification code. The backend returns the staff
+role and facility with the session, so there is no authenticator setup or
+facility picker step. The access token lives only in memory; the refresh token
+is kept in `sessionStorage`, so a same-tab reload restores the session without
+persisting the access token.
 
-```
+## Backend
+
+The real API endpoints used by the app are:
+
+- `POST /api/v1/auth/staff/login` (phone number and password)
+- `POST /api/v1/auth/staff/mfa` (verification code; returns access and refresh tokens)
+- `POST /api/v1/auth/staff/refresh` (rotates the refresh token)
+- `POST /api/v1/consents/requests`
+- `POST /api/v1/consents/requests/{requestId}/complete`
+- `POST /api/v1/consents/requests/{requestId}/approve`
+- `POST /api/v1/consents/requests/{requestId}/verify`
+- `GET /api/v1/consents`
+- `DELETE /api/v1/consents/{grantId}`
+
+Seeded development staff use password `Passw0rd!`:
+
+- `0911000001` — Doctor (Dr. Selam Tesfaye)
+- `0911000002` — Nurse
+- `0911000003` — Lab technician
+- `0911000004` — Pharmacist
+- `0911000005` — Facility admin
+
+In development the API logs the generated SMS verification code to the console.
+The fake Fayda integration accepts verification code `123456` and resolves to
+the seeded patient Almaz Bekele (`3078213602903794`).
+
+## Mock API
+
+In development the app starts an MSW service worker before rendering unless
+`VITE_USE_MSW=false` is set. Handlers mirror the real endpoints above and also
+cover `POST /api/v1/consents/requests/{requestId}/verify`.
+
+Demo mock account: `0911000001` / `Passw0rd!`, verification code `123456`.
+Mock consent state is in memory and resets when the page reloads. Mock refresh
+tokens are self-contained, so session restore works after a reload.

@@ -5,12 +5,15 @@ import {
   DEMO_PHARMACIST,
   DEMO_PHARMACY_ADMIN,
 } from '../../lib/demo-accounts'
-import { handlers } from './handlers'
+import { handlers, resetPharmacyMockState } from './handlers'
 
 const server = setupServer(...handlers)
 
 beforeAll(() => server.listen())
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  resetPharmacyMockState()
+  server.resetHandlers()
+})
 afterAll(() => server.close())
 
 function post(path: string, body: unknown) {
@@ -103,9 +106,105 @@ describe('pharmacy mock API', () => {
     expect(response.status).toBe(200)
     const payload = (await response.json()) as {
       success: boolean
-      data: { facilityName: string }
+      data: {
+        facilityName: string
+        counts: { dispensedToday: number }
+        todayDispenses: unknown[]
+      }
     }
     expect(payload.success).toBe(true)
     expect(payload.data.facilityName).toBe('Fyda Health Central')
+    expect(payload.data.counts.dispensedToday).toBe(24)
+    expect(payload.data.todayDispenses).toHaveLength(6)
+  })
+
+  it('grants patient access only for a valid 12-digit Fayda ID', async () => {
+    const missing = await post('/api/v1/pharmacy/patients/access', {
+      faydaId: '123',
+    })
+    expect(missing.status).toBe(400)
+
+    const unknown = await post('/api/v1/pharmacy/patients/access', {
+      faydaId: '999999999999',
+    })
+    expect(unknown.status).toBe(404)
+
+    const response = await post('/api/v1/pharmacy/patients/access', {
+      faydaId: '000012345678',
+    })
+    expect(response.status).toBe(200)
+    const payload = (await response.json()) as {
+      data: { patient: { id: string }; accessExpiresAt: string }
+    }
+    expect(payload.data.patient.id).toBe('patient-hanna')
+    expect(Date.parse(payload.data.accessExpiresAt)).toBeGreaterThan(Date.now())
+  })
+
+  it('lists active prescriptions only after access is granted', async () => {
+    const denied = await fetch(
+      'http://localhost/api/v1/pharmacy/patients/patient-hanna/prescriptions',
+    )
+    expect(denied.status).toBe(403)
+
+    await post('/api/v1/pharmacy/patients/access', {
+      faydaId: '000012345678',
+    })
+    const response = await fetch(
+      'http://localhost/api/v1/pharmacy/patients/patient-hanna/prescriptions',
+    )
+    expect(response.status).toBe(200)
+    const payload = (await response.json()) as {
+      data: { prescriptions: { id: string }[] }
+    }
+    expect(payload.data.prescriptions.map((item) => item.id)).toEqual([
+      'rx-001',
+      'rx-002',
+    ])
+  })
+
+  it('records a dispense, updates remaining stock, and rejects invalid requests', async () => {
+    const request = {
+      patientId: 'patient-hanna',
+      prescriptionId: 'rx-001',
+      medicineId: 'med-001',
+      quantity: 2,
+      batchNumber: 'BATCH-001',
+      substituteWithGeneric: false,
+      doseSchedule: {
+        timesPerDay: 3,
+        gapHours: 8,
+        durationDays: 5,
+        foodInstruction: 'after-food',
+      },
+    }
+
+    const denied = await post('/api/v1/pharmacy/dispense', request)
+    expect(denied.status).toBe(403)
+
+    await post('/api/v1/pharmacy/patients/access', {
+      faydaId: '000012345678',
+    })
+
+    const recorded = await post('/api/v1/pharmacy/dispense', request)
+    expect(recorded.status).toBe(200)
+    const recordedPayload = (await recorded.json()) as {
+      data: { remaining: number; dispensed: number }
+    }
+    expect(recordedPayload.data.remaining).toBe(7)
+    expect(recordedPayload.data.dispensed).toBe(8)
+
+    const excess = await post('/api/v1/pharmacy/dispense', {
+      ...request,
+      quantity: 20,
+    })
+    expect(excess.status).toBe(400)
+
+    const recalled = await post('/api/v1/pharmacy/dispense', {
+      ...request,
+      prescriptionId: 'rx-002',
+      medicineId: 'med-003',
+      quantity: 1,
+    })
+    expect(recalled.status).toBe(409)
   })
 })

@@ -123,12 +123,12 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-100 p-4 dark:bg-slate-950">
-      <div className="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-indigo-400/30 blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-fuchsia-400/25 blur-3xl" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F6FD] p-4">
+      <div className="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-[#5B6BF0]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-indigo-300/25 blur-3xl" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/60 bg-background shadow-2xl md:grid-cols-[1.05fr_1fr] dark:border-white/10">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#3730a3_0%,#6d28d9_55%,#a21caf_100%)] p-10 text-white md:flex">
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl border border-[#E5E1F9] bg-white shadow-[0_28px_80px_rgba(79,70,229,0.12)] md:grid-cols-[1.05fr_1fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#3730a3_0%,#4f46e5_55%,#5b6bf0_100%)] p-10 text-white md:flex">
           <div className="pointer-events-none absolute -top-16 right-8 size-56 rounded-full border border-white/15" />
           <div className="pointer-events-none absolute right-20 bottom-16 size-72 rounded-full border border-white/10" />
 
@@ -215,10 +215,10 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
             </div>
 
             <div className="mb-8 hidden items-center justify-between md:flex">
-              <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
+              <p className="text-xs font-medium tracking-[0.16em] text-[#5B6BF0] uppercase">
                 {t('pharmacy.login.eyebrow')}
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-slate-500">
                 {t('pharmacy.login.stepOf', {
                   current: currentIndex + 1,
                   total: steps.length,
@@ -230,18 +230,18 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
               <section aria-labelledby="credentials-title">
                 <h2
                   id="credentials-title"
-                  className="text-2xl font-semibold tracking-tight"
+                  className="text-2xl font-semibold tracking-tight text-slate-900"
                 >
                   {t('pharmacy.login.title')}
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-2 text-sm text-slate-500">
                   {t('pharmacy.login.description')}
                 </p>
 
                 {reason ? (
                   <p
                     role="status"
-                    className="mt-4 rounded-lg border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/40 dark:text-amber-200"
+                    className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
                   >
                     {t(`pharmacy.login.reason.${reason}`)}
                   </p>
@@ -253,13 +253,13 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                       {t('pharmacy.login.phoneNumber')}
                     </label>
                     <div className="relative">
-                      <Phone className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
+                      <Phone className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-400" />
                       <Input
                         id="phoneNumber"
                         type="tel"
                         autoComplete="username"
                         placeholder={t('pharmacy.login.phonePlaceholder')}
-                        className="h-10 pl-9"
+                        className="h-11 rounded-xl border-[#DCD8F5] bg-white pl-9 text-base md:text-base"
                         value={phoneNumber}
                         onChange={(event) => setPhoneNumber(event.target.value)}
                       />
@@ -271,18 +271,18 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                       <label htmlFor="password" className="text-sm font-medium">
                         {t('pharmacy.login.password')}
                       </label>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-slate-500">
                         {t('pharmacy.login.passwordHint')}
                       </span>
                     </div>
                     <div className="relative">
-                      <LockKeyhole className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
+                      <LockKeyhole className="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-400" />
                       <Input
                         id="password"
                         type="password"
                         autoComplete="current-password"
                         placeholder={t('pharmacy.login.passwordPlaceholder')}
-                        className="h-10 pl-9"
+                        className="h-11 rounded-xl border-[#DCD8F5] bg-white pl-9 text-base md:text-base"
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                       />
@@ -298,7 +298,7 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                   <Button
                     type="submit"
                     size="lg"
-                    className="w-full"
+                    className="h-11 w-full rounded-xl shadow-[0_8px_18px_rgba(91,107,240,0.28)]"
                     disabled={busy === 'credentials'}
                   >
                     {busy === 'credentials' ? (
@@ -315,7 +315,7 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                   </Button>
                 </form>
 
-                <div className="mt-6 space-y-1 rounded-xl border bg-muted/40 p-3 text-xs leading-5 text-muted-foreground">
+                <div className="mt-6 space-y-1 rounded-xl border border-[#ECE9FA] bg-[#FBFAFF] p-3 text-xs leading-5 text-slate-500">
                   <p>
                     {t('pharmacy.login.demo', {
                       phone: DEMO_PHARMACIST.phoneNumber,
@@ -337,7 +337,7 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                   </p>
                 </div>
 
-                <p className="mt-4 text-xs text-muted-foreground">
+                <p className="mt-4 text-xs text-slate-500">
                   {t('pharmacy.login.needAccess')}
                 </p>
               </section>
@@ -347,11 +347,11 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
               <section aria-labelledby="code-title">
                 <h2
                   id="code-title"
-                  className="text-2xl font-semibold tracking-tight"
+                  className="text-2xl font-semibold tracking-tight text-slate-900"
                 >
                   {t('pharmacy.login.codeTitle')}
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-2 text-sm text-slate-500">
                   {t('pharmacy.login.codeDescription', {
                     phoneNumber: phoneNumber.trim(),
                   })}
@@ -371,7 +371,7 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                       autoComplete="one-time-code"
                       maxLength={6}
                       placeholder="000000"
-                      className="h-12 text-center font-mono text-xl tracking-[0.45em]"
+                      className="h-12 rounded-xl border-[#DCD8F5] bg-white text-center font-mono text-xl tracking-[0.45em]"
                       value={code}
                       onChange={(event) =>
                         setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
@@ -388,7 +388,7 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                   <Button
                     type="submit"
                     size="lg"
-                    className="w-full"
+                    className="h-11 w-full rounded-xl shadow-[0_8px_18px_rgba(91,107,240,0.28)]"
                     disabled={busy === 'code'}
                   >
                     {busy === 'code' ? (

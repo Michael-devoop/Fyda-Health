@@ -1,105 +1,151 @@
-import { hasPharmacyAdminAccess, useAuthSession } from '@fyda/auth'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from '@fyda/i18n'
-import { Link } from '@tanstack/react-router'
+import { Button } from '@fyda/ui/components/button'
+import { PageSkeleton } from '@fyda/ui/components/loading-states'
 import {
-  CalendarDays,
-  type LucideIcon,
+  ArrowLeftRight,
+  Clock,
   PackageCheck,
-  Pill,
-  UserRoundCog,
-  UsersRound,
+  UserCheck,
+  type LucideIcon,
 } from 'lucide-react'
+import { fetchPharmacyDashboard } from '../api/pharmacy-api'
+import { FindPatientForm } from '../components/dashboard/find-patient-form'
+import { TodayDispensesTable } from '../components/dashboard/today-dispenses-table'
+import { PharmacyPageHeader } from '../components/shared/pharmacy-hub-ui'
 
-interface DashboardLink {
-  to: '/patients' | '/prescriptions' | '/dispense' | '/schedule' | '/staff'
-  label: string
+interface StatCard {
+  key: string
+  labelKey: string
+  value: number
   icon: LucideIcon
+  iconClassName: string
 }
 
 export function DashboardPage() {
   const { t } = useTranslation()
-  const session = useAuthSession()
+  const dashboardQuery = useQuery({
+    queryKey: ['pharmacy', 'dashboard'],
+    queryFn: fetchPharmacyDashboard,
+  })
 
-  if (!session) return null
+  if (dashboardQuery.isPending) {
+    return <PageSkeleton rows={5} />
+  }
 
-  const links: DashboardLink[] = [
+  if (dashboardQuery.isError || !dashboardQuery.data) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 rounded-2xl border border-[#ECE9FA] bg-white/95 p-6 shadow-[0_8px_24px_rgba(79,70,229,0.04)]"
+      >
+        <h1 className="text-lg font-semibold text-slate-900">
+          {t('pharmacy.dashboard.errorTitle')}
+        </h1>
+        <p className="text-sm text-slate-500">
+          {t('pharmacy.dashboard.errorBody')}
+        </p>
+        <Button
+          type="button"
+          className="h-11 rounded-xl px-5"
+          onClick={() => void dashboardQuery.refetch()}
+        >
+          {t('pharmacy.common.retry')}
+        </Button>
+      </div>
+    )
+  }
+
+  const data = dashboardQuery.data
+  const statCards: StatCard[] = [
     {
-      to: '/patients',
-      label: t('pharmacy.dashboard.openPatients'),
-      icon: UsersRound,
-    },
-    {
-      to: '/prescriptions',
-      label: t('pharmacy.dashboard.openPrescriptions'),
-      icon: Pill,
-    },
-    {
-      to: '/dispense',
-      label: t('pharmacy.dashboard.openDispense'),
+      key: 'dispensedToday',
+      labelKey: 'pharmacy.dashboard.stats.dispensedToday',
+      value: data.counts.dispensedToday,
       icon: PackageCheck,
+      iconClassName:
+        'bg-teal-50 text-teal-700 ring-teal-200 dark:bg-teal-950/50 dark:text-teal-200 dark:ring-teal-800',
     },
     {
-      to: '/schedule',
-      label: t('pharmacy.dashboard.openSchedule'),
-      icon: CalendarDays,
+      key: 'partlyDispensed',
+      labelKey: 'pharmacy.dashboard.stats.partlyDispensed',
+      value: data.counts.partlyDispensed,
+      icon: Clock,
+      iconClassName:
+        'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-800',
+    },
+    {
+      key: 'consentRequestsWaiting',
+      labelKey: 'pharmacy.dashboard.stats.consentRequestsWaiting',
+      value: data.counts.consentRequestsWaiting,
+      icon: UserCheck,
+      iconClassName:
+        'bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:ring-sky-800',
+    },
+    {
+      key: 'substitutionsToday',
+      labelKey: 'pharmacy.dashboard.stats.substitutionsToday',
+      value: data.counts.substitutionsToday,
+      icon: ArrowLeftRight,
+      iconClassName:
+        'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-800',
     },
   ]
 
-  if (hasPharmacyAdminAccess(session.role)) {
-    links.push({
-      to: '/staff',
-      label: t('pharmacy.dashboard.openStaff'),
-      icon: UserRoundCog,
-    })
-  }
-
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-2">
-      <div>
-        <p className="text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
-          {t('pharmacy.workspace')}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          {t('pharmacy.dashboard.title')}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t('pharmacy.dashboard.description')}
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-1">
+      <PharmacyPageHeader
+        eyebrow={t('pharmacy.dashboard.eyebrow')}
+        title={t('pharmacy.dashboard.title')}
+        description={t('pharmacy.dashboard.description', {
+          pharmacy: data.facilityName,
+        })}
+      />
 
-      <div className="rounded-xl border bg-muted/30 p-4 text-sm">
-        <p className="font-medium">
-          {session.fullName ?? session.phoneNumber ?? session.role}
-        </p>
-        <p className="mt-1 text-muted-foreground">
-          {session.role} · {session.facilityName ?? t('pharmacy.signedIn')}
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        {links.map((link) => {
-          const Icon = link.icon
+      <section
+        aria-label={t('pharmacy.dashboard.statsLabel')}
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {statCards.map((card) => {
+          const Icon = card.icon
           return (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            <div
+              key={card.key}
+              className="flex items-center gap-4 rounded-2xl border border-[#ECE9FA] bg-white/95 p-4 shadow-[0_8px_24px_rgba(79,70,229,0.04)] md:p-5"
             >
               <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-                aria-hidden="true"
+                className={`flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ${card.iconClassName}`}
               >
-                <Icon className="size-4" />
+                <Icon className="size-5" aria-hidden="true" />
               </span>
-              <span className="text-sm font-medium">{link.label}</span>
-            </Link>
+              <div className="min-w-0">
+                <p className="text-sm leading-snug font-medium text-slate-500">
+                  {t(card.labelKey)}
+                </p>
+                <p className="mt-0.5 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                  {card.value}
+                </p>
+              </div>
+            </div>
           )
         })}
-      </div>
+      </section>
 
-      <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-        {t('pharmacy.dashboard.placeholder')}
-      </p>
-    </section>
+      <FindPatientForm />
+
+      <section className="overflow-hidden rounded-2xl border border-[#ECE9FA] bg-white shadow-[0_8px_24px_rgba(79,70,229,0.04)]">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#ECE9FA] px-5 py-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              {t('pharmacy.dashboard.todayTitle')}
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {t('pharmacy.dashboard.todayDescription')}
+            </p>
+          </div>
+        </div>
+        <TodayDispensesTable dispenses={data.todayDispenses} />
+      </section>
+    </div>
   )
 }

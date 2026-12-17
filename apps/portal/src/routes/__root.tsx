@@ -1,22 +1,55 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import {
+  createRootRoute,
+  Link,
+  Outlet,
+  useLocation,
+} from '@tanstack/react-router'
+import { Home, LogIn } from 'lucide-react'
+import { useTranslation } from '@fyda/i18n'
+import { AppShell } from '@fyda/ui/components/app-shell'
+import { NotFoundPage, RouteErrorPage } from '@fyda/ui/components/error-page'
+import { PageSkeleton } from '@fyda/ui/components/loading-states'
 
 function RootLayout() {
+  const { t } = useTranslation()
+  const pathname = useLocation({ select: (location) => location.pathname })
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="flex items-center gap-6 border-b px-6 py-3 text-sm">
-        <span className="font-semibold">Patient Portal</span>
-        <nav className="flex items-center gap-4">
-          <Link to="/" activeProps={{ className: 'font-semibold' }}>
-            Home
-          </Link>
-          <Link to="/login" activeProps={{ className: 'font-semibold' }}>
-            Login
-          </Link>
-        </nav>
-      </header>
+    <AppShell
+      appName="Fyda Portal"
+      appTagline="Patient access"
+      title="Patient portal"
+      navItems={[
+        {
+          title: t('common.home'),
+          isActive: pathname === '/',
+          node: (
+            <Link to="/">
+              <Home className="size-4" />
+              <span>{t('common.home')}</span>
+            </Link>
+          ),
+        },
+        {
+          title: t('common.login'),
+          isActive: pathname === '/login',
+          node: (
+            <Link to="/login">
+              <LogIn className="size-4" />
+              <span>{t('common.login')}</span>
+            </Link>
+          ),
+        },
+      ]}
+    >
       <Outlet />
-    </div>
+    </AppShell>
   )
 }
 
-export const Route = createRootRoute({ component: RootLayout })
+export const Route = createRootRoute({
+  component: RootLayout,
+  notFoundComponent: () => <NotFoundPage />,
+  errorComponent: RouteErrorPage,
+  pendingComponent: PageSkeleton,
+})

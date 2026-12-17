@@ -46,7 +46,10 @@
       "prescriptions": "ማዘዣዎች",
       "dispense": "የማሰራጫ ወረፋ",
       "schedule": "የተረኛ መርሃ ግብር",
-      "staff": "ሰራተኞች"
+      "staff": "ሰራተኞች",
+      "findPatient": "ታካሚ ይፈልጉ",
+      "dispenseLog": "የማሰራጫ መዝገብ",
+      "medicationHistory": "የመድኃኒት ታሪክ"
     },
     "login": {
       "eyebrow": "የፋርማሲ መግቢያ",
@@ -92,25 +95,186 @@
     },
     "dashboard": {
       "title": "የዛሬ ማሰራጨት",
-      "description": "የፋርማሲ ስራዎችን በአንድ ቦታ ይከታተሉ።",
+      "description": "ዛሬ በ{{pharmacy}} የማሰራጫ እንቅስቃሴ።",
       "openPatients": "ታካሚ ፈልግ",
       "openPrescriptions": "ማዘዣዎችን ይመልከቱ",
       "openDispense": "የማሰራጫ ወረፋ ክፈት",
       "openSchedule": "የተረኛ መርሃ ግብር ይመልከቱ",
       "openStaff": "የፋርማሲ ሰራተኞችን ያስተዳድሩ",
-      "placeholder": "የፋርማሲ ኤፒአይ ሲገናኝ የዳሽቦርድ ቁጥሮች እዚህ ይታያሉ።"
+      "placeholder": "የፋርማሲ ኤፒአይ ሲገናኝ የዳሽቦርድ ቁጥሮች እዚህ ይታያሉ።",
+      "eyebrow": "የፋርማሲ የሥራ ቦታ",
+      "statsLabel": "የዛሬ የማሰራጫ ማጠቃለያ",
+      "todayTitle": "ዛሬ የተሰጡ",
+      "todayDescription": "በዚህ ፋርማሲ የተመዘገቡ የቅርብ ጊዜ ክፍያዎች።",
+      "noDispenses": "ዛሬ እስካሁን ምንም መድኃኒት አልተሰጠም።",
+      "errorTitle": "ዳሽቦርዱን መጫን አልተቻለም",
+      "errorBody": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+      "stats": {
+        "dispensedToday": "ዛሬ የተሰጡ",
+        "partlyDispensed": "በከፊል የተሰጡ",
+        "consentRequestsWaiting": "በመጠባበቅ ላይ ያሉ የፈቃድ ጥያቄዎች",
+        "substitutionsToday": "ዛሬ የተተኩ"
+      },
+      "table": {
+        "time": "ሰዓት",
+        "patient": "ታካሚ",
+        "medicine": "መድኃኒት",
+        "quantity": "መጠን",
+        "pharmacist": "ፋርማሲስት",
+        "status": "ሁኔታ"
+      },
+      "findPatient": {
+        "title": "ታካሚ ይፈልጉ",
+        "description": "ጊዜያዊ መዳረሻ ለመጠየቅ ባለ 12 አኃዝ የፋይዳ መለያ ያስገቡ።",
+        "label": "የፋይዳ መለያ",
+        "placeholder": "000012345678",
+        "hint": "የማሳያ ታካሚ ይሞክሩ፡ {{faydaId}}",
+        "submit": "መዳረሻ ይጠይቁ",
+        "submitting": "መዳረሻ በመጠየቅ ላይ…",
+        "errors": {
+          "required": "የታካሚውን የፋይዳ መለያ ያስገቡ።",
+          "invalid": "ትክክለኛ ባለ 12 አኃዝ የፋይዳ መለያ ያስገቡ።",
+          "failed": "ያን ታካሚ ማግኘት አልተቻለም። የፋይዳ መለያውን ያረጋግጡ።"
+        }
+      }
     },
     "patients": {
-      "title": "ታካሚዎች",
-      "description": "ታካሚዎችን ፈልጉ እና የማሰራጨት ታሪካቸውን ይመልከቱ።"
+      "title": "ታካሚ ይፈልጉ",
+      "description": "ማዘዣዎችንና የማሰራጫ ታሪክ ለመመልከት በፋይዳ መለያ ታካሚ ይፈልጉ።",
+      "eyebrow": "የታካሚ ፍለጋ",
+      "consentTitle": "ከመዳረሻ በፊት ፈቃድ",
+      "consentBody": "ማንኛውም ማዘዣ ወይም ታሪክ ከመታየቱ በፊት ታካሚው ጥያቄዎን ማጽደቅ አለበት።",
+      "privacyTitle": "በጊዜ የተወሰነ መዳረሻ",
+      "privacyBody": "መዳረሻው ጊዜያዊ ነው እና በራሱ ያበቃል። የታካሚ መረጃን ከፋርማሲ ውጭ አያጋሩ።"
     },
     "prescriptions": {
-      "title": "ማዘዣዎች",
-      "description": "ገቢ ማዘዣዎችን ይመልከቱ እና ለማሰራጨት ያዘጋጁ።"
+      "title": "በሥራ ላይ ያሉ ማዘዣዎች",
+      "description": "መድኃኒቶችን ይመልከቱ እና ለማሰራጨት ማዘዣ ይክፈቱ።",
+      "eyebrow": "ማዘዣዎች",
+      "patientBannerLabel": "የታካሚ ዝርዝሮች እና የመዳረሻ ሁኔታ",
+      "patientDetails": "{{age}} ዓመት · {{sex}}",
+      "allergies": "አለርጂዎች",
+      "noAllergies": "የታወቁ አለርጂዎች የሉም",
+      "access": "መዳረሻ በ{{time}} ያበቃል",
+      "accessExpired": "መዳረሻ አልቋል",
+      "accessExpiredTitle": "የታካሚ መዳረሻ አልቋል",
+      "accessExpiredBody": "ለመቀጠል ከታካሚ ፍለጋ መዳረሻ እንደገና ይጠይቁ።",
+      "openToDispense": "ለማሰራጨት ክፈት",
+      "prescribedShort": "የታዘዘ",
+      "remainingShort": "ቀሪ",
+      "listLabel": "የታካሚ ማዘዣዎች",
+      "noPrescriptions": "ለዚህ ታካሚ በሥራ ላይ ያሉ ማዘዣዎች የሉም።",
+      "backToFind": "ሌላ ታካሚ ይፈልጉ",
+      "noPatient": {
+        "title": "ምንም ታካሚ አልተመረጠም",
+        "body": "በሥራ ላይ ያሉ ማዘዣዎችን ለማየት ታካሚ በፋይዳ መለያ ይፈልጉ።",
+        "action": "ታካሚ ይፈልጉ"
+      },
+      "errorTitle": "ማዘዣዎችን መጫን አልተቻለም",
+      "errorBody": "ግንኙነትዎን ያረጋግጡ ወይም የታካሚ መዳረሻ እንደገና ይጠይቁ።"
     },
     "dispense": {
-      "title": "የማሰራጫ ወረፋ",
-      "description": "ለመዘጋጀት፣ ለመፈተሽ እና ለማስረከብ የሚጠብቁ ማዘዣዎችን ይከታተሉ።"
+      "title": "መድኃኒት ያሰራጩ",
+      "description": "የ{{patient}}ን ማዘዣ ከ{{prescriber}} ያዘጋጁ።",
+      "eyebrow": "ማሰራጨት",
+      "descriptionGeneric": "መድኃኒት ይምረጡ፣ መጠኑን ያረጋግጡ እና ክፍያውን ይመዝግቡ።",
+      "formTitle": "{{medicine}} ያሰራጩ",
+      "formDescription": "መጠንና የባች ዝርዝር ያስገቡ፣ ከዚያ ክፍያውን ያረጋግጡ።",
+      "medicinesLabel": "የማዘዣ መድኃኒቶች",
+      "medicinesTitle": "በዚህ ማዘዣ ላይ ያሉ መድኃኒቶች",
+      "selectMedicine": "{{medicine}} ይምረጡ",
+      "columns": {
+        "medicine": "መድኃኒት",
+        "prescribed": "የታዘዘ",
+        "dispensed": "የተሰጠ",
+        "remaining": "ቀሪ"
+      },
+      "recalled": "ይህ መድኃኒት ተመላሽ ተደርጓል",
+      "recalledDetail": "ይህን መድኃኒት አያሰራጩ። ሌላ መድኃኒት ይምረጡ ወይም ታዛዡን ያገኙ።",
+      "fullyDispensed": "ይህ መድኃኒት ሙሉ በሙሉ ተሰጥቷል።",
+      "quantity": "የሚሰጥ መጠን",
+      "quantityPlaceholder": "መጠን ያስገቡ",
+      "quantityHint": "እስከ {{remaining}} ቀሪ።",
+      "batchNumber": "የባች ቁጥር",
+      "batchPlaceholder": "የባች ቁጥር ያስገቡ",
+      "genericToggle": "ጄኔሪክ ተተኪ ይጠቀሙ",
+      "genericHint": "የተፈቀደ ጄኔሪክ አማራጭ ይምረጡ እና ምክንያቱን ይመዝግቡ።",
+      "genericSearch": "ጄኔሪክ አማራጮችን ይፈልጉ",
+      "genericPlaceholder": "በስም ይፈልጉ",
+      "substitutionReason": "የመተካት ምክንያት",
+      "substitutionReasonPlaceholder": "ተተኪው ለምን እንደተመረጠ ያብራሩ",
+      "recording": "ማሰራጨት በመመዝገብ ላይ…",
+      "recordDispense": "ማሰራጨት መዝግብ",
+      "confirm": {
+        "title": "ማሰራጨትን ያረጋግጡ",
+        "description": "ይህን ክፍያ ከመመዝገብዎ በፊት ዝርዝሩን ያረጋግጡ።",
+        "patient": "ታካሚ",
+        "medicine": "መድኃኒት",
+        "quantity": "መጠን",
+        "batch": "የባች ቁጥር",
+        "substitution": "ጄኔሪክ ተተኪ",
+        "reason": "የመተካት ምክንያት",
+        "cancel": "ሰርዝ",
+        "recording": "በመመዝገብ ላይ…",
+        "action": "ማሰራጨትን አረጋግጥ"
+      },
+      "errors": {
+        "recalled": "ተመላሽ የተደረጉ መድኃኒቶች ሊሰራጩ አይችሉም።",
+        "accessExpired": "የታካሚ መዳረሻ አልቋል። መዳረሻ እንደገና ይጠይቁ።",
+        "quantityInvalid": "ከ1 እስከ {{remaining}} ያለ ሙሉ ቁጥር ያስገቡ።",
+        "batchRequired": "የባች ቁጥር ያስገቡ።",
+        "genericRequired": "ጄኔሪክ አማራጭ ይምረጡ።",
+        "reasonRequired": "የመተካት ምክንያት ያስገቡ።",
+        "submit": "ማሰራጨትን መመዝገብ አልተቻለም። ዝርዝሩን ያረጋግጡ።"
+      },
+      "doseSchedule": {
+        "title": "የመድኃኒት መጠን መርሃ ግብር",
+        "description": "ታካሚው ይህን መድኃኒት በቤት እንዴት እንዲወስድ ያዘጋጁ።",
+        "timesPerDay": "በቀን ስንት ጊዜ",
+        "gap": "በመድኃኒቶች መካከል ያሉ ሰዓቶች",
+        "gapOption": "በየ{{hours}} ሰዓት",
+        "duration": "የቆይታ ጊዜ",
+        "daysSuffix": "ቀናት",
+        "food": "የምግብ መመሪያ",
+        "frequencyOne": "በቀን አንድ ጊዜ",
+        "frequencyMany": "በቀን {{count}} ጊዜ",
+        "daysOne": "ለ1 ቀን",
+        "daysMany": "ለ{{count}} ቀናት",
+        "previewLabel": "የታካሚ መመሪያዎች",
+        "preview": "{{amount}} {{unit}} {{frequency}} {{days}}፣ {{food}} ይውሰዱ።",
+        "foodOptions": {
+          "beforeFood": "ከምግብ በፊት",
+          "afterFood": "ከምግብ በኋላ",
+          "withFood": "ከምግብ ጋር",
+          "emptyStomach": "በባዶ ሆድ"
+        },
+        "foodPreview": {
+          "beforeFood": "ከምግብ በፊት",
+          "afterFood": "ከምግብ በኋላ",
+          "withFood": "ከምግብ ጋር",
+          "emptyStomach": "በባዶ ሆድ"
+        }
+      },
+      "noPatient": {
+        "title": "መጀመሪያ ታካሚ ይፈልጉ",
+        "body": "ማሰራጨት የሚጀምረው ከታካሚው በሥራ ላይ ካለ ማዘዣ ነው።",
+        "action": "ታካሚ ይፈልጉ"
+      },
+      "noPrescription": {
+        "title": "ማዘዣው አልተገኘም",
+        "body": "ይህ ማዘዣ ተጠናቆ ሊሆን ወይም ከእንግዲህ በሥራ ላይ ላይሆን ይችላል።",
+        "action": "ማዘዣዎችን ይመልከቱ"
+      },
+      "backToPrescriptions": "ወደ ማዘዣዎች ተመለስ",
+      "errorTitle": "ይህን ማዘዣ መጫን አልተቻለም",
+      "errorBody": "ማዘዣውን መጫን አልተቻለም። የታካሚ መዳረሻ እንደገና ይጠይቁ ወይም ወደ ማዘዣዎች ይመለሱ።",
+      "completedTitle": "ማሰራጨት ተመዝግቧል",
+      "completedBody": "ክፍያው በታካሚው የመድኃኒት ታሪክ ውስጥ ተቀምጧል።",
+      "completedAction": "ወደ ማዘዣዎች ተመለስ",
+      "success": "ማሰራጨት በተሳካ ሁኔታ ተመዝግቧል።",
+      "instructionsTitle": "የሐኪሙ መመሪያዎች",
+      "instructionsLabel": "ከታዛዡ የተሰጡ መመሪያዎች",
+      "readOnly": "ንባብ ብቻ"
     },
     "schedule": {
       "title": "የተረኛ መርሃ ግብር",
@@ -129,6 +293,81 @@
       "description": "መለያዎ የፋርማሲ ስራ ቦታን የማግኘት መብት የለውም።",
       "signedInAs": "የገቡት እንደ {{name}} ({{role}})",
       "signOut": "ውጣ እና መለያ ቀይር"
+    },
+    "common": {
+      "retry": "እንደገና ይሞክሩ"
+    },
+    "dispenseLog": {
+      "eyebrow": "የማሰራጫ መዝገቦች",
+      "title": "የማሰራጫ መዝገብ",
+      "description": "ዛሬ በ{{pharmacy}} የተሰጡ መድኃኒቶች።",
+      "tableTitle": "የዛሬ ማሰራጫዎች",
+      "tableDescription": "አዲሶቹ ክፍያዎች መጀመሪያ ይታያሉ።",
+      "errorTitle": "የማሰራጫ መዝገቡን መጫን አልተቻለም",
+      "errorBody": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።"
+    },
+    "medicationHistory": {
+      "eyebrow": "የታካሚ መዝገቦች",
+      "title": "የመድኃኒት ታሪክ",
+      "description": "ያለፉትንና አሁን ያሉ መድኃኒቶች ለመመልከት የታካሚ ፈቃድ ያረጋግጡ።",
+      "recentTitle": "በቅርቡ የተሰጡ",
+      "recentDescription": "ዛሬ የተመዘገቡ ክፍያዎች ፈጣን እይታ።",
+      "errorTitle": "የቅርብ ጊዜ ታሪክን መጫን አልተቻለም",
+      "errorBody": "ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+      "privacyTitle": "የታካሚ ፈቃድ ያስፈልጋል",
+      "privacyBody": "ሙሉ የመድኃኒት ታሪክ የሚታየው ታካሚውን ካገኙ እና ጊዜያዊ መዳረሻ ከሰጡ በኋላ ብቻ ነው። መዳረሻው በራሱ ያበቃል።",
+      "accessNote": "ጊዜያዊ መዳረሻ ለ12 ደቂቃ ያህል ይቆያል።"
+    },
+    "patient": {
+      "sex": {
+        "female": "ሴት",
+        "male": "ወንድ"
+      }
+    },
+    "status": {
+      "open": "ክፍት",
+      "partiallyDispensed": "በከፊል የተሰጠ",
+      "partlyDispensed": "በከፊል የተሰጠ",
+      "dispensed": "ተሰጥቷል",
+      "recalled": "ተመላሽ ተደርጓል"
+    },
+    "units": {
+      "tablet": {
+        "one": "ጡባዊ",
+        "many": "ጡባዊዎች"
+      },
+      "capsule": {
+        "one": "ካፕሱል",
+        "many": "ካፕሱሎች"
+      },
+      "inhaler": {
+        "one": "ኢንሃለር",
+        "many": "ኢንሃለሮች"
+      },
+      "sachet": {
+        "one": "ሳሽ",
+        "many": "ሳሾች"
+      },
+      "vial": {
+        "one": "ቫይል",
+        "many": "ቫይሎች"
+      },
+      "bottle": {
+        "one": "ጠርሙስ",
+        "many": "ጠርሙሶች"
+      }
+    },
+    "language": {
+      "label": "ቋንቋ"
+    },
+    "notifications": {
+      "label": "ማሳወቂያዎች",
+      "title": "ማሳወቂያዎች",
+      "subtitle": "ትኩረትዎን የሚፈልጉ ነገሮች",
+      "consentTitle": "በመጠባበቅ ላይ ያሉ የፈቃድ ጥያቄዎች",
+      "consentBody": "ሁለት ታካሚዎች ጊዜያዊ መዳረሻ ማጽደቅን እየጠበቁ ነው።",
+      "recallTitle": "የመድኃኒት መመላሽ",
+      "recallBody": "በዛሬው ዝርዝር ውስጥ አንድ መድኃኒት ተመላሽ ተደርጓል። አያሰራጩት።"
     }
   },
   "doctor": {

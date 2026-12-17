@@ -10,11 +10,54 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClinicalRouteImport } from './routes/clinical'
+import { Route as ForbiddenRouteImport } from './routes/forbidden'
+import { Route as FrontDeskRouteImport } from './routes/front-desk'
+import { Route as IntakeRouteImport } from './routes/intake'
+import { Route as LabRouteImport } from './routes/lab'
+import { Route as LabResultsRouteImport } from './routes/lab-results'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PatientsRouteImport } from './routes/patients'
+import { Route as PrescriptionsRouteImport } from './routes/prescriptions'
+import { Route as QueueRouteImport } from './routes/queue'
+import { Route as ConsentRequestRouteImport } from './routes/consent.request'
+import { Route as ConsentApprovalRequestIdRouteImport } from './routes/consent.approval.$requestId'
+import { Route as ConsentFaydaCallbackRouteImport } from './routes/consent.fayda.callback'
+import { Route as ConsentRequestsRequestIdWaitingRouteImport } from './routes/consent.requests.$requestId.waiting'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClinicalRoute = ClinicalRouteImport.update({
+  id: '/clinical',
+  path: '/clinical',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForbiddenRoute = ForbiddenRouteImport.update({
+  id: '/forbidden',
+  path: '/forbidden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrontDeskRoute = FrontDeskRouteImport.update({
+  id: '/front-desk',
+  path: '/front-desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntakeRoute = IntakeRouteImport.update({
+  id: '/intake',
+  path: '/intake',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabResultsRoute = LabResultsRouteImport.update({
+  id: '/lab-results',
+  path: '/lab-results',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -22,31 +65,166 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatientsRoute = PatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrescriptionsRoute = PrescriptionsRouteImport.update({
+  id: '/prescriptions',
+  path: '/prescriptions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueueRoute = QueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRequestRoute = ConsentRequestRouteImport.update({
+  id: '/consent/request',
+  path: '/consent/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentApprovalRequestIdRoute =
+  ConsentApprovalRequestIdRouteImport.update({
+    id: '/consent/approval/$requestId',
+    path: '/consent/approval/$requestId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ConsentFaydaCallbackRoute = ConsentFaydaCallbackRouteImport.update({
+  id: '/consent/fayda/callback',
+  path: '/consent/fayda/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRequestsRequestIdWaitingRoute =
+  ConsentRequestsRequestIdWaitingRouteImport.update({
+    id: '/consent/requests/$requestId/waiting',
+    path: '/consent/requests/$requestId/waiting',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/clinical': typeof ClinicalRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/intake': typeof IntakeRoute
+  '/lab': typeof LabRoute
+  '/lab-results': typeof LabResultsRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/prescriptions': typeof PrescriptionsRoute
+  '/queue': typeof QueueRoute
+  '/consent/request': typeof ConsentRequestRoute
+  '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
+  '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
+  '/consent/requests/$requestId/waiting': typeof ConsentRequestsRequestIdWaitingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/clinical': typeof ClinicalRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/intake': typeof IntakeRoute
+  '/lab': typeof LabRoute
+  '/lab-results': typeof LabResultsRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/prescriptions': typeof PrescriptionsRoute
+  '/queue': typeof QueueRoute
+  '/consent/request': typeof ConsentRequestRoute
+  '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
+  '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
+  '/consent/requests/$requestId/waiting': typeof ConsentRequestsRequestIdWaitingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/clinical': typeof ClinicalRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/front-desk': typeof FrontDeskRoute
+  '/intake': typeof IntakeRoute
+  '/lab': typeof LabRoute
+  '/lab-results': typeof LabResultsRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/prescriptions': typeof PrescriptionsRoute
+  '/queue': typeof QueueRoute
+  '/consent/request': typeof ConsentRequestRoute
+  '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
+  '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
+  '/consent/requests/$requestId/waiting': typeof ConsentRequestsRequestIdWaitingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/clinical'
+    | '/forbidden'
+    | '/front-desk'
+    | '/intake'
+    | '/lab'
+    | '/lab-results'
+    | '/login'
+    | '/patients'
+    | '/prescriptions'
+    | '/queue'
+    | '/consent/request'
+    | '/consent/approval/$requestId'
+    | '/consent/fayda/callback'
+    | '/consent/requests/$requestId/waiting'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/' | '/login'
+  to:
+    | '/'
+    | '/clinical'
+    | '/forbidden'
+    | '/front-desk'
+    | '/intake'
+    | '/lab'
+    | '/lab-results'
+    | '/login'
+    | '/patients'
+    | '/prescriptions'
+    | '/queue'
+    | '/consent/request'
+    | '/consent/approval/$requestId'
+    | '/consent/fayda/callback'
+    | '/consent/requests/$requestId/waiting'
+  id:
+    | '__root__'
+    | '/'
+    | '/clinical'
+    | '/forbidden'
+    | '/front-desk'
+    | '/intake'
+    | '/lab'
+    | '/lab-results'
+    | '/login'
+    | '/patients'
+    | '/prescriptions'
+    | '/queue'
+    | '/consent/request'
+    | '/consent/approval/$requestId'
+    | '/consent/fayda/callback'
+    | '/consent/requests/$requestId/waiting'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClinicalRoute: typeof ClinicalRoute
+  ForbiddenRoute: typeof ForbiddenRoute
+  FrontDeskRoute: typeof FrontDeskRoute
+  IntakeRoute: typeof IntakeRoute
+  LabRoute: typeof LabRoute
+  LabResultsRoute: typeof LabResultsRoute
   LoginRoute: typeof LoginRoute
+  PatientsRoute: typeof PatientsRoute
+  PrescriptionsRoute: typeof PrescriptionsRoute
+  QueueRoute: typeof QueueRoute
+  ConsentRequestRoute: typeof ConsentRequestRoute
+  ConsentApprovalRequestIdRoute: typeof ConsentApprovalRequestIdRoute
+  ConsentFaydaCallbackRoute: typeof ConsentFaydaCallbackRoute
+  ConsentRequestsRequestIdWaitingRoute: typeof ConsentRequestsRequestIdWaitingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +236,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinical': {
+      id: '/clinical'
+      path: '/clinical'
+      fullPath: '/clinical'
+      preLoaderRoute: typeof ClinicalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forbidden': {
+      id: '/forbidden'
+      path: '/forbidden'
+      fullPath: '/forbidden'
+      preLoaderRoute: typeof ForbiddenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/front-desk': {
+      id: '/front-desk'
+      path: '/front-desk'
+      fullPath: '/front-desk'
+      preLoaderRoute: typeof FrontDeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intake': {
+      id: '/intake'
+      path: '/intake'
+      fullPath: '/intake'
+      preLoaderRoute: typeof IntakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab-results': {
+      id: '/lab-results'
+      path: '/lab-results'
+      fullPath: '/lab-results'
+      preLoaderRoute: typeof LabResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -65,12 +285,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/patients': {
+      id: '/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof PatientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prescriptions': {
+      id: '/prescriptions'
+      path: '/prescriptions'
+      fullPath: '/prescriptions'
+      preLoaderRoute: typeof PrescriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/queue': {
+      id: '/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof QueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent/request': {
+      id: '/consent/request'
+      path: '/consent/request'
+      fullPath: '/consent/request'
+      preLoaderRoute: typeof ConsentRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent/approval/$requestId': {
+      id: '/consent/approval/$requestId'
+      path: '/consent/approval/$requestId'
+      fullPath: '/consent/approval/$requestId'
+      preLoaderRoute: typeof ConsentApprovalRequestIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent/fayda/callback': {
+      id: '/consent/fayda/callback'
+      path: '/consent/fayda/callback'
+      fullPath: '/consent/fayda/callback'
+      preLoaderRoute: typeof ConsentFaydaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent/requests/$requestId/waiting': {
+      id: '/consent/requests/$requestId/waiting'
+      path: '/consent/requests/$requestId/waiting'
+      fullPath: '/consent/requests/$requestId/waiting'
+      preLoaderRoute: typeof ConsentRequestsRequestIdWaitingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClinicalRoute: ClinicalRoute,
+  ForbiddenRoute: ForbiddenRoute,
+  FrontDeskRoute: FrontDeskRoute,
+  IntakeRoute: IntakeRoute,
+  LabRoute: LabRoute,
+  LabResultsRoute: LabResultsRoute,
   LoginRoute: LoginRoute,
+  PatientsRoute: PatientsRoute,
+  PrescriptionsRoute: PrescriptionsRoute,
+  QueueRoute: QueueRoute,
+  ConsentRequestRoute: ConsentRequestRoute,
+  ConsentApprovalRequestIdRoute: ConsentApprovalRequestIdRoute,
+  ConsentFaydaCallbackRoute: ConsentFaydaCallbackRoute,
+  ConsentRequestsRequestIdWaitingRoute: ConsentRequestsRequestIdWaitingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

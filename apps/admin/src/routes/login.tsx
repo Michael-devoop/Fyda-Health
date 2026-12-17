@@ -7,7 +7,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-sm flex-col justify-center gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-sm flex-col justify-center gap-6 py-10">
       <div>
         <h1 className="text-2xl font-semibold">Sign in</h1>
         <p className="text-sm text-muted-foreground">
@@ -36,6 +36,6 @@ function LoginPage() {
       <Button variant="link" asChild>
         <Link to="/">Back to home</Link>
       </Button>
-    </main>
+    </div>
   )
 }

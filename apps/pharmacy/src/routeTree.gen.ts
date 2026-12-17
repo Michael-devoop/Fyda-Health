@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccessDeniedRouteImport } from './routes/access-denied'
 import { Route as DispenseRouteImport } from './routes/dispense'
+import { Route as DispenseLogRouteImport } from './routes/dispense-log'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MedicationHistoryRouteImport } from './routes/medication-history'
 import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as PrescriptionsRouteImport } from './routes/prescriptions'
 import { Route as ScheduleRouteImport } from './routes/schedule'
@@ -33,9 +35,19 @@ const DispenseRoute = DispenseRouteImport.update({
   path: '/dispense',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispenseLogRoute = DispenseLogRouteImport.update({
+  id: '/dispense-log',
+  path: '/dispense-log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicationHistoryRoute = MedicationHistoryRouteImport.update({
+  id: '/medication-history',
+  path: '/medication-history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PatientsRoute = PatientsRouteImport.update({
@@ -63,7 +75,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
   '/dispense': typeof DispenseRoute
+  '/dispense-log': typeof DispenseLogRoute
   '/login': typeof LoginRoute
+  '/medication-history': typeof MedicationHistoryRoute
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/schedule': typeof ScheduleRoute
@@ -73,7 +87,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
   '/dispense': typeof DispenseRoute
+  '/dispense-log': typeof DispenseLogRoute
   '/login': typeof LoginRoute
+  '/medication-history': typeof MedicationHistoryRoute
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/schedule': typeof ScheduleRoute
@@ -84,7 +100,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
   '/dispense': typeof DispenseRoute
+  '/dispense-log': typeof DispenseLogRoute
   '/login': typeof LoginRoute
+  '/medication-history': typeof MedicationHistoryRoute
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/schedule': typeof ScheduleRoute
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/access-denied'
     | '/dispense'
+    | '/dispense-log'
     | '/login'
+    | '/medication-history'
     | '/patients'
     | '/prescriptions'
     | '/schedule'
@@ -106,7 +126,9 @@ export interface FileRouteTypes {
     | '/'
     | '/access-denied'
     | '/dispense'
+    | '/dispense-log'
     | '/login'
+    | '/medication-history'
     | '/patients'
     | '/prescriptions'
     | '/schedule'
@@ -116,7 +138,9 @@ export interface FileRouteTypes {
     | '/'
     | '/access-denied'
     | '/dispense'
+    | '/dispense-log'
     | '/login'
+    | '/medication-history'
     | '/patients'
     | '/prescriptions'
     | '/schedule'
@@ -127,7 +151,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccessDeniedRoute: typeof AccessDeniedRoute
   DispenseRoute: typeof DispenseRoute
+  DispenseLogRoute: typeof DispenseLogRoute
   LoginRoute: typeof LoginRoute
+  MedicationHistoryRoute: typeof MedicationHistoryRoute
   PatientsRoute: typeof PatientsRoute
   PrescriptionsRoute: typeof PrescriptionsRoute
   ScheduleRoute: typeof ScheduleRoute
@@ -157,11 +183,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DispenseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispense-log': {
+      id: '/dispense-log'
+      path: '/dispense-log'
+      fullPath: '/dispense-log'
+      preLoaderRoute: typeof DispenseLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medication-history': {
+      id: '/medication-history'
+      path: '/medication-history'
+      fullPath: '/medication-history'
+      preLoaderRoute: typeof MedicationHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/patients': {
@@ -199,7 +239,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccessDeniedRoute: AccessDeniedRoute,
   DispenseRoute: DispenseRoute,
+  DispenseLogRoute: DispenseLogRoute,
   LoginRoute: LoginRoute,
+  MedicationHistoryRoute: MedicationHistoryRoute,
   PatientsRoute: PatientsRoute,
   PrescriptionsRoute: PrescriptionsRoute,
   ScheduleRoute: ScheduleRoute,

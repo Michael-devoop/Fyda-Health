@@ -46,7 +46,10 @@
       "prescriptions": "Prescriptions",
       "dispense": "Dispense queue",
       "schedule": "Duty schedule",
-      "staff": "Staff"
+      "staff": "Staff",
+      "findPatient": "Find patient",
+      "dispenseLog": "Dispense log",
+      "medicationHistory": "Medication history"
     },
     "login": {
       "eyebrow": "Pharmacy sign in",
@@ -92,25 +95,186 @@
     },
     "dashboard": {
       "title": "Dispensing today",
-      "description": "Keep pharmacy work moving from one place.",
+      "description": "Dispensing activity at {{pharmacy}} today.",
       "openPatients": "Find a patient",
       "openPrescriptions": "Review prescriptions",
       "openDispense": "Open dispense queue",
       "openSchedule": "View duty schedule",
       "openStaff": "Manage pharmacy staff",
-      "placeholder": "Dashboard counts will appear here once the pharmacy API is connected."
+      "placeholder": "Dashboard counts will appear here once the pharmacy API is connected.",
+      "eyebrow": "Pharmacy workspace",
+      "statsLabel": "Today's dispensing summary",
+      "todayTitle": "Dispensed today",
+      "todayDescription": "Recent handovers recorded at this pharmacy.",
+      "noDispenses": "No medicines have been dispensed today yet.",
+      "errorTitle": "Could not load the dashboard",
+      "errorBody": "Check your connection and try again.",
+      "stats": {
+        "dispensedToday": "Dispensed today",
+        "partlyDispensed": "Partly dispensed",
+        "consentRequestsWaiting": "Consent requests waiting",
+        "substitutionsToday": "Substitutions today"
+      },
+      "table": {
+        "time": "Time",
+        "patient": "Patient",
+        "medicine": "Medicine",
+        "quantity": "Quantity",
+        "pharmacist": "Pharmacist",
+        "status": "Status"
+      },
+      "findPatient": {
+        "title": "Find a patient",
+        "description": "Enter the 12-digit Fayda ID to request temporary access.",
+        "label": "Fayda ID",
+        "placeholder": "000012345678",
+        "hint": "Try the demo patient: {{faydaId}}",
+        "submit": "Request access",
+        "submitting": "Requesting access…",
+        "errors": {
+          "required": "Enter the patient's Fayda ID.",
+          "invalid": "Enter a valid 12-digit Fayda ID.",
+          "failed": "Could not find that patient. Check the Fayda ID and try again."
+        }
+      }
     },
     "patients": {
-      "title": "Patients",
-      "description": "Look up patients and review their dispensing history."
+      "title": "Find patient",
+      "description": "Look up a patient by Fayda ID to review prescriptions and dispensing history.",
+      "eyebrow": "Patient lookup",
+      "consentTitle": "Consent before access",
+      "consentBody": "The patient must approve your request before any prescriptions or history are shown.",
+      "privacyTitle": "Time-limited access",
+      "privacyBody": "Access is temporary and ends automatically. Never share patient information outside the pharmacy."
     },
     "prescriptions": {
-      "title": "Prescriptions",
-      "description": "Review incoming prescriptions and prepare them for dispensing."
+      "title": "Active prescriptions",
+      "description": "Review medicines and open a prescription to dispense.",
+      "eyebrow": "Prescriptions",
+      "patientBannerLabel": "Patient details and access status",
+      "patientDetails": "{{age}} years · {{sex}}",
+      "allergies": "Allergies",
+      "noAllergies": "No known allergies",
+      "access": "Access ends in {{time}}",
+      "accessExpired": "Access expired",
+      "accessExpiredTitle": "Patient access has expired",
+      "accessExpiredBody": "Request access again from Find patient to continue.",
+      "openToDispense": "Open to dispense",
+      "prescribedShort": "Prescribed",
+      "remainingShort": "Remaining",
+      "listLabel": "Patient prescriptions",
+      "noPrescriptions": "No active prescriptions for this patient.",
+      "backToFind": "Find another patient",
+      "noPatient": {
+        "title": "No patient selected",
+        "body": "Find a patient by Fayda ID to view their active prescriptions.",
+        "action": "Find patient"
+      },
+      "errorTitle": "Could not load prescriptions",
+      "errorBody": "Check your connection or request patient access again."
     },
     "dispense": {
-      "title": "Dispense queue",
-      "description": "Track prescriptions waiting to be prepared, checked, and handed over."
+      "title": "Dispense medicine",
+      "description": "Prepare {{patient}}'s prescription from {{prescriber}}.",
+      "eyebrow": "Dispensing",
+      "descriptionGeneric": "Select a medicine, confirm the quantity, and record the handover.",
+      "formTitle": "Dispense {{medicine}}",
+      "formDescription": "Enter the quantity and batch details, then confirm the handover.",
+      "medicinesLabel": "Prescription medicines",
+      "medicinesTitle": "Medicines on this prescription",
+      "selectMedicine": "Select {{medicine}}",
+      "columns": {
+        "medicine": "Medicine",
+        "prescribed": "Prescribed",
+        "dispensed": "Dispensed",
+        "remaining": "Remaining"
+      },
+      "recalled": "This medicine is recalled",
+      "recalledDetail": "Do not dispense this medicine. Choose another medicine or contact the prescriber.",
+      "fullyDispensed": "This medicine has been fully dispensed.",
+      "quantity": "Quantity to dispense",
+      "quantityPlaceholder": "Enter quantity",
+      "quantityHint": "Up to {{remaining}} remaining.",
+      "batchNumber": "Batch number",
+      "batchPlaceholder": "Enter batch number",
+      "genericToggle": "Use a generic substitute",
+      "genericHint": "Select an approved generic alternative and record the reason.",
+      "genericSearch": "Search generic alternatives",
+      "genericPlaceholder": "Search by name",
+      "substitutionReason": "Reason for substitution",
+      "substitutionReasonPlaceholder": "Explain why the substitute was chosen",
+      "recording": "Recording dispense…",
+      "recordDispense": "Record dispense",
+      "confirm": {
+        "title": "Confirm dispense",
+        "description": "Check the details before recording this handover.",
+        "patient": "Patient",
+        "medicine": "Medicine",
+        "quantity": "Quantity",
+        "batch": "Batch number",
+        "substitution": "Generic substitute",
+        "reason": "Substitution reason",
+        "cancel": "Cancel",
+        "recording": "Recording…",
+        "action": "Confirm dispense"
+      },
+      "errors": {
+        "recalled": "Recalled medicines cannot be dispensed.",
+        "accessExpired": "Patient access has expired. Request access again.",
+        "quantityInvalid": "Enter a whole number between 1 and {{remaining}}.",
+        "batchRequired": "Enter the batch number.",
+        "genericRequired": "Choose a generic alternative.",
+        "reasonRequired": "Enter a reason for the substitution.",
+        "submit": "Could not record the dispense. Check the details and try again."
+      },
+      "doseSchedule": {
+        "title": "Dose schedule",
+        "description": "Set how the patient should take this medicine at home.",
+        "timesPerDay": "Times per day",
+        "gap": "Hours between doses",
+        "gapOption": "Every {{hours}} hours",
+        "duration": "Duration",
+        "daysSuffix": "days",
+        "food": "Food instruction",
+        "frequencyOne": "Once a day",
+        "frequencyMany": "{{count}} times a day",
+        "daysOne": "for 1 day",
+        "daysMany": "for {{count}} days",
+        "previewLabel": "Patient instructions",
+        "preview": "Take {{amount}} {{unit}} {{frequency}} {{days}}, {{food}}.",
+        "foodOptions": {
+          "beforeFood": "Before food",
+          "afterFood": "After food",
+          "withFood": "With food",
+          "emptyStomach": "On an empty stomach"
+        },
+        "foodPreview": {
+          "beforeFood": "before food",
+          "afterFood": "after food",
+          "withFood": "with food",
+          "emptyStomach": "on an empty stomach"
+        }
+      },
+      "noPatient": {
+        "title": "Find a patient first",
+        "body": "Dispensing starts from a patient's active prescription.",
+        "action": "Find patient"
+      },
+      "noPrescription": {
+        "title": "Prescription not found",
+        "body": "This prescription may have been completed or is no longer active.",
+        "action": "Review prescriptions"
+      },
+      "backToPrescriptions": "Back to prescriptions",
+      "errorTitle": "Could not load this prescription",
+      "errorBody": "The prescription could not be loaded. Request patient access again or return to prescriptions.",
+      "completedTitle": "Dispense recorded",
+      "completedBody": "The handover has been saved to the patient's medication history.",
+      "completedAction": "Back to prescriptions",
+      "success": "Dispense recorded successfully.",
+      "instructionsTitle": "Doctor's instructions",
+      "instructionsLabel": "Instructions from the prescriber",
+      "readOnly": "Read-only"
     },
     "schedule": {
       "title": "Duty schedule",
@@ -129,6 +293,81 @@
       "description": "Your account does not have access to the pharmacy workspace.",
       "signedInAs": "Signed in as {{name}} ({{role}})",
       "signOut": "Sign out and switch account"
+    },
+    "common": {
+      "retry": "Try again"
+    },
+    "dispenseLog": {
+      "eyebrow": "Dispensing records",
+      "title": "Dispense log",
+      "description": "Medicines handed over today at {{pharmacy}}.",
+      "tableTitle": "Today's dispenses",
+      "tableDescription": "Newest handovers appear first.",
+      "errorTitle": "Could not load the dispense log",
+      "errorBody": "Check your connection and try again."
+    },
+    "medicationHistory": {
+      "eyebrow": "Patient records",
+      "title": "Medication history",
+      "description": "Confirm patient consent to review previous and current medicines.",
+      "recentTitle": "Recently dispensed",
+      "recentDescription": "A quick view of handovers recorded today.",
+      "errorTitle": "Could not load recent history",
+      "errorBody": "Check your connection and try again.",
+      "privacyTitle": "Patient consent is required",
+      "privacyBody": "Full medication history is only shown after you find a patient and they grant temporary access. Access ends automatically.",
+      "accessNote": "Temporary access lasts about 12 minutes."
+    },
+    "patient": {
+      "sex": {
+        "female": "Female",
+        "male": "Male"
+      }
+    },
+    "status": {
+      "open": "Open",
+      "partiallyDispensed": "Partially dispensed",
+      "partlyDispensed": "Partly dispensed",
+      "dispensed": "Dispensed",
+      "recalled": "Recalled"
+    },
+    "units": {
+      "tablet": {
+        "one": "tablet",
+        "many": "tablets"
+      },
+      "capsule": {
+        "one": "capsule",
+        "many": "capsules"
+      },
+      "inhaler": {
+        "one": "inhaler",
+        "many": "inhalers"
+      },
+      "sachet": {
+        "one": "sachet",
+        "many": "sachets"
+      },
+      "vial": {
+        "one": "vial",
+        "many": "vials"
+      },
+      "bottle": {
+        "one": "bottle",
+        "many": "bottles"
+      }
+    },
+    "language": {
+      "label": "Language"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "title": "Notifications",
+      "subtitle": "Items that need your attention",
+      "consentTitle": "Consent requests waiting",
+      "consentBody": "Two patients are waiting for temporary access approval.",
+      "recallTitle": "Medicine recall",
+      "recallBody": "One medicine on today's list is recalled. Do not dispense it."
     }
   },
   "doctor": {

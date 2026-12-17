@@ -8,14 +8,16 @@ import { useTranslation } from '@fyda/i18n'
 import { AppShell, type AppShellNavItem } from '@fyda/ui/components/app-shell'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import {
-  CalendarDays,
+  ClipboardList,
+  History,
   LayoutDashboard,
-  PackageCheck,
-  Pill,
   UserRoundCog,
   UsersRound,
 } from 'lucide-react'
 import { type ReactNode, useEffect } from 'react'
+import { PharmacyLanguageToggle } from '../components/shared/pharmacy-language-toggle'
+import { PharmacyNotifications } from '../components/shared/pharmacy-notifications'
+import { PHARMACY_HUB_SHELL_CLASS } from '../components/shared/pharmacy-hub-ui'
 
 export function PharmacyLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -46,42 +48,32 @@ export function PharmacyLayout({ children }: { children: ReactNode }) {
       ),
     },
     {
-      title: t('pharmacy.nav.patients'),
-      isActive: pathname === '/patients',
+      title: t('pharmacy.nav.findPatient'),
+      isActive: pathname === '/patients' || pathname === '/prescriptions',
       node: (
         <Link to="/patients">
           <UsersRound className="size-4" />
-          <span>{t('pharmacy.nav.patients')}</span>
+          <span>{t('pharmacy.nav.findPatient')}</span>
         </Link>
       ),
     },
     {
-      title: t('pharmacy.nav.prescriptions'),
-      isActive: pathname === '/prescriptions',
+      title: t('pharmacy.nav.dispenseLog'),
+      isActive: pathname === '/dispense-log' || pathname === '/dispense',
       node: (
-        <Link to="/prescriptions">
-          <Pill className="size-4" />
-          <span>{t('pharmacy.nav.prescriptions')}</span>
+        <Link to="/dispense-log">
+          <ClipboardList className="size-4" />
+          <span>{t('pharmacy.nav.dispenseLog')}</span>
         </Link>
       ),
     },
     {
-      title: t('pharmacy.nav.dispense'),
-      isActive: pathname === '/dispense',
+      title: t('pharmacy.nav.medicationHistory'),
+      isActive: pathname === '/medication-history',
       node: (
-        <Link to="/dispense">
-          <PackageCheck className="size-4" />
-          <span>{t('pharmacy.nav.dispense')}</span>
-        </Link>
-      ),
-    },
-    {
-      title: t('pharmacy.nav.schedule'),
-      isActive: pathname === '/schedule',
-      node: (
-        <Link to="/schedule">
-          <CalendarDays className="size-4" />
-          <span>{t('pharmacy.nav.schedule')}</span>
+        <Link to="/medication-history">
+          <History className="size-4" />
+          <span>{t('pharmacy.nav.medicationHistory')}</span>
         </Link>
       ),
     },
@@ -111,6 +103,8 @@ export function PharmacyLayout({ children }: { children: ReactNode }) {
       appTagline={workspace}
       title={workspace}
       navItems={navItems}
+      topBarActions={<PharmacyNotifications />}
+      languageSwitcher={<PharmacyLanguageToggle />}
       homeHref="/"
       user={{
         name: session.fullName ?? session.phoneNumber ?? session.role,
@@ -118,7 +112,7 @@ export function PharmacyLayout({ children }: { children: ReactNode }) {
       }}
       onSignOut={() => clearAuthSession('manual')}
     >
-      {children}
+      <div className={PHARMACY_HUB_SHELL_CLASS}>{children}</div>
     </AppShell>
   )
 }

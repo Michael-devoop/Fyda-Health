@@ -4,6 +4,444 @@
  */
 
 export interface paths {
+    "/api/v1/admin/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get all system policies (FR-804). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PolicyDto"][];
+                        "application/json": components["schemas"]["PolicyDto"][];
+                        "text/json": components["schemas"]["PolicyDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/policies/{policyName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a specific system policy (FR-804). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    policyName: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePolicyRequest"];
+                    "text/json": components["schemas"]["UpdatePolicyRequest"];
+                    "application/*+json": components["schemas"]["UpdatePolicyRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PolicyDto"];
+                        "application/json": components["schemas"]["PolicyDto"];
+                        "text/json": components["schemas"]["PolicyDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    actor?: string;
+                    action?: string;
+                    resource?: string;
+                    from?: string;
+                    to?: string;
+                    result?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuditLogDtoApiResponse"];
+                        "application/json": components["schemas"]["AuditLogDtoApiResponse"];
+                        "text/json": components["schemas"]["AuditLogDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-logs/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    actor?: string;
+                    action?: string;
+                    resource?: string;
+                    from?: string;
+                    to?: string;
+                    result?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["AuditLogDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-logs/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BooleanApiResponse"];
+                        "application/json": components["schemas"]["BooleanApiResponse"];
+                        "text/json": components["schemas"]["BooleanApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/encounters/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClinicalEntryDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["ClinicalEntryDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["ClinicalEntryDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateClinicalEntryRequest"];
+                    "text/json": components["schemas"]["CreateClinicalEntryRequest"];
+                    "application/*+json": components["schemas"]["CreateClinicalEntryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "application/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "text/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "application/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "text/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/{id}/addenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AddendumDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["AddendumDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["AddendumDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateAddendumRequest"];
+                    "text/json": components["schemas"]["CreateAddendumRequest"];
+                    "application/*+json": components["schemas"]["CreateAddendumRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AddendumDtoApiResponse"];
+                        "application/json": components["schemas"]["AddendumDtoApiResponse"];
+                        "text/json": components["schemas"]["AddendumDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consents/requests": {
         parameters: {
             query?: never;
@@ -301,6 +739,2071 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prescription-items/{itemId}/dispenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dispense history of one prescription item, newest first (FR-602). Every
+         *                 record shows who dispensed what, in which batch, at which time — immutable.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DispenseRecordDto"][];
+                        "application/json": components["schemas"]["DispenseRecordDto"][];
+                        "text/json": components["schemas"]["DispenseRecordDto"][];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Dispense against one prescription item (FR-602: quantity, batch, pharmacist
+         *                 and time recorded WITHOUT changing the prescription). Body optional:
+         *                   {} omitted quantity → dispense the full remaining amount (FR-603 partial keeps the rest open);
+         *                   {"quantity": 10, "batchNumber": "B-2026-01"} → partial dispense with batch;
+         *                   {"substituteDrugId": "...", "substitutionReason": "..."} → generic substitution,
+         *                     original drug stays on the item (FR-607).
+         *                 404 unknown item · 403 consent · 409 completed/cancelled (FR-507), expired, expired/
+         *                 recalled drug (FR-608), over-dispense, insufficient stock · 400 bad substitution.
+         *                 Returns 201 with the dispense record and the resulting prescription status (FR-604:
+         *                 Completed when the whole prescription is fully dispensed).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DispenseItemBody"];
+                    "text/json": components["schemas"]["DispenseItemBody"];
+                    "application/*+json": components["schemas"]["DispenseItemBody"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DispenseRecordDto"];
+                        "application/json": components["schemas"]["DispenseRecordDto"];
+                        "text/json": components["schemas"]["DispenseRecordDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Drug list (default: prescribable/Active drugs; ?status=all for the full catalog).
+         *                 Query: status=active|expired|recalled|all, q=name search.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugDto"][];
+                        "application/json": components["schemas"]["DrugDto"][];
+                        "text/json": components["schemas"]["DrugDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add a drug to the catalog (super admin). 409 when the same
+         *                 name+strength+form already exists. Returns 201 with the new version-1 drug.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateDrugRequest"];
+                    "text/json": components["schemas"]["CreateDrugRequest"];
+                    "application/*+json": components["schemas"]["CreateDrugRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugDto"];
+                        "application/json": components["schemas"]["DrugDto"];
+                        "text/json": components["schemas"]["DrugDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs/{drugId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Single drug snapshot — INTERNAL INGEST used by the Prescription module
+         *                 (validate + snapshot at prescribing time, resolve substitutes at dispensing time).
+         *                 404 unknown drug.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugDto"];
+                        "application/json": components["schemas"]["DrugDto"];
+                        "text/json": components["schemas"]["DrugDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        /**
+         * Update catalog data — name, strength, form, ATC code, price, refill limit,
+         *                 maximum quantity per line, low-stock threshold, or an absolute stock correction.
+         *                 Catalog changes bump the drug version (FR-803); the reason is mandatory.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateDrugRequest"];
+                    "text/json": components["schemas"]["UpdateDrugRequest"];
+                    "application/*+json": components["schemas"]["UpdateDrugRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugDto"];
+                        "application/json": components["schemas"]["DrugDto"];
+                        "text/json": components["schemas"]["DrugDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs/{drugId}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recall a drug (FR-608): status → Recalled, versioned with the reason.
+         *                 Every later dispense of this drug is refused with 409.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RecallDrugRequest"];
+                    "text/json": components["schemas"]["RecallDrugRequest"];
+                    "application/*+json": components["schemas"]["RecallDrugRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugDto"];
+                        "application/json": components["schemas"]["DrugDto"];
+                        "text/json": components["schemas"]["DrugDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs/{drugId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Version history of a drug, newest first (FR-803). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DrugVersionDto"][];
+                        "application/json": components["schemas"]["DrugVersionDto"][];
+                        "text/json": components["schemas"]["DrugVersionDto"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs/{drugId}/stock-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand out N units of stock — INTERNAL INGEST called by the Prescription
+         *                 module's dispensing flow (the authoritative, atomic stock decrement).
+         *                 404 unknown drug · 409 insufficient stock or non-Active drug (FR-608) ·
+         *                 400 bad quantity. 200 returns the stock after the operation.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StockIssueRequest"];
+                    "text/json": components["schemas"]["StockIssueRequest"];
+                    "application/*+json": components["schemas"]["StockIssueRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StockResultDto"];
+                        "application/json": components["schemas"]["StockResultDto"];
+                        "text/json": components["schemas"]["StockResultDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drugs/{drugId}/stock-release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give stock back — INTERNAL INGEST compensation: the Prescription module
+         *                 calls this when its own save failed after a successful stock-issue, so no unit is
+         *                 ever lost between the two modules.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    drugId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StockReleaseRequest"];
+                    "text/json": components["schemas"]["StockReleaseRequest"];
+                    "application/*+json": components["schemas"]["StockReleaseRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StockResultDto"];
+                        "application/json": components["schemas"]["StockResultDto"];
+                        "text/json": components["schemas"]["StockResultDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/encounters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateEncounterRequest"];
+                    "text/json": components["schemas"]["CreateEncounterRequest"];
+                    "application/*+json": components["schemas"]["CreateEncounterRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["EncounterDtoApiResponse"];
+                        "application/json": components["schemas"]["EncounterDtoApiResponse"];
+                        "text/json": components["schemas"]["EncounterDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super Admin: list all facilities. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"][];
+                        "application/json": components["schemas"]["FacilityDto"][];
+                        "text/json": components["schemas"]["FacilityDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Register a new facility. Starts as Pending. (Public) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateFacilityRequest"];
+                    "text/json": components["schemas"]["CreateFacilityRequest"];
+                    "application/*+json": components["schemas"]["CreateFacilityRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"];
+                        "application/json": components["schemas"]["FacilityDto"];
+                        "text/json": components["schemas"]["FacilityDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin approves a pending facility. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"];
+                        "application/json": components["schemas"]["FacilityDto"];
+                        "text/json": components["schemas"]["FacilityDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin rejects a pending facility with a reason. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RejectFacilityRequest"];
+                    "text/json": components["schemas"]["RejectFacilityRequest"];
+                    "application/*+json": components["schemas"]["RejectFacilityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"];
+                        "application/json": components["schemas"]["FacilityDto"];
+                        "text/json": components["schemas"]["FacilityDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin suspends a verified facility. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"];
+                        "application/json": components["schemas"]["FacilityDto"];
+                        "text/json": components["schemas"]["FacilityDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{id}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin reinstates a suspended facility. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityDto"];
+                        "application/json": components["schemas"]["FacilityDto"];
+                        "text/json": components["schemas"]["FacilityDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/R4/Patient/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/Patient/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/R4/Encounter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/Encounter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/R4/Observation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/Observation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/R4/MedicationRequest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/MedicationRequest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/R4/MedicationDispense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fhir/MedicationDispense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    patient?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Minimal patient registration so intake can be exercised before Dev 1 merges. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RegisterPatientRequest"];
+                    "text/json": components["schemas"]["RegisterPatientRequest"];
+                    "application/*+json": components["schemas"]["RegisterPatientRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PatientDtoApiResponse"];
+                        "application/json": components["schemas"]["PatientDtoApiResponse"];
+                        "text/json": components["schemas"]["PatientDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PatientDtoApiResponse"];
+                        "application/json": components["schemas"]["PatientDtoApiResponse"];
+                        "text/json": components["schemas"]["PatientDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/facility-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * FR-414/FR-415/FR-420: the requested facility's history for this patient.
+         *                 Read-only: an empty `exists:false` result means intake must create the history.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    facilityId?: string;
+                };
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FacilityHistoryDtoApiResponse"];
+                        "application/json": components["schemas"]["FacilityHistoryDtoApiResponse"];
+                        "text/json": components["schemas"]["FacilityHistoryDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * FR-401/FR-414/FR-415/FR-416/FR-420: open a visit at a facility (Nurse or Doctor,
+         *                 patient consent required). Creates the facility history when none exists.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OpenVisitRequest"];
+                    "text/json": components["schemas"]["OpenVisitRequest"];
+                    "application/*+json": components["schemas"]["OpenVisitRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["VisitDtoApiResponse"];
+                        "application/json": components["schemas"]["VisitDtoApiResponse"];
+                        "text/json": components["schemas"]["VisitDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/vitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-417: record weight, height, blood pressure, temperature, pulse, oxygen. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RecordVitalsRequest"];
+                    "text/json": components["schemas"]["RecordVitalsRequest"];
+                    "application/*+json": components["schemas"]["RecordVitalsRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["VitalsDtoApiResponse"];
+                        "application/json": components["schemas"]["VitalsDtoApiResponse"];
+                        "text/json": components["schemas"]["VitalsDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-418: send the patient to the chosen doctor's queue and notify them. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RouteVisitRequest"];
+                    "text/json": components["schemas"]["RouteVisitRequest"];
+                    "application/*+json": components["schemas"]["RouteVisitRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["VisitDtoApiResponse"];
+                        "application/json": components["schemas"]["VisitDtoApiResponse"];
+                        "text/json": components["schemas"]["VisitDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctors/me/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/doctors/{doctorId}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    doctorId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["DoctorQueueItemDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/lab-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateLabOrderRequest"];
+                    "text/json": components["schemas"]["CreateLabOrderRequest"];
+                    "application/*+json": components["schemas"]["CreateLabOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabOrderDtoApiResponse"];
+                        "application/json": components["schemas"]["LabOrderDtoApiResponse"];
+                        "text/json": components["schemas"]["LabOrderDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["LabOrderStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/lab-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabResultDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["LabResultDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["LabResultDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab-orders/{orderId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitLabResultRequest"];
+                    "text/json": components["schemas"]["SubmitLabResultRequest"];
+                    "application/*+json": components["schemas"]["SubmitLabResultRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabResultDtoApiResponse"];
+                        "application/json": components["schemas"]["LabResultDtoApiResponse"];
+                        "text/json": components["schemas"]["LabResultDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lab-results/{resultId}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-413: correction is a new result linked to the original; the original is preserved. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    resultId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateLabResultCorrectionRequest"];
+                    "text/json": components["schemas"]["CreateLabResultCorrectionRequest"];
+                    "application/*+json": components["schemas"]["CreateLabResultCorrectionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabResultDtoApiResponse"];
+                        "application/json": components["schemas"]["LabResultDtoApiResponse"];
+                        "text/json": components["schemas"]["LabResultDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/encounters/{encounterId}/lab-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    encounterId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateLabOrderRequest"];
+                    "text/json": components["schemas"]["CreateLabOrderRequest"];
+                    "application/*+json": components["schemas"]["CreateLabOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabOrderDtoApiResponse"];
+                        "application/json": components["schemas"]["LabOrderDtoApiResponse"];
+                        "text/json": components["schemas"]["LabOrderDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: components["schemas"]["LabOrderStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                        "application/json": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                        "text/json": components["schemas"]["LabOrderDtoIReadOnlyListApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab-orders/{orderId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitLabResultRequest"];
+                    "text/json": components["schemas"]["SubmitLabResultRequest"];
+                    "application/*+json": components["schemas"]["SubmitLabResultRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabResultDtoApiResponse"];
+                        "application/json": components["schemas"]["LabResultDtoApiResponse"];
+                        "text/json": components["schemas"]["LabResultDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lab-orders/{orderId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    actor?: string;
+                };
+                header?: never;
+                path: {
+                    orderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LabOrderDtoApiResponse"];
+                        "application/json": components["schemas"]["LabOrderDtoApiResponse"];
+                        "text/json": components["schemas"]["LabOrderDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/patient/login": {
         parameters: {
             query?: never;
@@ -387,6 +2890,890 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prescriptions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * FR-410 safety check before prescribing: allergy warnings (Dev 3's allergy
+         *                 history via API) + drug-drug interaction warnings. Advisory only — care is never blocked.
+         *                 Returns the same warning shape that the create response carries.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PrescriptionCheckRequest"];
+                    "text/json": components["schemas"]["PrescriptionCheckRequest"];
+                    "application/*+json": components["schemas"]["PrescriptionCheckRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrescriptionCheckResponse"];
+                        "application/json": components["schemas"]["PrescriptionCheckResponse"];
+                        "text/json": components["schemas"]["PrescriptionCheckResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write the visit's prescription (FR-501/FR-502/FR-506/FR-508).
+         *                 404 unknown visit · 403 not the visit's doctor or no consent · 409 visit cancelled,
+         *                 open prescription already exists, inactive drug, or FR-506 quantity/refill rules
+         *                 violated. Items reference drugs by drugId from GET /api/v1/drugs. Returns 201.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateVisitPrescriptionRequest"];
+                    "text/json": components["schemas"]["CreateVisitPrescriptionRequest"];
+                    "application/*+json": components["schemas"]["CreateVisitPrescriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrescriptionDto"];
+                        "application/json": components["schemas"]["PrescriptionDto"];
+                        "text/json": components["schemas"]["PrescriptionDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescriptions/{prescriptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One prescription with its items and dose schedules (FR-502, FR-503).
+         *                 404 unknown · 403 consent missing.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    prescriptionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrescriptionDto"];
+                        "application/json": components["schemas"]["PrescriptionDto"];
+                        "text/json": components["schemas"]["PrescriptionDto"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescriptions/{prescriptionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an Open or PartiallyDispensed prescription (prescribing doctor only).
+         *                 409 when it is already Completed or Cancelled (FR-507). The cancellation is a
+         *                 permanent status change — audited, evented (FR-508), notified.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    prescriptionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CancelPrescriptionRequest"];
+                    "text/json": components["schemas"]["CancelPrescriptionRequest"];
+                    "application/*+json": components["schemas"]["CancelPrescriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrescriptionDto"];
+                        "application/json": components["schemas"]["PrescriptionDto"];
+                        "text/json": components["schemas"]["PrescriptionDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Full medication history for an authorized doctor or pharmacist (FR-504):
+         *                 every prescription with items, dispense records and dose schedules. Consent required
+         *                 and every read is written to the patient's access log (FR-105).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PatientMedicationHistoryDto"];
+                        "application/json": components["schemas"]["PatientMedicationHistoryDto"];
+                        "text/json": components["schemas"]["PatientMedicationHistoryDto"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * FR-601 pharmacist work list. status=active (default) returns Open and
+         *                 PartiallyDispensed, unexpired prescriptions; also open | partial | completed |
+         *                 cancelled | all. Only with valid patient consent; every view is audited.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                };
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrescriptionDto"][];
+                        "application/json": components["schemas"]["PrescriptionDto"][];
+                        "text/json": components["schemas"]["PrescriptionDto"][];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/records/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    faydaId?: string;
+                    encounterId?: string;
+                    facilityId?: string;
+                    authorId?: string;
+                    recordType?: string;
+                    from?: string;
+                    to?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecordSearchResultDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["RecordSearchResultDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["RecordSearchResultDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prescription-items/{itemId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * FR-605 dose schedule: times per day, gap between doses, duration, food
+         *                 instructions. PUT = upsert: the previous active schedule of the item is superseded
+         *                 (kept for history), the new one is returned. 409 on a cancelled prescription.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    itemId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PutScheduleRequest"];
+                    "text/json": components["schemas"]["PutScheduleRequest"];
+                    "application/*+json": components["schemas"]["PutScheduleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScheduleDto"];
+                        "application/json": components["schemas"]["ScheduleDto"];
+                        "text/json": components["schemas"]["ScheduleDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facilityId}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get all staff for a facility, optionally filtered by status. */
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                };
+                header?: never;
+                path: {
+                    facilityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"][];
+                        "application/json": components["schemas"]["StaffDto"][];
+                        "text/json": components["schemas"]["StaffDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Facility Admin adds a new staff member. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    facilityId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateStaffRequest"];
+                    "text/json": components["schemas"]["CreateStaffRequest"];
+                    "application/*+json": components["schemas"]["CreateStaffRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{staffId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Super Admin verifies (approves/rejects) a staff member. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    staffId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["VerifyStaffRequest"];
+                    "text/json": components["schemas"]["VerifyStaffRequest"];
+                    "application/*+json": components["schemas"]["VerifyStaffRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{staffId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single staff member by ID. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    staffId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Facility Admin updates staff profile details. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    staffId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateStaffRequest"];
+                    "text/json": components["schemas"]["UpdateStaffRequest"];
+                    "application/*+json": components["schemas"]["UpdateStaffRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{staffId}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a staff member's role (FR-305). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    staffId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateStaffRolesRequest"];
+                    "text/json": components["schemas"]["UpdateStaffRolesRequest"];
+                    "application/*+json": components["schemas"]["UpdateStaffRolesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/{staffId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a staff member without deleting their records (FR-306). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    staffId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StaffDto"];
+                        "application/json": components["schemas"]["StaffDto"];
+                        "text/json": components["schemas"]["StaffDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/staff/login": {
         parameters: {
             query?: never;
@@ -451,6 +3838,49 @@ export interface paths {
                     "application/json": components["schemas"]["StaffMfaDTO"];
                     "text/json": components["schemas"]["StaffMfaDTO"];
                     "application/*+json": components["schemas"]["StaffMfaDTO"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuthTokenResponseDTO"];
+                        "application/json": components["schemas"]["AuthTokenResponseDTO"];
+                        "text/json": components["schemas"]["AuthTokenResponseDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/staff/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StaffRefreshDTO"];
+                    "text/json": components["schemas"]["StaffRefreshDTO"];
+                    "application/*+json": components["schemas"]["StaffRefreshDTO"];
                 };
             };
             responses: {
@@ -551,13 +3981,392 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits/{visitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["VisitDetailDtoApiResponse"];
+                        "application/json": components["schemas"]["VisitDetailDtoApiResponse"];
+                        "text/json": components["schemas"]["VisitDetailDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-402/FR-403/FR-405: coded ICD-10 diagnosis, notes, allergies, procedures. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateClinicalEntryRequest"];
+                    "text/json": components["schemas"]["CreateClinicalEntryRequest"];
+                    "application/*+json": components["schemas"]["CreateClinicalEntryRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "application/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                        "text/json": components["schemas"]["ClinicalEntryDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/entries/{entryId}/addenda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-404: correct a mistake with an addendum linked to the original entry. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entryId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateAddendumRequest"];
+                    "text/json": components["schemas"]["CreateAddendumRequest"];
+                    "application/*+json": components["schemas"]["CreateAddendumRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AddendumDtoApiResponse"];
+                        "application/json": components["schemas"]["AddendumDtoApiResponse"];
+                        "text/json": components["schemas"]["AddendumDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/seal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-403: seal a visit. Afterwards only addenda and reads are accepted. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SealVisitRequest"];
+                    "text/json": components["schemas"]["SealVisitRequest"];
+                    "application/*+json": components["schemas"]["SealVisitRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["VisitDtoApiResponse"];
+                        "application/json": components["schemas"]["VisitDtoApiResponse"];
+                        "text/json": components["schemas"]["VisitDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * FR-406/FR-407/FR-420: history across facilities for one patient (by internal
+         *                 patientId, never a FAN in the URL), filterable by date, facility, type and author.
+         *                 Super admin reads are audited as SuperAdminHistoryRead.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    facility?: string;
+                    type?: string;
+                    author?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path: {
+                    patientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PatientHistoryItemDtoPagedResultApiResponse"];
+                        "application/json": components["schemas"]["PatientHistoryItemDtoPagedResultApiResponse"];
+                        "text/json": components["schemas"]["PatientHistoryItemDtoPagedResultApiResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visitId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** FR-409: store a lab/image attachment for a visit (multipart, max 10 MB, immutable). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    visitId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AttachmentDtoApiResponse"];
+                        "application/json": components["schemas"]["AttachmentDtoApiResponse"];
+                        "text/json": components["schemas"]["AttachmentDtoApiResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** FR-409: download an attachment exactly as uploaded. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    attachmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddendumDto: {
+            /** Format: uuid */
+            addendumId?: string;
+            /** Format: uuid */
+            targetEntryId?: string;
+            content?: string | null;
+            reason?: string | null;
+            authorId?: string | null;
+            facilityId?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        AddendumDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["AddendumDto"];
+        };
+        AddendumDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["AddendumDto"][] | null;
+        };
         ApproveConsentRequestDTO: {
             approvalToken: string;
             approved: boolean;
+        };
+        AttachmentDto: {
+            /** Format: uuid */
+            attachmentId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            fileName?: string | null;
+            contentType?: string | null;
+            /** Format: int64 */
+            sizeBytes?: number;
+            sha256?: string | null;
+            uploadedBy?: string | null;
+            facilityId?: string | null;
+            /** Format: date-time */
+            uploadedAt?: string;
+        };
+        AttachmentDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["AttachmentDto"];
+        };
+        AuditLogDto: {
+            /** Format: uuid */
+            auditId?: string;
+            actor?: string | null;
+            action?: string | null;
+            resource?: string | null;
+            /** Format: date-time */
+            timestamp?: string;
+            ip?: string | null;
+            result?: string | null;
+            prevHash?: string | null;
+            hash?: string | null;
+        };
+        AuditLogDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["AuditLogDto"];
+        };
+        AuditLogDtoPagedResult: {
+            items?: components["schemas"]["AuditLogDto"][] | null;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+        };
+        AuditLogDtoPagedResultApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["AuditLogDtoPagedResult"];
         };
         AuthTokenResponseDTO: {
             accessToken: string | null;
@@ -567,6 +4376,49 @@ export interface components {
             role: string | null;
             /** Format: uuid */
             facilityId?: string | null;
+            fullName?: string | null;
+            phoneNumber?: string | null;
+            refreshToken?: string | null;
+            /** Format: date-time */
+            refreshTokenExpiresAt?: string | null;
+        };
+        BooleanApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: boolean;
+        };
+        CancelPrescriptionRequest: {
+            reason?: string | null;
+        };
+        ClinicalEntryDto: {
+            /** Format: uuid */
+            entryId?: string;
+            /** Format: uuid */
+            encounterId?: string;
+            /** Format: uuid */
+            readonly visitId?: string;
+            type?: string | null;
+            content?: string | null;
+            diagnosisCode?: string | null;
+            diagnosisDescription?: string | null;
+            allergies?: string[] | null;
+            procedures?: string[] | null;
+            authorId?: string | null;
+            facilityId?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            prevHash?: string | null;
+            hash?: string | null;
+        };
+        ClinicalEntryDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["ClinicalEntryDto"];
+        };
+        ClinicalEntryDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["ClinicalEntryDto"][] | null;
         };
         CompleteConsentRequestDTO: {
             code: string;
@@ -607,6 +4459,24 @@ export interface components {
         ConsentScope: "FullHistory" | "Prescriptions" | "Encounter";
         /** @enum {string} */
         ConsentStatus: "Pending" | "Active" | "Expired" | "Revoked";
+        CreateAddendumRequest: {
+            content?: string | null;
+            reason?: string | null;
+            authorId?: string | null;
+            facilityId?: string | null;
+            consentGranted?: boolean | null;
+        };
+        CreateClinicalEntryRequest: {
+            type?: string | null;
+            content?: string | null;
+            diagnosisCode?: string | null;
+            diagnosisDescription?: string | null;
+            allergies?: string[] | null;
+            procedures?: string[] | null;
+            authorId?: string | null;
+            facilityId?: string | null;
+            consentGranted?: boolean | null;
+        };
         CreateConsentRequestDTO: {
             scope: components["schemas"]["ConsentScope"];
             purpose: string;
@@ -623,22 +4493,386 @@ export interface components {
             /** Format: date-time */
             otpExpiresAt?: string | null;
         };
+        CreateDrugRequest: {
+            name?: string | null;
+            strength?: string | null;
+            form?: string | null;
+            atcCode?: string | null;
+            /** Format: double */
+            priceEtb?: number;
+            /** Format: int32 */
+            stockQuantity?: number;
+            /** Format: int32 */
+            lowStockThreshold?: number;
+            /** Format: int32 */
+            refillLimit?: number;
+            /** Format: int32 */
+            maxQuantityPerLine?: number;
+        };
+        CreateEncounterRequest: {
+            /** Format: uuid */
+            patientId?: string;
+            doctorId?: string | null;
+            facilityId?: string | null;
+        };
+        CreateFacilityRequest: {
+            name?: string | null;
+            type?: string | null;
+            licenseNumber?: string | null;
+            region?: string | null;
+            address?: string | null;
+            contactPhone?: string | null;
+            contactEmail?: string | null;
+        };
+        CreateLabOrderRequest: {
+            doctorId?: string | null;
+            test?: string | null;
+            testCode?: string | null;
+            priority?: string | null;
+            consentGranted?: boolean | null;
+        };
+        CreateLabResultCorrectionRequest: {
+            technicianId?: string | null;
+            value?: string | null;
+            unit?: string | null;
+            refRange?: string | null;
+            reportUri?: string | null;
+            reason?: string | null;
+            consentGranted?: boolean | null;
+        };
+        CreateStaffRequest: {
+            fullName?: string | null;
+            licenseNumber?: string | null;
+            role?: string | null;
+            specialty?: string | null;
+            contactPhone?: string | null;
+            contactEmail?: string | null;
+        };
+        CreateVisitPrescriptionItemRequest: {
+            /** Format: uuid */
+            drugId?: string;
+            dose?: string | null;
+            frequency?: string | null;
+            /** Format: int32 */
+            durationDays?: number;
+            /** Format: int32 */
+            quantity?: number;
+            instructions?: string | null;
+            /** Format: int32 */
+            maxRefills?: number | null;
+        };
+        CreateVisitPrescriptionRequest: {
+            /** Format: uuid */
+            patientId?: string | null;
+            items?: components["schemas"]["CreateVisitPrescriptionItemRequest"][] | null;
+            notes?: string | null;
+        };
+        /**
+         * @description One dispense act against a prescription ITEM (POST /api/v1/prescription-items/{itemId}/dispenses).
+         *     Quantity, batch, pharmacist and time are recorded WITHOUT changing the prescription
+         *     (FR-602). quantity omitted/0 → dispense the full remaining amount (FR-603 partial
+         *     keeps the rest open). FR-607: substitution records the generic + reason while the
+         *     original drug stays on the item.
+         */
+        DispenseItemBody: {
+            /** Format: int32 */
+            quantity?: number | null;
+            batchNumber?: string | null;
+            /** Format: uuid */
+            substituteDrugId?: string | null;
+            substitutionReason?: string | null;
+        };
+        DispenseRecordDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            prescriptionItemId?: string;
+            /** Format: uuid */
+            prescriptionId?: string;
+            /** Format: uuid */
+            prescribedDrugId?: string;
+            prescribedDrugName?: string | null;
+            prescribedStrength?: string | null;
+            /** Format: uuid */
+            dispensedDrugId?: string;
+            dispensedDrugName?: string | null;
+            isSubstitution?: boolean;
+            substitutionReason?: string | null;
+            /** Format: int32 */
+            quantity?: number;
+            batchNumber?: string | null;
+            /** Format: uuid */
+            pharmacistId?: string;
+            pharmacistName?: string | null;
+            /** Format: date-time */
+            dispensedAtUtc?: string;
+            /** Format: int32 */
+            itemRemainingQuantity?: number;
+            prescriptionStatus?: string | null;
+        };
+        DoctorQueueItemDto: {
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: uuid */
+            readonly encounterId?: string;
+            /** Format: uuid */
+            patientId?: string;
+            facilityId?: string | null;
+            doctorId?: string | null;
+            reason?: string | null;
+            status?: components["schemas"]["EncounterStatus"];
+            /** Format: date-time */
+            routedAt?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            latestVitals?: components["schemas"]["VitalsDto"];
+        };
+        DoctorQueueItemDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["DoctorQueueItemDto"][] | null;
+        };
+        DrugDto: {
+            /** Format: uuid */
+            id?: string;
+            name?: string | null;
+            strength?: string | null;
+            form?: string | null;
+            atcCode?: string | null;
+            status?: string | null;
+            /** Format: double */
+            priceEtb?: number;
+            /** Format: int32 */
+            stockQuantity?: number;
+            /** Format: int32 */
+            lowStockThreshold?: number;
+            isLowStock?: boolean;
+            /** Format: int32 */
+            refillLimit?: number;
+            /** Format: int32 */
+            maxQuantityPerLine?: number;
+            /** Format: int32 */
+            version?: number;
+            /** Format: date-time */
+            createdAtUtc?: string;
+            /** Format: date-time */
+            updatedAtUtc?: string;
+        };
+        DrugVersionDto: {
+            /** Format: int32 */
+            versionNumber?: number;
+            name?: string | null;
+            strength?: string | null;
+            form?: string | null;
+            atcCode?: string | null;
+            status?: string | null;
+            /** Format: double */
+            priceEtb?: number;
+            /** Format: int32 */
+            refillLimit?: number;
+            /** Format: int32 */
+            maxQuantityPerLine?: number;
+            changeReason?: string | null;
+            /** Format: uuid */
+            changedByUserId?: string;
+            /** Format: date-time */
+            createdAtUtc?: string;
+        };
         EmergencyConsentRequestDTO: {
             faydaId: string;
             purpose: string;
             scope: components["schemas"]["ConsentScope"];
             reason: string;
         };
+        EncounterDto: {
+            /** Format: uuid */
+            encounterId?: string;
+            /** Format: uuid */
+            readonly visitId?: string;
+            /** Format: uuid */
+            patientId?: string;
+            doctorId?: string | null;
+            facilityId?: string | null;
+            status?: components["schemas"]["EncounterStatus"];
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        EncounterDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["EncounterDto"];
+        };
+        /** @enum {string} */
+        EncounterStatus: "Open" | "InQueue" | "AwaitingDoctor" | "Closed";
+        FacilityDto: {
+            /** Format: uuid */
+            facilityId?: string;
+            name?: string | null;
+            type?: string | null;
+            licenseNumber?: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        FacilityHistoryDto: {
+            /** Format: uuid */
+            patientId?: string;
+            facilityId?: string | null;
+            /** Format: uuid */
+            historyId?: string | null;
+            exists?: boolean;
+            /** Format: date-time */
+            createdAt?: string | null;
+            /** Format: date-time */
+            lastVisitAt?: string | null;
+            visits?: components["schemas"]["VisitDto"][] | null;
+            history?: components["schemas"]["PatientHistoryItemDto"][] | null;
+        };
+        FacilityHistoryDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["FacilityHistoryDto"];
+        };
+        LabOrderDto: {
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: uuid */
+            encounterId?: string;
+            /** Format: uuid */
+            readonly visitId?: string;
+            doctorId?: string | null;
+            facilityId?: string | null;
+            test?: string | null;
+            testCode?: string | null;
+            priority?: string | null;
+            status?: components["schemas"]["LabOrderStatus"];
+            /** Format: date-time */
+            orderedAt?: string;
+        };
+        LabOrderDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["LabOrderDto"];
+        };
+        LabOrderDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["LabOrderDto"][] | null;
+        };
+        /** @enum {string} */
+        LabOrderStatus: "Ordered" | "Completed" | "Cancelled";
+        LabResultDto: {
+            /** Format: uuid */
+            labId?: string;
+            /** Format: uuid */
+            orderId?: string;
+            /** Format: uuid */
+            encounterId?: string;
+            doctorId?: string | null;
+            technicianId?: string | null;
+            test?: string | null;
+            value?: string | null;
+            unit?: string | null;
+            refRange?: string | null;
+            status?: string | null;
+            reportUri?: string | null;
+            /** Format: uuid */
+            correctionOfResultId?: string | null;
+            correctionReason?: string | null;
+            isSuperseded?: boolean;
+            hash?: string | null;
+            /** Format: date-time */
+            recordedAt?: string;
+        };
+        LabResultDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["LabResultDto"];
+        };
+        LabResultDtoIReadOnlyListApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["LabResultDto"][] | null;
+        };
         LoginDTO: {
             /** Format: tel */
             phoneNumber: string;
             password: string;
+        };
+        MedicationHistoryItemDto: {
+            /** Format: uuid */
+            itemId?: string;
+            /** Format: uuid */
+            drugId?: string;
+            drugName?: string | null;
+            strength?: string | null;
+            atcCode?: string | null;
+            dose?: string | null;
+            frequency?: string | null;
+            /** Format: int32 */
+            durationDays?: number;
+            /** Format: int32 */
+            prescribedQuantity?: number;
+            /** Format: int32 */
+            dispensedQuantity?: number;
+            /** Format: int32 */
+            remainingQuantity?: number;
+            instructions?: string | null;
+            /** Format: int32 */
+            maxRefills?: number;
+            /** Format: int32 */
+            refillsUsed?: number;
+            schedules?: components["schemas"]["ScheduleDto"][] | null;
+        };
+        MedicationHistoryPrescriptionDto: {
+            /** Format: uuid */
+            prescriptionId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: uuid */
+            facilityId?: string | null;
+            /** Format: uuid */
+            doctorId?: string;
+            doctorName?: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            issuedAtUtc?: string;
+            /** Format: date-time */
+            expiresAtUtc?: string;
+            /** Format: date-time */
+            completedAtUtc?: string | null;
+            /** Format: date-time */
+            cancelledAtUtc?: string | null;
+            cancellationReason?: string | null;
+            notes?: string | null;
+            warnings?: string | null;
+            items?: components["schemas"]["MedicationHistoryItemDto"][] | null;
+            dispensations?: components["schemas"]["DispenseRecordDto"][] | null;
         };
         MfaChallengeResponseDTO: {
             /** Format: uuid */
             challengeId: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        /**
+         * @description POST /api/v1/intake/visits body. Identify the patient by patientId (internal Guid)
+         *     or by faydaId in the BODY (a FAN must never appear in a URL). OTP is policy-checked
+         *     through otpVerified / otpCode; consent through consentGranted (nullable so an
+         *     explicit refusal can be told apart from "not asserted").
+         */
+        OpenVisitRequest: {
+            /** Format: uuid */
+            patientId?: string | null;
+            faydaId?: string | null;
+            facilityId?: string | null;
+            reason?: string | null;
+            doctorId?: string | null;
+            nurseId?: string | null;
+            otpCode?: string | null;
+            otpVerified?: boolean | null;
+            faydaVerified?: boolean | null;
+            consentGranted?: boolean | null;
         };
         PasswordResetCompleteDTO: {
             /** Format: uuid */
@@ -650,6 +4884,50 @@ export interface components {
             /** Format: tel */
             phoneNumber: string;
         };
+        PatientDto: {
+            /** Format: uuid */
+            patientId?: string;
+            faydaId?: string | null;
+            fullName?: string | null;
+            /** Format: date */
+            dateOfBirth?: string;
+            sex?: string | null;
+            phone?: string | null;
+            region?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        PatientDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["PatientDto"];
+        };
+        PatientHistoryItemDto: {
+            recordType?: string | null;
+            /** Format: uuid */
+            recordId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            facilityId?: string | null;
+            authorId?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            record?: unknown;
+        };
+        PatientHistoryItemDtoPagedResult: {
+            items?: components["schemas"]["PatientHistoryItemDto"][] | null;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+        };
+        PatientHistoryItemDtoPagedResultApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["PatientHistoryItemDtoPagedResult"];
+        };
         PatientLoginDTO: {
             faydaId: string;
         };
@@ -658,13 +4936,412 @@ export interface components {
             challengeId: string;
             code: string;
         };
+        PatientMedicationHistoryDto: {
+            /** Format: uuid */
+            patientId?: string;
+            patientName?: string | null;
+            prescriptions?: components["schemas"]["MedicationHistoryPrescriptionDto"][] | null;
+            activeSchedules?: components["schemas"]["ScheduleDto"][] | null;
+        };
+        PolicyDto: {
+            /** Format: uuid */
+            policyId?: string;
+            policyName?: string | null;
+            policyValue?: string | null;
+            description?: string | null;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        PrescriptionCheckItemRequest: {
+            /** Format: uuid */
+            drugId?: string | null;
+            drugName?: string | null;
+        };
+        PrescriptionCheckRequest: {
+            /** Format: uuid */
+            patientId?: string;
+            items?: components["schemas"]["PrescriptionCheckItemRequest"][] | null;
+            /** Format: uuid */
+            visitId?: string | null;
+        };
+        PrescriptionCheckResponse: {
+            /** Format: uuid */
+            patientId?: string;
+            warnings?: components["schemas"]["PrescriptionWarningDto"][] | null;
+            allergyCheckAvailable?: boolean;
+            interactionCheckAvailable?: boolean;
+        };
+        PrescriptionDto: {
+            /** Format: uuid */
+            prescriptionId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: uuid */
+            patientId?: string;
+            /** Format: uuid */
+            doctorId?: string;
+            /** Format: uuid */
+            facilityId?: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            issuedAtUtc?: string;
+            /** Format: date-time */
+            expiresAtUtc?: string;
+            /** Format: date-time */
+            completedAtUtc?: string | null;
+            /** Format: date-time */
+            cancelledAtUtc?: string | null;
+            cancellationReason?: string | null;
+            notes?: string | null;
+            patientName?: string | null;
+            doctorName?: string | null;
+            items?: components["schemas"]["PrescriptionItemDto"][] | null;
+            warnings?: components["schemas"]["PrescriptionWarningDto"][] | null;
+        };
+        /** @description FR-501: drug, strength, form, dose, frequency, duration, quantity, notes. */
+        PrescriptionItemDto: {
+            /** Format: uuid */
+            itemId?: string;
+            /** Format: uuid */
+            drugId?: string;
+            drugName?: string | null;
+            strength?: string | null;
+            form?: string | null;
+            dose?: string | null;
+            frequency?: string | null;
+            /** Format: int32 */
+            durationDays?: number;
+            /** Format: int32 */
+            quantity?: number;
+            /** Format: int32 */
+            dispensedQuantity?: number;
+            /** Format: int32 */
+            remainingQuantity?: number;
+            instructions?: string | null;
+            /** Format: int32 */
+            maxRefills?: number;
+            /** Format: int32 */
+            refillsUsed?: number;
+            schedules?: components["schemas"]["ScheduleDto"][] | null;
+        };
+        /** @description FR-410: one advisory warning. Care is NEVER blocked on a warning. */
+        PrescriptionWarningDto: {
+            type?: string | null;
+            severity?: string | null;
+            drugA?: string | null;
+            drugB?: string | null;
+            message?: string | null;
+        };
+        ProblemDetails: {
+            type?: string | null;
+            title?: string | null;
+            /** Format: int32 */
+            status?: number | null;
+            detail?: string | null;
+            instance?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        PutScheduleRequest: {
+            /** Format: int32 */
+            timesPerDay?: number;
+            /** Format: int32 */
+            gapHours?: number;
+            /** Format: int32 */
+            durationDays?: number;
+            foodInstructions?: string | null;
+            /** Format: date-time */
+            startDateUtc?: string | null;
+            notes?: string | null;
+        };
+        RecallDrugRequest: {
+            reason?: string | null;
+        };
+        RecordSearchResultDto: {
+            recordType?: string | null;
+            /** Format: uuid */
+            recordId?: string;
+            /** Format: uuid */
+            encounterId?: string;
+            facilityId?: string | null;
+            authorId?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            record?: unknown;
+        };
+        RecordSearchResultDtoPagedResult: {
+            items?: components["schemas"]["RecordSearchResultDto"][] | null;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalCount?: number;
+        };
+        RecordSearchResultDtoPagedResultApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["RecordSearchResultDtoPagedResult"];
+        };
+        RecordVitalsRequest: {
+            /** Format: double */
+            weightKg?: number | null;
+            /** Format: double */
+            weight?: number | null;
+            /** Format: double */
+            heightCm?: number | null;
+            /** Format: double */
+            height?: number | null;
+            /** Format: int32 */
+            bpSystolic?: number | null;
+            /** Format: int32 */
+            systolic?: number | null;
+            /** Format: int32 */
+            systolicMmHg?: number | null;
+            /** Format: int32 */
+            bpDiastolic?: number | null;
+            /** Format: int32 */
+            diastolic?: number | null;
+            /** Format: int32 */
+            diastolicMmHg?: number | null;
+            bloodPressure?: string | null;
+            /** Format: double */
+            temperatureC?: number | null;
+            /** Format: double */
+            temperature?: number | null;
+            /** Format: int32 */
+            pulseBpm?: number | null;
+            /** Format: int32 */
+            pulse?: number | null;
+            /** Format: double */
+            oxygenSaturationPct?: number | null;
+            /** Format: double */
+            oxygen?: number | null;
+            /** Format: double */
+            oxygenLevel?: number | null;
+            /** Format: double */
+            spo2?: number | null;
+            recordedBy?: string | null;
+            facilityId?: string | null;
+            consentGranted?: boolean | null;
+        };
+        RegisterPatientRequest: {
+            faydaId?: string | null;
+            fullName?: string | null;
+            /** Format: date */
+            dateOfBirth?: string;
+            sex?: string | null;
+            phone?: string | null;
+            region?: string | null;
+        };
+        RejectFacilityRequest: {
+            reason?: string | null;
+        };
+        RouteVisitRequest: {
+            doctorId?: string | null;
+            routedBy?: string | null;
+            message?: string | null;
+            consentGranted?: boolean | null;
+        };
+        /** @description FR-605 dose schedule: times per day, gap, duration, food instructions. */
+        ScheduleDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            prescriptionItemId?: string;
+            /** Format: uuid */
+            prescriptionId?: string;
+            /** Format: uuid */
+            patientId?: string;
+            drugName?: string | null;
+            strength?: string | null;
+            prescribedDose?: string | null;
+            /** Format: int32 */
+            timesPerDay?: number;
+            /** Format: int32 */
+            gapHours?: number;
+            /** Format: int32 */
+            durationDays?: number;
+            /** Format: date-time */
+            startDateUtc?: string;
+            /** Format: date-time */
+            endDateUtc?: string;
+            foodInstructions?: string | null;
+            notes?: string | null;
+            /** Format: uuid */
+            createdById?: string;
+            createdByName?: string | null;
+            isActive?: boolean;
+            /** Format: date-time */
+            createdAtUtc?: string;
+        };
+        SealVisitRequest: {
+            sealedBy?: string | null;
+            authorId?: string | null;
+            consentGranted?: boolean | null;
+        };
+        StaffDto: {
+            /** Format: uuid */
+            staffId?: string;
+            /** Format: uuid */
+            facilityId?: string;
+            fullName?: string | null;
+            role?: string | null;
+            licenseNumber?: string | null;
+            status?: string | null;
+        };
         StaffMfaDTO: {
             /** Format: uuid */
             challengeId: string;
             code: string;
         };
+        StaffRefreshDTO: {
+            refreshToken: string;
+        };
+        /**
+         * @description Body of POST /api/v1/drugs/{drugId}/stock-issue — the authoritative
+         *                 "hand out N units" command; refuses (409) on insufficient stock or a non-Active drug.
+         */
+        StockIssueRequest: {
+            /** Format: int32 */
+            quantity?: number;
+            reason?: string | null;
+        };
+        /**
+         * @description Body of POST /api/v1/drugs/{drugId}/stock-release — compensation command
+         *                 (returns stock when the caller's own transaction failed after a successful issue).
+         */
+        StockReleaseRequest: {
+            /** Format: int32 */
+            quantity?: number;
+            reason?: string | null;
+        };
+        /** @description Response of both stock commands: stock after the operation. */
+        StockResultDto: {
+            /** Format: uuid */
+            drugId?: string;
+            /** Format: int32 */
+            remainingStock?: number;
+            isLowStock?: boolean;
+        };
+        SubmitLabResultRequest: {
+            technicianId?: string | null;
+            value?: string | null;
+            unit?: string | null;
+            refRange?: string | null;
+            reportUri?: string | null;
+            consentGranted?: boolean | null;
+        };
+        UpdateDrugRequest: {
+            name?: string | null;
+            strength?: string | null;
+            form?: string | null;
+            atcCode?: string | null;
+            /** Format: double */
+            priceEtb?: number | null;
+            /** Format: int32 */
+            stockQuantity?: number | null;
+            /** Format: int32 */
+            lowStockThreshold?: number | null;
+            /** Format: int32 */
+            refillLimit?: number | null;
+            /** Format: int32 */
+            maxQuantityPerLine?: number | null;
+            reason?: string | null;
+        };
+        UpdatePolicyRequest: {
+            policyValue?: string | null;
+        };
+        UpdateStaffRequest: {
+            fullName?: string | null;
+            specialty?: string | null;
+            contactPhone?: string | null;
+            contactEmail?: string | null;
+        };
+        UpdateStaffRolesRequest: {
+            role?: string | null;
+        };
         VerifyConsentOtpDTO: {
             code: string;
+        };
+        VerifyStaffRequest: {
+            isApproved?: boolean;
+            rejectionReason?: string | null;
+        };
+        VisitDetailDto: {
+            visit?: components["schemas"]["VisitDto"];
+            vitals?: components["schemas"]["VitalsDto"][] | null;
+            entries?: components["schemas"]["ClinicalEntryDto"][] | null;
+            labOrders?: components["schemas"]["LabOrderDto"][] | null;
+            labResults?: components["schemas"]["LabResultDto"][] | null;
+            attachments?: components["schemas"]["AttachmentDto"][] | null;
+        };
+        VisitDetailDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["VisitDetailDto"];
+        };
+        VisitDto: {
+            /** Format: uuid */
+            visitId?: string;
+            /** Format: uuid */
+            readonly encounterId?: string;
+            /** Format: uuid */
+            patientId?: string;
+            facilityId?: string | null;
+            doctorId?: string | null;
+            reason?: string | null;
+            intakeBy?: string | null;
+            status?: components["schemas"]["EncounterStatus"];
+            /** Format: uuid */
+            facilityHistoryId?: string | null;
+            isNewFacilityHistory?: boolean;
+            faydaVerified?: boolean;
+            otpVerified?: boolean;
+            consentVerified?: boolean;
+            /** Format: date-time */
+            routedAt?: string | null;
+            /** Format: date-time */
+            sealedAt?: string | null;
+            sealedBy?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        VisitDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["VisitDto"];
+        };
+        VitalsDto: {
+            /** Format: uuid */
+            vitalsId?: string;
+            /** Format: uuid */
+            visitId?: string;
+            facilityId?: string | null;
+            recordedBy?: string | null;
+            /** Format: double */
+            weightKg?: number | null;
+            /** Format: double */
+            heightCm?: number | null;
+            /** Format: int32 */
+            systolicMmHg?: number | null;
+            /** Format: int32 */
+            diastolicMmHg?: number | null;
+            readonly bloodPressure?: string | null;
+            /** Format: double */
+            temperatureC?: number | null;
+            /** Format: int32 */
+            pulseBpm?: number | null;
+            /** Format: double */
+            oxygenSaturationPct?: number | null;
+            /** Format: date-time */
+            recordedAt?: string;
+            hash?: string | null;
+        };
+        VitalsDtoApiResponse: {
+            success?: boolean;
+            message?: string | null;
+            data?: components["schemas"]["VitalsDto"];
         };
     };
     responses: never;
