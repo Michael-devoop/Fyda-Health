@@ -1,0 +1,542 @@
+{
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "am": "አማርኛ"
+  },
+  "common": {
+    "appName": "Fyda Health",
+    "home": "Home",
+    "login": "Sign in"
+  },
+  "calendar": {
+    "gregorian": "Gregorian",
+    "ethiopian": "Ethiopian"
+  },
+  "shell": {
+    "navigation": "Navigation",
+    "signOut": "Sign out",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist or has moved.",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "An unexpected error occurred. Try again, or return home.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "You do not have permission to view this page.",
+    "unauthorizedTitle": "Sign in required",
+    "unauthorizedDescription": "Please sign in to view this page.",
+    "tryAgain": "Try again",
+    "goHome": "Go home"
+  },
+  "loading": {
+    "page": "Loading page",
+    "table": "Loading table",
+    "list": "Loading list"
+  },
+  "pharmacy": {
+    "appName": "Fyda Pharmacy",
+    "workspace": "Pharmacy workspace",
+    "workspaceAdmin": "Pharmacy administration",
+    "signedIn": "Signed in",
+    "nav": {
+      "dashboard": "Dashboard",
+      "patients": "Patients",
+      "prescriptions": "Prescriptions",
+      "dispense": "Dispense queue",
+      "schedule": "Duty schedule",
+      "staff": "Staff"
+    },
+    "login": {
+      "eyebrow": "Pharmacy sign in",
+      "asideEyebrow": "Pharmacy portal",
+      "asideTagline": "Medicines ready, care connected.",
+      "asideDescription": "Sign in to manage prescriptions, dispense medicines, and keep pharmacy operations moving across your facility.",
+      "asideFooter": "Protected pharmacy workspace",
+      "stepAccount": "Account",
+      "stepVerify": "Verify",
+      "inProgress": "In progress",
+      "stepOf": "Step {{current}} of {{total}}",
+      "title": "Welcome back",
+      "description": "Sign in with your staff phone number to open the pharmacy workspace.",
+      "phoneNumber": "Phone number",
+      "password": "Password",
+      "passwordHint": "Contact your admin to reset",
+      "phonePlaceholder": "0911000004",
+      "passwordPlaceholder": "Enter your password",
+      "continue": "Continue",
+      "checking": "Checking account",
+      "codeTitle": "Check your phone",
+      "codeDescription": "We sent a 6-digit verification code to {{phoneNumber}}.",
+      "codeLabel": "Verification code",
+      "verify": "Verify code",
+      "verifying": "Verifying",
+      "differentPhone": "Use a different phone number",
+      "demo": "Demo: {{phone}} · {{password}} · mock code {{code}}",
+      "demoAdmin": "Pharmacy admin: {{phone}} · {{password}}",
+      "noAccessDemo": "Non-pharmacy account: {{phone}} · {{password}}",
+      "needAccess": "Need access? Contact your facility administrator.",
+      "reason": {
+        "required": "Sign in to open the pharmacy workspace.",
+        "expired": "Your session ended. Sign in again to continue.",
+        "idle": "You were signed out after a period of inactivity.",
+        "manual": "You have been signed out."
+      },
+      "errors": {
+        "missingFields": "Enter your phone number and password.",
+        "invalidCode": "Enter the 6-digit verification code.",
+        "signInFailed": "Sign-in failed.",
+        "verifyFailed": "Verification failed."
+      }
+    },
+    "dashboard": {
+      "title": "Dispensing today",
+      "description": "Keep pharmacy work moving from one place.",
+      "openPatients": "Find a patient",
+      "openPrescriptions": "Review prescriptions",
+      "openDispense": "Open dispense queue",
+      "openSchedule": "View duty schedule",
+      "openStaff": "Manage pharmacy staff",
+      "placeholder": "Dashboard counts will appear here once the pharmacy API is connected."
+    },
+    "patients": {
+      "title": "Patients",
+      "description": "Look up patients and review their dispensing history."
+    },
+    "prescriptions": {
+      "title": "Prescriptions",
+      "description": "Review incoming prescriptions and prepare them for dispensing."
+    },
+    "dispense": {
+      "title": "Dispense queue",
+      "description": "Track prescriptions waiting to be prepared, checked, and handed over."
+    },
+    "schedule": {
+      "title": "Duty schedule",
+      "description": "See who is on shift across the pharmacy."
+    },
+    "staff": {
+      "title": "Pharmacy staff",
+      "description": "Manage pharmacy staff accounts and facility assignments."
+    },
+    "placeholder": {
+      "heading": "Coming soon",
+      "body": "This area is a placeholder. The workflow will be connected in a later milestone."
+    },
+    "accessDenied": {
+      "title": "Access denied",
+      "description": "Your account does not have access to the pharmacy workspace.",
+      "signedInAs": "Signed in as {{name}} ({{role}})",
+      "signOut": "Sign out and switch account"
+    }
+  },
+  "doctor": {
+    "workspace": "Doctor workspace",
+    "dashboard": "Dashboard",
+    "myQueue": "My queue",
+    "labResults": "Lab results",
+    "prescriptions": "Prescriptions",
+    "patients": "Patients",
+    "patient": "Patient",
+    "queueDescription": "Patients waiting to see you today, with out-of-range vitals flagged.",
+    "name": "Name",
+    "age": "Age",
+    "reason": "Reason",
+    "vitals": "Vitals",
+    "waiting": "Waiting",
+    "action": "Action",
+    "female": "Female",
+    "male": "Male",
+    "abnormal": "Abnormal",
+    "allVitalsNormal": "All vitals normal",
+    "abnormalVitalCount": "{{count}} abnormal vitals",
+    "abnormalVitalCount_one": "{{count}} abnormal vital",
+    "abnormalVitalCount_other": "{{count}} abnormal vitals",
+    "minutesShort": "min",
+    "minutesAgo": "{{count}} minutes ago",
+    "minutesAgo_one": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "daysAgo": "{{count}} days ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "openVisit": "Open visit",
+    "openVisitFor": "Open visit for {{name}}",
+    "greeting": "Welcome back, {{name}}",
+    "doctor": "Doctor",
+    "inConsultation": "In consultation",
+    "labResultsReady": "Lab results ready",
+    "sealedToday": "Sealed today",
+    "needsAttention": "Needs my attention",
+    "needsAttentionDescription": "Results to review and visits still waiting to be sealed.",
+    "labReady": "Lab result ready",
+    "unsealedVisit": "Unsealed visit",
+    "selectedPatient": "Selected patient",
+    "years": "yrs",
+    "consent": "Consent",
+    "consentLeft": "{{time}} left",
+    "consentExpired": "Expired — ask the patient to confirm again",
+    "allergies": "Allergies",
+    "noAllergies": "No known allergies",
+    "currentMedicines": "Current medicines",
+    "noMedicines": "No current medicines",
+    "recentLabTrends": "Recent lab trends",
+    "noLabTrends": "No recent lab results",
+    "trendUp": "Trending up",
+    "trendDown": "Trending down",
+    "trendFlat": "No change",
+    "analytics": "Practice analytics",
+    "patientsSeen14": "Patients seen — last 14 days",
+    "patientsSeen14Caption": "Daily visits across your clinic",
+    "patientsSeenSummary": "Line chart of patients seen per day over the last 14 days: {{total}} in total, an average of {{average}} a day and a peak of {{peak}}.",
+    "busiestHours": "Busiest hours",
+    "busiestHoursCaption": "Visits by hour of day",
+    "busiestHoursSummary": "Bar chart of visits by hour; busiest at {{hour}} with {{visits}} visits.",
+    "topDiagnoses": "Top diagnoses",
+    "labPageDescription": "Results released to you and ready for review.",
+    "rxPageDescription": "Prescriptions you have issued and their dispensing status.",
+    "test": "Test",
+    "result": "Result",
+    "flagLabel": "Flag",
+    "flag": {
+      "high": "High",
+      "low": "Low",
+      "normal": "Normal"
+    },
+    "received": "Received",
+    "medicine": "Medicine",
+    "dose": "Dose",
+    "frequency": "Frequency",
+    "status": "Status",
+    "started": "Started",
+    "active": "Active",
+    "partiallyDispensed": "Partially dispensed",
+    "vital": {
+      "bp": "BP",
+      "temp": "Temp",
+      "spo2": "SpO2",
+      "pulse": "Pulse"
+    }
+  },
+  "intake": {
+    "nav": "Patient intake",
+    "workspace": "Nurse workspace",
+    "title": "Patient intake",
+    "description": "Identify the patient, record vitals, and send them to a doctor's queue.",
+    "steps": {
+      "identify": "Identify patient",
+      "visit": "Visit and vitals",
+      "route": "Route to doctor",
+      "done": "Complete"
+    },
+    "stepper": "Intake progress",
+    "stepCounter": "Step {{current}} of {{total}}",
+    "lookup": {
+      "label": "Fayda ID",
+      "placeholder": "3078213602903794",
+      "hint": "Enter the patient's Fayda ID. It is sent in the request body, never in the URL.",
+      "submit": "Look up patient",
+      "searching": "Looking up…",
+      "notFoundTitle": "No patient found",
+      "notFoundDetail": "No record matches Fayda ID {{faydaId}}. Register the patient to continue.",
+      "invalidFaydaId": "Enter a Fayda ID to look up the patient."
+    },
+    "register": {
+      "title": "Register patient",
+      "description": "Create the patient record for this Fayda ID.",
+      "fullName": "Full name",
+      "dateOfBirth": "Date of birth",
+      "sex": "Sex",
+      "female": "Female",
+      "male": "Male",
+      "phone": "Phone number",
+      "region": "Region",
+      "submit": "Register patient",
+      "submitting": "Registering…",
+      "required": "Full name, date of birth, and sex are required."
+    },
+    "patient": {
+      "title": "Patient identified",
+      "faydaId": "Fayda ID",
+      "dateOfBirth": "Born",
+      "sex": "Sex",
+      "phone": "Phone",
+      "region": "Region",
+      "historyLabel": "Facility history",
+      "historyNew": "This patient has no history at {{facility}}. A new facility history will be created when the visit opens.",
+      "historyExisting": "This patient has {{count}} previous visits at {{facility}}.",
+      "historyExisting_one": "This patient has {{count}} previous visit at {{facility}}.",
+      "historyExisting_other": "This patient has {{count}} previous visits at {{facility}}.",
+      "continue": "Continue to visit",
+      "change": "Look up another patient"
+    },
+    "visit": {
+      "title": "Visit details and vitals",
+      "description": "Record why the patient is here and at least one vital sign.",
+      "reason": "Reason for visit",
+      "reasonPlaceholder": "Fever and headache",
+      "reasonRequired": "Add a reason for the visit.",
+      "consent": "The patient's identity is verified in Fayda and they consent to this visit at {{facility}}.",
+      "consentRequired": "Confirm the patient's identity and consent before opening the visit.",
+      "vitalsTitle": "Vitals",
+      "vitalsDescription": "Enter the measurements you took. At least one is required.",
+      "weight": "Weight (kg)",
+      "height": "Height (cm)",
+      "systolic": "Systolic (mmHg)",
+      "diastolic": "Diastolic (mmHg)",
+      "temperature": "Temperature (°C)",
+      "pulse": "Pulse (bpm)",
+      "oxygen": "Oxygen saturation (%)",
+      "vitalsRequired": "Enter at least one vital sign.",
+      "bpPair": "Enter both systolic and diastolic blood pressure.",
+      "bpOrder": "Systolic blood pressure must be greater than diastolic.",
+      "invalidNumber": "Vitals must be valid numbers.",
+      "back": "Back",
+      "submit": "Open visit and continue",
+      "submitting": "Saving visit…"
+    },
+    "route": {
+      "title": "Route to a doctor",
+      "description": "Choose the doctor whose queue should receive this patient.",
+      "doctor": "Doctor",
+      "loadingDoctors": "Loading doctors…",
+      "noDoctors": "No active doctors are available at this facility.",
+      "selectDoctor": "Choose a doctor to continue.",
+      "submit": "Send to doctor queue",
+      "submitting": "Routing patient…",
+      "back": "Back to vitals",
+      "loadError": "Doctors could not be loaded."
+    },
+    "done": {
+      "title": "Patient routed",
+      "description": "{{name}} is in the queue for {{doctor}}.",
+      "visit": "Visit",
+      "status": "Status",
+      "inQueue": "In queue",
+      "vitals": "Recorded vitals",
+      "none": "No vitals recorded",
+      "startAnother": "Start another patient"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "frontDesk": {
+    "nav": "Front desk",
+    "workspace": "Clinic front desk",
+    "title": "Front desk",
+    "description": "Search for a patient and track today’s visits from consent to doctor.",
+    "hub": {
+      "stageFilter": "Filter patients by stage",
+      "allStages": "All patients",
+      "newPatient": "New patient",
+      "live": "Live board"
+    },
+    "flow": {
+      "title": "Visit flow",
+      "description": "How today’s patients are moving through the clinic.",
+      "consentComplete": "Consent complete",
+      "inConsult": "With doctor",
+      "seen": "Seen",
+      "progress": "{{done}} of {{total}}"
+    },
+    "search": {
+      "label": "Enter Fayda ID",
+      "placeholder": "16-digit Fayda ID",
+      "hint": "Try 3078213602903794 (Almaz) or 6250724964867341 (Dawit).",
+      "submit": "Start visit",
+      "newPatient": "New patient",
+      "invalid": "Enter a valid 12 to 16 digit Fayda ID.",
+      "notFound": "No patient found for this Fayda ID. Use New patient to register them.",
+      "selected": "{{name}} selected."
+    },
+    "board": {
+      "title": "Today’s patients",
+      "description": "Everyone in the clinic today, grouped by where they are in the visit.",
+      "patientCount": "{{count}} patients",
+      "patientCount_one": "{{count}} patient",
+      "patientCount_other": "{{count}} patients",
+      "empty": "No patients in this stage.",
+      "stages": {
+        "consent": "Waiting for consent",
+        "vitals": "Vitals pending",
+        "doctor": "Sent to doctor",
+        "seen": "Seen"
+      }
+    },
+    "card": {
+      "age": "{{age}} yrs",
+      "minutes": "{{count}} min",
+      "waitingTooLong": "Waiting too long",
+      "open": "View {{name}}"
+    },
+    "details": {
+      "label": "Selected patient",
+      "emptyTitle": "Select a patient",
+      "emptyDescription": "Choose a patient from the board or search by Fayda ID to see their details.",
+      "lockedTitle": "Patient details are hidden",
+      "lockedDescription": "Patient details stay hidden until consent is granted.",
+      "confirmConsent": "Confirm OTP & consent",
+      "consentHint": "Demo: simulates the patient approving access in their Fayda app.",
+      "access": "Access: {{time}} left",
+      "accessExpired": "Access expired — ask the patient to confirm again.",
+      "renewConsent": "Confirm consent again",
+      "years": "{{age}} yrs",
+      "phone": "Phone",
+      "faydaId": "Fayda ID",
+      "allergies": "Allergies",
+      "noAllergies": "No known allergies",
+      "reason": "Visit reason",
+      "history": "Visit history",
+      "noHistory": "No earlier visits at this facility.",
+      "historyReadOnly": "Read-only history. No edit or delete actions are available here.",
+      "doctor": "Doctor",
+      "diagnosis": "Diagnosis",
+      "date": "Date"
+    },
+    "consent": {
+      "title": "Consent progress",
+      "steps": {
+        "identified": "Identified",
+        "otpVerified": "OTP verified",
+        "consentGranted": "Consent granted",
+        "accessActive": "Access active"
+      },
+      "status": {
+        "complete": "Complete",
+        "current": "Current step",
+        "upcoming": "Not started",
+        "expired": "Expired"
+      }
+    },
+    "doctors": {
+      "title": "Doctors on duty",
+      "description": "Who is available and how many patients are waiting.",
+      "doctorCount": "{{count}} on duty",
+      "doctorCount_one": "{{count}} on duty",
+      "doctorCount_other": "{{count}} on duty",
+      "queueCount": "{{count}} waiting",
+      "queueCount_one": "{{count}} waiting",
+      "queueCount_other": "{{count}} waiting",
+      "status": {
+        "available": "Available",
+        "busy": "Busy"
+      },
+      "specialties": {
+        "general": "General practice",
+        "internal": "Internal medicine",
+        "pediatrics": "Pediatrics"
+      }
+    }
+  },
+  "lab": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "openOrders": "Open orders",
+      "completed": "Completed",
+      "corrections": "Corrections"
+    },
+    "workspace": "Laboratory workbench",
+    "title": "Laboratory workbench",
+    "description": "Track laboratory orders, enter results, and notify ordering doctors.",
+    "hub": {
+      "views": "Workbench views",
+      "search": "Search orders",
+      "searchPlaceholder": "Search patient, test, or doctor",
+      "clearSearch": "Clear search",
+      "closeSearch": "Close search",
+      "live": "Live queue"
+    },
+    "sex": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "stats": {
+      "label": "Order summary",
+      "ordered": "Ordered",
+      "inProgress": "In progress",
+      "resultedToday": "Resulted today",
+      "corrections": "Corrections"
+    },
+    "list": {
+      "openTitle": "Open lab orders",
+      "openDescription": "Oldest orders appear first.",
+      "completedTitle": "Completed results",
+      "completedDescription": "Final results issued today. Original results stay visible.",
+      "correctionsTitle": "Corrections",
+      "correctionsDescription": "Results with a correction on file.",
+      "count": "{{count}} orders",
+      "empty": "No orders in this view.",
+      "emptyFiltered": "No orders match these filters.",
+      "filters": {
+        "test": "Test",
+        "status": "Status",
+        "allTests": "All tests",
+        "allStatuses": "All statuses",
+        "ordered": "Ordered",
+        "inProgress": "In progress"
+      },
+      "patientMeta": "{{age}} yrs · {{sex}}",
+      "minutesWaiting": "{{count}} min waiting",
+      "urgent": "Urgent",
+      "completed": "Completed",
+      "correctionsBadge": "{{count}} corrections",
+      "correctionsBadge_one": "{{count}} correction",
+      "correctionsBadge_other": "{{count}} corrections"
+    },
+    "form": {
+      "region": "Result form",
+      "heading": "Result form",
+      "emptyTitle": "Select an order",
+      "emptyDescription": "Choose an order from the list to view or enter its result.",
+      "orderingDoctor": "Ordering doctor",
+      "testName": "Test name",
+      "resultValue": "Result value",
+      "resultPlaceholder": "Enter numeric result",
+      "unit": "Unit",
+      "referenceRange": "Reference range",
+      "status": "Status",
+      "statusPreliminary": "Preliminary",
+      "statusFinal": "Final",
+      "reportFile": "Report file",
+      "reportInput": "Upload report file",
+      "reportDrop": "Drag and drop a report here, or choose a file",
+      "reportDropActive": "Drop the report file to attach it",
+      "reportSelected": "Selected report: {{name}}",
+      "reportHint": "PDF or image report",
+      "removeReport": "Remove attached report",
+      "noReport": "No report attached",
+      "flag": {
+        "high": "High",
+        "low": "Low",
+        "normal": "Within range",
+        "highHint": "Above reference range",
+        "lowHint": "Below reference range"
+      },
+      "access": "Access: {{time}} left",
+      "accessExpired": "Access expired. This result form is locked.",
+      "save": "Save result",
+      "notify": "Notify doctor",
+      "saved": "Result saved",
+      "notified": "Doctor notified",
+      "valueRequired": "Enter a result value.",
+      "valueInvalid": "Enter a numeric result value."
+    },
+    "finished": {
+      "region": "Finished result",
+      "heading": "Finished result",
+      "result": "Result",
+      "status": "Status",
+      "report": "Report",
+      "originalStays": "Original result stays visible",
+      "addCorrection": "Add correction",
+      "correctionsHeading": "Corrections",
+      "correction": "Correction {{number}}",
+      "correctionHeading": "Add correction",
+      "correctionNote": "Original result stays visible",
+      "correctionAdded": "Correction added",
+      "saveCorrection": "Save correction",
+      "cancelCorrection": "Cancel"
+    }
+  }
+}

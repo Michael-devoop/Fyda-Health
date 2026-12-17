@@ -1,0 +1,542 @@
+{
+  "language": {
+    "label": "ቋንቋ",
+    "en": "እንግሊዝኛ",
+    "am": "አማርኛ"
+  },
+  "common": {
+    "appName": "Fyda Health",
+    "home": "መነሻ",
+    "login": "ግባ"
+  },
+  "calendar": {
+    "gregorian": "ግሪጎሪያን",
+    "ethiopian": "ኢትዮጵያ"
+  },
+  "shell": {
+    "navigation": "ማውጫ",
+    "signOut": "ውጣ",
+    "toggleSidebar": "የጎን ማውጫ ቀይር"
+  },
+  "errors": {
+    "notFoundTitle": "ገጹ አልተገኘም",
+    "notFoundDescription": "የፈለጉት ገጽ አልተገኘም ወይም ተንቀሳቅሷል።",
+    "errorTitle": "የሆነ ችግር ተፈጥሯል",
+    "errorDescription": "ያልተጠበቀ ስህተት ተከስቷል። እንደገና ይሞክሩ ወይም ወደ መነሻ ይመለሱ።",
+    "forbiddenTitle": "መዳረሻ ተከልክሏል",
+    "forbiddenDescription": "ይህን ገጽ ለመመልከት ፈቃድ የለዎትም።",
+    "unauthorizedTitle": "መግባት ያስፈልጋል",
+    "unauthorizedDescription": "ይህን ገጽ ለመመልከት እባክዎ ይግቡ።",
+    "tryAgain": "እንደገና ሞክር",
+    "goHome": "ወደ መነሻ"
+  },
+  "loading": {
+    "page": "ገጽ በመጫን ላይ",
+    "table": "ሰንጠረዥ በመጫን ላይ",
+    "list": "ዝርዝር በመጫን ላይ"
+  },
+  "pharmacy": {
+    "appName": "ፊዳ ፋርማሲ",
+    "workspace": "የፋርማሲ ስራ ቦታ",
+    "workspaceAdmin": "የፋርማሲ አስተዳደር",
+    "signedIn": "ገብቷል",
+    "nav": {
+      "dashboard": "ዳሽቦርድ",
+      "patients": "ታካሚዎች",
+      "prescriptions": "ማዘዣዎች",
+      "dispense": "የማሰራጫ ወረፋ",
+      "schedule": "የተረኛ መርሃ ግብር",
+      "staff": "ሰራተኞች"
+    },
+    "login": {
+      "eyebrow": "የፋርማሲ መግቢያ",
+      "asideEyebrow": "የፋርማሲ ፖርታል",
+      "asideTagline": "መድሀኒቶች ተዘጋጅተዋል፣ እንክብካቤ ተገናኝቷል።",
+      "asideDescription": "ማዘዣዎችን ለማስተዳደር፣ መድሀኒቶችን ለማሰራጨት እና የፋርማሲ ስራዎችን በተቋምዎ ለማስቀጠል ይግቡ።",
+      "asideFooter": "የተጠበቀ የፋርማሲ ስራ ቦታ",
+      "stepAccount": "መለያ",
+      "stepVerify": "አረጋግጥ",
+      "inProgress": "በሂደት ላይ",
+      "stepOf": "ደረጃ {{current}} ከ{{total}}",
+      "title": "እንኳን ደህና ተመለሱ",
+      "description": "የፋርማሲ ስራ ቦታን ለመክፈት በሰራተኛ ስልክ ቁጥርዎ ይግቡ።",
+      "phoneNumber": "የስልክ ቁጥር",
+      "password": "የይለፍ ቃል",
+      "passwordHint": "ለማስቀየር አስተዳዳሪዎን ያግኙ",
+      "phonePlaceholder": "0911000004",
+      "passwordPlaceholder": "የይለፍ ቃልዎን ያስገቡ",
+      "continue": "ቀጥል",
+      "checking": "መለያ በመፈተሽ ላይ",
+      "codeTitle": "ስልክዎን ይመልከቱ",
+      "codeDescription": "የ6 አሃዝ ማረጋገጫ ኮድ ወደ {{phoneNumber}} ልከናል።",
+      "codeLabel": "የማረጋገጫ ኮድ",
+      "verify": "ኮድ አረጋግጥ",
+      "verifying": "በማረጋገጥ ላይ",
+      "differentPhone": "ሌላ የስልክ ቁጥር ተጠቀም",
+      "demo": "ማሳያ፦ {{phone}} · {{password}} · ኮድ {{code}}",
+      "demoAdmin": "የፋርማሲ አስተዳዳሪ፦ {{phone}} · {{password}}",
+      "noAccessDemo": "የፋርማሲ ያልሆነ መለያ፦ {{phone}} · {{password}}",
+      "needAccess": "መዳረሻ ይፈልጋሉ? የፋሲሊቲ አስተዳዳሪዎን ያግኙ።",
+      "reason": {
+        "required": "የፋርማሲ ስራ ቦታን ለመክፈት ይግቡ።",
+        "expired": "ክፍለ ጊዜዎ አብቅቷል። ለመቀጠል እንደገና ይግቡ።",
+        "idle": "ከተወሰነ ጊዜ በኋላ በራስ-ሰር ወጥተዋል።",
+        "manual": "ወጥተዋል።"
+      },
+      "errors": {
+        "missingFields": "የስልክ ቁጥርዎን እና የይለፍ ቃልዎን ያስገቡ።",
+        "invalidCode": "የ6 አሃዝ ማረጋገጫ ኮድ ያስገቡ።",
+        "signInFailed": "መግቢያ አልተሳካም።",
+        "verifyFailed": "ማረጋገጥ አልተሳካም።"
+      }
+    },
+    "dashboard": {
+      "title": "የዛሬ ማሰራጨት",
+      "description": "የፋርማሲ ስራዎችን በአንድ ቦታ ይከታተሉ።",
+      "openPatients": "ታካሚ ፈልግ",
+      "openPrescriptions": "ማዘዣዎችን ይመልከቱ",
+      "openDispense": "የማሰራጫ ወረፋ ክፈት",
+      "openSchedule": "የተረኛ መርሃ ግብር ይመልከቱ",
+      "openStaff": "የፋርማሲ ሰራተኞችን ያስተዳድሩ",
+      "placeholder": "የፋርማሲ ኤፒአይ ሲገናኝ የዳሽቦርድ ቁጥሮች እዚህ ይታያሉ።"
+    },
+    "patients": {
+      "title": "ታካሚዎች",
+      "description": "ታካሚዎችን ፈልጉ እና የማሰራጨት ታሪካቸውን ይመልከቱ።"
+    },
+    "prescriptions": {
+      "title": "ማዘዣዎች",
+      "description": "ገቢ ማዘዣዎችን ይመልከቱ እና ለማሰራጨት ያዘጋጁ።"
+    },
+    "dispense": {
+      "title": "የማሰራጫ ወረፋ",
+      "description": "ለመዘጋጀት፣ ለመፈተሽ እና ለማስረከብ የሚጠብቁ ማዘዣዎችን ይከታተሉ።"
+    },
+    "schedule": {
+      "title": "የተረኛ መርሃ ግብር",
+      "description": "በፋርማሲ ውስጥ በተረኛ ያሉትን ይመልከቱ።"
+    },
+    "staff": {
+      "title": "የፋርማሲ ሰራተኞች",
+      "description": "የፋርማሲ ሰራተኛ መለያዎችን እና የፋሲሊቲ ምደባዎችን ያስተዳድሩ።"
+    },
+    "placeholder": {
+      "heading": "በቅርቡ ይመጣል",
+      "body": "ይህ ክፍል ቦታ ይይዛል። ስራው በሚቀጥለው ምዕራፍ ይገናኛል።"
+    },
+    "accessDenied": {
+      "title": "መዳረሻ ተከልክሏል",
+      "description": "መለያዎ የፋርማሲ ስራ ቦታን የማግኘት መብት የለውም።",
+      "signedInAs": "የገቡት እንደ {{name}} ({{role}})",
+      "signOut": "ውጣ እና መለያ ቀይር"
+    }
+  },
+  "doctor": {
+    "workspace": "የዶክተር የስራ ቦታ",
+    "dashboard": "ዳሽቦርድ",
+    "myQueue": "የእኔ ተራ",
+    "labResults": "የላብራቶሪ ውጤቶች",
+    "prescriptions": "ማዘዣዎች",
+    "patients": "ታካሚዎች",
+    "patient": "ታካሚ",
+    "queueDescription": "ዛሬ ሊያዩዎት የሚጠብቁ ታካሚዎች፤ ከመደበኛ ውጪ የሆኑ የህይወት ምልክቶች ተለይተዋል።",
+    "name": "ስም",
+    "age": "ዕድሜ",
+    "reason": "ምክንያት",
+    "vitals": "የህይወት ምልክቶች",
+    "waiting": "በመጠበቅ ላይ",
+    "action": "ተግባር",
+    "female": "ሴት",
+    "male": "ወንድ",
+    "abnormal": "ያልተለመደ",
+    "allVitalsNormal": "ሁሉም ምልክቶች መደበኛ ናቸው",
+    "abnormalVitalCount": "{{count}} ያልተለመዱ ምልክቶች",
+    "abnormalVitalCount_one": "{{count}} ያልተለመደ ምልክት",
+    "abnormalVitalCount_other": "{{count}} ያልተለመዱ ምልክቶች",
+    "minutesShort": "ደቂቃ",
+    "minutesAgo": "ከ{{count}} ደቂቃ በፊት",
+    "minutesAgo_one": "ከ{{count}} ደቂቃ በፊት",
+    "minutesAgo_other": "ከ{{count}} ደቂቃ በፊት",
+    "daysAgo": "ከ{{count}} ቀን በፊት",
+    "daysAgo_one": "ከ{{count}} ቀን በፊት",
+    "daysAgo_other": "ከ{{count}} ቀን በፊት",
+    "openVisit": "ጉብኝት ክፈት",
+    "openVisitFor": "የ{{name}}ን ጉብኝት ክፈት",
+    "greeting": "እንኳን ደህና መጡ፣ {{name}}",
+    "doctor": "ዶክተር",
+    "inConsultation": "በምክክር ላይ",
+    "labResultsReady": "የላብራቶሪ ውጤቶች ተዘጋጅተዋል",
+    "sealedToday": "ዛሬ የተዘጉ",
+    "needsAttention": "ትኩረቴን የሚፈልጉ",
+    "needsAttentionDescription": "ሊገመገሙ የሚገባቸው ውጤቶች እና ገና ያልተዘጉ ጉብኝቶች።",
+    "labReady": "የላብራቶሪ ውጤት ደርሷል",
+    "unsealedVisit": "ያልተዘጋ ጉብኝት",
+    "selectedPatient": "የተመረጠ ታካሚ",
+    "years": "ዓመት",
+    "consent": "ስምምነት",
+    "consentLeft": "{{time}} ቀርቷል",
+    "consentExpired": "ጊዜው አልፏል — ታካሚው እንደገና እንዲያረጋግጥ ይጠይቁ",
+    "allergies": "አለርጂዎች",
+    "noAllergies": "የታወቁ አለርጂዎች የሉም",
+    "currentMedicines": "የአሁኑ መድሃኒቶች",
+    "noMedicines": "የአሁኑ መድሃኒቶች የሉም",
+    "recentLabTrends": "የቅርብ ጊዜ የላብራቶሪ አዝማሚያዎች",
+    "noLabTrends": "የቅርብ ጊዜ የላብራቶሪ ውጤቶች የሉም",
+    "trendUp": "እየጨመረ",
+    "trendDown": "እየቀነሰ",
+    "trendFlat": "ለውጥ የለም",
+    "analytics": "የስራ እንቅስቃሴ ትንተና",
+    "patientsSeen14": "የታዩ ታካሚዎች — ባለፉት 14 ቀናት",
+    "patientsSeen14Caption": "በክሊኒክዎ ውስጥ የቀን ጉብኝቶች",
+    "patientsSeenSummary": "ባለፉት 14 ቀናት በቀን የታዩ ታካሚዎች መስመር ገበታ፦ በጠቅላላ {{total}}፣ በቀን በአማካይ {{average}} እና ከፍተኛ {{peak}}።",
+    "busiestHours": "በብዛት የሚበዙ ሰዓቶች",
+    "busiestHoursCaption": "በሰዓት የተከፋፈሉ ጉብኝቶች",
+    "busiestHoursSummary": "በሰዓት የተከፋፈሉ ጉብኝቶች አሞሌ ገበታ፤ ከፍተኛው በ{{hour}} ሰዓት {{visits}} ጉብኝቶች።",
+    "topDiagnoses": "ከፍተኛ የምርመራ ውጤቶች",
+    "labPageDescription": "ለእርስዎ የተለቀቁ እና ለመገምገም ዝግጁ የሆኑ ውጤቶች።",
+    "rxPageDescription": "ያወጡት ማዘዣዎች እና የማሰራጨት ሁኔታ።",
+    "test": "ምርመራ",
+    "result": "ውጤት",
+    "flagLabel": "ምልክት",
+    "flag": {
+      "high": "ከፍተኛ",
+      "low": "ዝቅተኛ",
+      "normal": "መደበኛ"
+    },
+    "received": "የደረሰበት",
+    "medicine": "መድሃኒት",
+    "dose": "መጠን",
+    "frequency": "ድግግሞሽ",
+    "status": "ሁኔታ",
+    "started": "የተጀመረበት",
+    "active": "ንቁ",
+    "partiallyDispensed": "በከፊል ተሰራጭቷል",
+    "vital": {
+      "bp": "ደም ግፊት",
+      "temp": "የሙቀት መጠን",
+      "spo2": "SpO2",
+      "pulse": "የልብ ትርታ"
+    }
+  },
+  "intake": {
+    "nav": "የታካሚ መግቢያ",
+    "workspace": "የነርስ ስራ ቦታ",
+    "title": "የታካሚ መግቢያ",
+    "description": "ታካሚውን ይለዩ፣ የቲታል ምልክቶችን ይመዝግቡ፣ እና ወደ ዶክተር ተራ ይላኩ።",
+    "steps": {
+      "identify": "ታካሚውን ይለዩ",
+      "visit": "ጉብኝት እና ቲታል",
+      "route": "ወደ ዶክተር ይላኩ",
+      "done": "ተጠናቀቀ"
+    },
+    "stepper": "የመግቢያ ሂደት",
+    "stepCounter": "ደረጃ {{current}} ከ{{total}}",
+    "lookup": {
+      "label": "የፋይዳ መታወቂያ",
+      "placeholder": "3078213602903794",
+      "hint": "የታካሚውን የፋይዳ መታወቂያ ያስገቡ። በማድረሻ አድራሻ ሳይሆን በጥያቄው ይዘት ውስጥ ብቻ ይላካል።",
+      "submit": "ታካሚ ፈልግ",
+      "searching": "በመፈለግ ላይ…",
+      "notFoundTitle": "ታካሚ አልተገኘም",
+      "notFoundDetail": "ከፋይዳ መታወቂያ {{faydaId}} ጋር የሚዛመድ መዝገብ አልተገኘም። ለመቀጠል ታካሚውን ይመዝግቡ።",
+      "invalidFaydaId": "ታካሚውን ለመፈለግ የፋይዳ መታወቂያ ያስገቡ።"
+    },
+    "register": {
+      "title": "ታካሚ ይመዝግቡ",
+      "description": "ለዚህ የፋይዳ መታወቂያ የታካሚ መዝገብ ይፍጠሩ።",
+      "fullName": "ሙሉ ስም",
+      "dateOfBirth": "የትውልድ ቀን",
+      "sex": "ጾታ",
+      "female": "ሴት",
+      "male": "ወንድ",
+      "phone": "የስልክ ቁጥር",
+      "region": "ክልል",
+      "submit": "ታካሚ መዝግብ",
+      "submitting": "በመመዝገብ ላይ…",
+      "required": "ሙሉ ስም፣ የትውልድ ቀን እና ጾታ ያስፈልጋሉ።"
+    },
+    "patient": {
+      "title": "ታካሚው ተለይቷል",
+      "faydaId": "የፋይዳ መታወቂያ",
+      "dateOfBirth": "የተወለደበት",
+      "sex": "ጾታ",
+      "phone": "ስልክ",
+      "region": "ክልል",
+      "historyLabel": "የተቋሙ ታሪክ",
+      "historyNew": "ይህ ታካሚ በ{{facility}} ውስጥ ታሪክ የለውም። ጉብኝቱ ሲከፈት አዲስ የተቋሙ ታሪክ ይፈጠራል።",
+      "historyExisting": "ይህ ታካሚ በ{{facility}} ውስጥ {{count}} ቀዳሚ ጉብኝቶች አሉት።",
+      "historyExisting_one": "ይህ ታካሚ በ{{facility}} ውስጥ {{count}} ቀዳሚ ጉብኝት አለው።",
+      "historyExisting_other": "ይህ ታካሚ በ{{facility}} ውስጥ {{count}} ቀዳሚ ጉብኝቶች አሉት።",
+      "continue": "ወደ ጉብኝት ይቀጥሉ",
+      "change": "ሌላ ታካሚ ፈልግ"
+    },
+    "visit": {
+      "title": "የጉብኝት ዝርዝር እና ቲታል",
+      "description": "ታካሚው ለምን እንደመጣ እና ቢያንስ አንድ የቲታል ምልክት ይመዝግቡ።",
+      "reason": "የጉብኝት ምክንያት",
+      "reasonPlaceholder": "ትኩሳት እና ራስ ምታት",
+      "reasonRequired": "የጉብኝቱን ምክንያት ያክሉ።",
+      "consent": "የታካሚው ማንነት በፋይዳ ተረጋግጧል እና በ{{facility}} ለዚህ ጉብኝት ፈቃደኛ ነው።",
+      "consentRequired": "ጉብኝቱን ከመክፈትዎ በፊት የታካሚውን ማንነት እና ፈቃድ ያረጋግጡ።",
+      "vitalsTitle": "የቲታል ምልክቶች",
+      "vitalsDescription": "የወሰዱትን መለኪያዎች ያስገቡ። ቢያንስ አንዱ ያስፈልጋል።",
+      "weight": "ክብደት (ኪግ)",
+      "height": "ቁመት (ሴሜ)",
+      "systolic": "ሲስቶሊክ (ሚሜ ኤችጂ)",
+      "diastolic": "ዳያስቶሊክ (ሚሜ ኤችጂ)",
+      "temperature": "የሙቀት መጠን (°ሴ)",
+      "pulse": "የልብ ትርታ (ቢፒኤም)",
+      "oxygen": "የኦክስጂን ሙሌት (%)",
+      "vitalsRequired": "ቢያንስ አንድ የቲታል ምልክት ያስገቡ።",
+      "bpPair": "ሁለቱንም ሲስቶሊክ እና ዳያስቶሊክ የደም ግፊት ያስገቡ።",
+      "bpOrder": "ሲስቶሊክ የደም ግፊት ከዳያስቶሊክ መብለጥ አለበት።",
+      "invalidNumber": "የቲታል ምልክቶች ትክክለኛ ቁጥሮች መሆን አለባቸው።",
+      "back": "ተመለስ",
+      "submit": "ጉብኝት ክፈት እና ቀጥል",
+      "submitting": "ጉብኝቱን በማስቀመጥ ላይ…"
+    },
+    "route": {
+      "title": "ወደ ዶክተር ይላኩ",
+      "description": "ይህን ታካሚ የሚቀበለውን ዶክተር ይምረጡ።",
+      "doctor": "ዶክተር",
+      "loadingDoctors": "ዶክተሮችን በመጫን ላይ…",
+      "noDoctors": "በዚህ ተቋም ውስጥ ንቁ ዶክተሮች የሉም።",
+      "selectDoctor": "ለመቀጠል ዶክተር ይምረጡ።",
+      "submit": "ወደ ዶክተር ተራ ላክ",
+      "submitting": "ታካሚውን በመላክ ላይ…",
+      "back": "ወደ ቲታል ተመለስ",
+      "loadError": "ዶክተሮችን መጫን አልተቻለም።"
+    },
+    "done": {
+      "title": "ታካሚው ተልኳል",
+      "description": "{{name}} ለ{{doctor}} በተራ ላይ ነው።",
+      "visit": "ጉብኝት",
+      "status": "ሁኔታ",
+      "inQueue": "በተራ ላይ",
+      "vitals": "የተመዘገቡ ቲታል ምልክቶች",
+      "none": "የተመዘገበ ቲታል የለም",
+      "startAnother": "ሌላ ታካሚ ጀምር"
+    },
+    "errors": {
+      "generic": "የሆነ ስህተት ተከስቷል። እንደገና ይሞክሩ።"
+    }
+  },
+  "frontDesk": {
+    "nav": "የመቀበያ ጠረጴዛ",
+    "workspace": "የክሊኒክ መቀበያ ጠረጴዛ",
+    "title": "የመቀበያ ጠረጴዛ",
+    "description": "ታካሚ ይፈልጉ እና የዛሬን ጉብኝቶች ከፈቃድ እስከ ሐኪም ይከታተሉ።",
+    "hub": {
+      "stageFilter": "ታካሚዎችን በደረጃ ማጣራት",
+      "allStages": "ሁሉም ታካሚዎች",
+      "newPatient": "አዲስ ታካሚ",
+      "live": "ቀጥታ ሰሌዳ"
+    },
+    "flow": {
+      "title": "የጉብኝት ፍሰት",
+      "description": "የዛሬ ታካሚዎች በክሊኒኑ ውስጥ እንዴት እየተንቀሳቀሱ እንደሆነ።",
+      "consentComplete": "ፈቃድ ተጠናቅቋል",
+      "inConsult": "ከሐኪም ጋር",
+      "seen": "ታይቷል",
+      "progress": "ከ{{total}} {{done}}"
+    },
+    "search": {
+      "label": "የፋይዳ መለያ ያስገቡ",
+      "placeholder": "16 አኃዝ የፋይዳ መለያ",
+      "hint": "ሞክሩ 3078213602903794 (አልማዝ) ወይም 6250724964867341 (ዳዊት)።",
+      "submit": "ጉብኝት ጀምር",
+      "newPatient": "አዲስ ታካሚ",
+      "invalid": "ከ12 እስከ 16 አኃዞች የሚሰራ የፋይዳ መለያ ያስገቡ።",
+      "notFound": "በዚህ የፋይዳ መለያ ታካሚ አልተገኘም። ለመመዝገብ አዲስ ታካሚን ይጠቀሙ።",
+      "selected": "{{name}} ተመርጧል።"
+    },
+    "board": {
+      "title": "የዛሬ ታካሚዎች",
+      "description": "ዛሬ በክሊኒኑ ያሉ ሁሉም ታካሚዎች በጉብኝታቸው ደረጃ ተከፋፍለው ቀርበዋል።",
+      "patientCount": "{{count}} ታካሚዎች",
+      "patientCount_one": "{{count}} ታካሚ",
+      "patientCount_other": "{{count}} ታካሚዎች",
+      "empty": "በዚህ ደረጃ ታካሚ የለም።",
+      "stages": {
+        "consent": "ፈቃድ በመጠበቅ ላይ",
+        "vitals": "ምልክቶች በመጠበቅ ላይ",
+        "doctor": "ወደ ሐኪም ተልኳል",
+        "seen": "ታይቷል"
+      }
+    },
+    "card": {
+      "age": "{{age}} ዓመት",
+      "minutes": "{{count}} ደቂቃ",
+      "waitingTooLong": "ከመጠን በላይ ቆይቷል",
+      "open": "{{name}}ን ይመልከቱ"
+    },
+    "details": {
+      "label": "የተመረጠ ታካሚ",
+      "emptyTitle": "ታካሚ ይምረጡ",
+      "emptyDescription": "ዝርዝሮቹን ለማየት ከሰሌዳው ላይ ታካሚ ይምረጡ ወይም በፋይዳ መለያ ይፈልጉ።",
+      "lockedTitle": "የታካሚ ዝርዝሮች ተደብቀዋል",
+      "lockedDescription": "ፈቃድ እስኪሰጥ ድረስ የታካሚ ዝርዝሮች ይደበቃሉ።",
+      "confirmConsent": "OTP እና ፈቃድ ያረጋግጡ",
+      "consentHint": "ማሳያ፦ ታካሚው በፋይዳ አፕ ላይ መዳረሻ ሲያጸድቅ ይመስላል።",
+      "access": "መዳረሻ፦ {{time}} ቀርቷል",
+      "accessExpired": "መዳረሻው አልቋል — ታካሚው እንደገና እንዲያረጋግጥ ይጠይቁ።",
+      "renewConsent": "ፈቃዱን በድጋሚ ያረጋግጡ",
+      "years": "{{age}} ዓመት",
+      "phone": "ስልክ",
+      "faydaId": "የፋይዳ መለያ",
+      "allergies": "አለርጂዎች",
+      "noAllergies": "የታወቁ አለርጂዎች የሉም",
+      "reason": "የጉብኝት ምክንያት",
+      "history": "የጉብኝት ታሪክ",
+      "noHistory": "በዚህ ተቋም ቀዳሚ ጉብኝቶች የሉም።",
+      "historyReadOnly": "ተነባቢ ብቻ የሆነ ታሪክ። የማስተካከያ ወይም የመሰረዝ አማራጮች የሉም።",
+      "doctor": "ሐኪም",
+      "diagnosis": "ምርመራ",
+      "date": "ቀን"
+    },
+    "consent": {
+      "title": "የፈቃድ ሂደት",
+      "steps": {
+        "identified": "ተለይቷል",
+        "otpVerified": "OTP ተረጋግጧል",
+        "consentGranted": "ፈቃድ ተሰጥቷል",
+        "accessActive": "መዳረሻ ንቁ ነው"
+      },
+      "status": {
+        "complete": "ተጠናቅቋል",
+        "current": "የአሁኑ ደረጃ",
+        "upcoming": "አልተጀመረም",
+        "expired": "አልቋል"
+      }
+    },
+    "doctors": {
+      "title": "በሥራ ላይ ያሉ ሐኪሞች",
+      "description": "ማን እንደሚገኝ እና ስንት ታካሚዎች እንደሚጠብቁ።",
+      "doctorCount": "{{count}} በሥራ ላይ",
+      "doctorCount_one": "{{count}} በሥራ ላይ",
+      "doctorCount_other": "{{count}} በሥራ ላይ",
+      "queueCount": "{{count}} በመጠበቅ ላይ",
+      "queueCount_one": "{{count}} በመጠበቅ ላይ",
+      "queueCount_other": "{{count}} በመጠበቅ ላይ",
+      "status": {
+        "available": "ይገኛል",
+        "busy": "ተጭኗል"
+      },
+      "specialties": {
+        "general": "አጠቃላይ ህክምና",
+        "internal": "የውስጥ ህክምና",
+        "pediatrics": "የህጻናት ህክምና"
+      }
+    }
+  },
+  "lab": {
+    "nav": {
+      "dashboard": "ዳሽቦርድ",
+      "openOrders": "ክፍት ትዕዛዞች",
+      "completed": "የተጠናቀቁ",
+      "corrections": "ማስተካከያዎች"
+    },
+    "workspace": "የላቦራቶሪ የሥራ ቦታ",
+    "title": "የላቦራቶሪ የሥራ ቦታ",
+    "description": "የላቦራቶሪ ትዕዛዞችን ይከታተሉ፣ ውጤቶችን ያስገቡ እና ሐኪሞችን ያሳውቁ።",
+    "hub": {
+      "views": "የሥራ ቦታ እይታዎች",
+      "search": "ትዕዛዞችን ይፈልጉ",
+      "searchPlaceholder": "ታካሚ፣ ምርመራ ወይም ሐኪም ይፈልጉ",
+      "clearSearch": "ፍለጋን አጽዳ",
+      "closeSearch": "ፍለጋን ዝጋ",
+      "live": "ቀጥታ ወረፋ"
+    },
+    "sex": {
+      "female": "ሴት",
+      "male": "ወንድ"
+    },
+    "stats": {
+      "label": "የትዕዛዝ ማጠቃለያ",
+      "ordered": "የታዘዙ",
+      "inProgress": "በሂደት ላይ",
+      "resultedToday": "ዛሬ ውጤት የተሰጣቸው",
+      "corrections": "ማስተካከያዎች"
+    },
+    "list": {
+      "openTitle": "ክፍት የላቦራቶሪ ትዕዛዞች",
+      "openDescription": "የቆዩ ትዕዛዞች መጀመሪያ ይታያሉ።",
+      "completedTitle": "የተጠናቀቁ ውጤቶች",
+      "completedDescription": "ዛሬ የወጡ የመጨረሻ ውጤቶች። የመጀመሪያው ውጤት ይታያል።",
+      "correctionsTitle": "ማስተካከያዎች",
+      "correctionsDescription": "ማስተካከያ ያላቸው ውጤቶች።",
+      "count": "{{count}} ትዕዛዞች",
+      "empty": "በዚህ እይታ ምንም ትዕዛዝ የለም።",
+      "emptyFiltered": "ከእነዚህ ማጣሪያዎች ጋር የሚመሳሰል ትዕዛዝ የለም።",
+      "filters": {
+        "test": "ምርመራ",
+        "status": "ሁኔታ",
+        "allTests": "ሁሉም ምርመራዎች",
+        "allStatuses": "ሁሉም ሁኔታዎች",
+        "ordered": "የታዘዘ",
+        "inProgress": "በሂደት ላይ"
+      },
+      "patientMeta": "{{age}} ዓመት · {{sex}}",
+      "minutesWaiting": "{{count}} ደቂቃ በመጠበቅ",
+      "urgent": "አስቸኳይ",
+      "completed": "ተጠናቅቋል",
+      "correctionsBadge": "{{count}} ማስተካከያ",
+      "correctionsBadge_one": "{{count}} ማስተካከያ",
+      "correctionsBadge_other": "{{count}} ማስተካከያ"
+    },
+    "form": {
+      "region": "የውጤት ቅጽ",
+      "heading": "የውጤት ቅጽ",
+      "emptyTitle": "ትዕዛዝ ይምረጡ",
+      "emptyDescription": "ውጤቱን ለማየት ወይም ለማስገባት ከዝርዝሩ ትዕዛዝ ይምረጡ።",
+      "orderingDoctor": "የትዕዛዝ ሐኪም",
+      "testName": "የምርመራ ስም",
+      "resultValue": "የውጤት እሴት",
+      "resultPlaceholder": "ቁጥር ያስገቡ",
+      "unit": "ክፍል",
+      "referenceRange": "የማጣቀሻ ክልል",
+      "status": "ሁኔታ",
+      "statusPreliminary": "ቀዳሚ",
+      "statusFinal": "የመጨረሻ",
+      "reportFile": "የሪፖርት ፋይል",
+      "reportInput": "የሪፖርት ፋይል ይስቀሉ",
+      "reportDrop": "ሪፖርት ወደዚህ ይጎትቱ ወይም ፋይል ይምረጡ",
+      "reportDropActive": "ለማያያዝ የሪፖርት ፋይሉን ይጣሉ",
+      "reportSelected": "የተመረጠ ሪፖርት፦ {{name}}",
+      "reportHint": "PDF ወይም ምስል ሪፖርት",
+      "removeReport": "የተያያዘውን ሪፖርት አስወግድ",
+      "noReport": "ሪፖርት አልተያያዘም",
+      "flag": {
+        "high": "ከፍተኛ",
+        "low": "ዝቅተኛ",
+        "normal": "በክልል ውስጥ",
+        "highHint": "ከማጣቀሻ ክልል በላይ",
+        "lowHint": "ከማጣቀሻ ክልል በታች"
+      },
+      "access": "መዳረሻ፦ {{time}} ቀርቷል",
+      "accessExpired": "መዳረሻው አልቋል። ይህ የውጤት ቅጽ ተቆልፏል።",
+      "save": "ውጤት አስቀምጥ",
+      "notify": "ሐኪሙን አሳውቅ",
+      "saved": "ውጤቱ ተቀምጧል",
+      "notified": "ሐኪሙ ተቀብሏል",
+      "valueRequired": "የውጤት እሴት ያስገቡ።",
+      "valueInvalid": "የቁጥር የውጤት እሴት ያስገቡ።"
+    },
+    "finished": {
+      "region": "የተጠናቀቀ ውጤት",
+      "heading": "የተጠናቀቀ ውጤት",
+      "result": "ውጤት",
+      "status": "ሁኔታ",
+      "report": "ሪፖርት",
+      "originalStays": "የመጀመሪያው ውጤት ይታያል",
+      "addCorrection": "ማስተካከያ ጨምር",
+      "correctionsHeading": "ማስተካከያዎች",
+      "correction": "ማስተካከያ {{number}}",
+      "correctionHeading": "ማስተካከያ ጨምር",
+      "correctionNote": "የመጀመሪያው ውጤት ይታያል",
+      "correctionAdded": "ማስተካከያ ተጨምሯል",
+      "saveCorrection": "ማስተካከያ አስቀምጥ",
+      "cancelCorrection": "ተወው"
+    }
+  }
+}
