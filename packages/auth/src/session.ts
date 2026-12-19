@@ -91,7 +91,12 @@ export async function refreshAuthSession(): Promise<AuthSession> {
   }
 
   try {
-    const next = await refreshTokens(refreshToken)
+    const refreshed = await refreshTokens(refreshToken)
+    const next: AuthSession = {
+      ...refreshed,
+      facilityId: refreshed.facilityId ?? session?.facilityId,
+      facilityName: refreshed.facilityName ?? session?.facilityName,
+    }
     saveAuthSession(next)
     return next
   } catch (cause) {

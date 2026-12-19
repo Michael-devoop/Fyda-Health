@@ -77,6 +77,8 @@
       "verifying": "Verifying",
       "differentPhone": "Use a different phone number",
       "demo": "Demo: {{phone}} · {{password}} · mock code {{code}}",
+      "demoLive": "Demo pharmacist: {{phone}} · {{password}} · the verification code is in the API log",
+      "demoSecondPharmacist": "Second pharmacist: {{phone}} · {{password}}",
       "demoAdmin": "Pharmacy admin: {{phone}} · {{password}}",
       "noAccessDemo": "Non-pharmacy account: {{phone}} · {{password}}",
       "needAccess": "Need access? Contact your facility administrator.",
@@ -125,15 +127,15 @@
       },
       "findPatient": {
         "title": "Find a patient",
-        "description": "Enter the 12-digit Fayda ID to request temporary access.",
+        "description": "Enter the {{digits}}-digit Fayda ID to request temporary access.",
         "label": "Fayda ID",
-        "placeholder": "000012345678",
+        "placeholder": "0000000000000000",
         "hint": "Try the demo patient: {{faydaId}}",
         "submit": "Request access",
         "submitting": "Requesting access…",
         "errors": {
           "required": "Enter the patient's Fayda ID.",
-          "invalid": "Enter a valid 12-digit Fayda ID.",
+          "invalid": "Enter a valid {{digits}}-digit Fayda ID.",
           "failed": "Could not find that patient. Check the Fayda ID and try again."
         }
       }
@@ -329,6 +331,7 @@
       "partiallyDispensed": "Partially dispensed",
       "partlyDispensed": "Partly dispensed",
       "dispensed": "Dispensed",
+      "completed": "Completed",
       "recalled": "Recalled"
     },
     "units": {

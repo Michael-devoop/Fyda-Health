@@ -1,3 +1,11 @@
+import { USING_MOCKS } from '../lib/api-mode'
+import {
+  fetchLiveDashboard,
+  fetchLivePatientPrescriptions,
+  recordLiveDispense,
+  requestLivePatientAccess,
+} from './pharmacy-live-api'
+
 export type MedicineUnit =
   | 'tablet'
   | 'capsule'
@@ -8,7 +16,7 @@ export type MedicineUnit =
 
 export type PatientSex = 'Female' | 'Male'
 
-export type PrescriptionStatus = 'Open' | 'Partially dispensed'
+export type PrescriptionStatus = 'Open' | 'Partially dispensed' | 'Completed'
 
 export type DispenseStatus = 'Dispensed' | 'Partly dispensed'
 
@@ -150,26 +158,42 @@ function jsonRequest<T>(path: string, body?: unknown, method = 'POST') {
   })
 }
 
-export async function fetchPharmacyDashboard() {
+async function fetchMockDashboard() {
   return (await requestJson<PharmacyDashboardSummary>(
     '/api/v1/pharmacy/dashboard',
   )).data
 }
 
-export async function requestPatientAccess(faydaId: string) {
+async function requestMockPatientAccess(faydaId: string) {
   return (await jsonRequest<PatientAccessSession>(
     '/api/v1/pharmacy/patients/access',
     { faydaId },
   )).data
 }
 
-export async function fetchPatientPrescriptions(patientId: string) {
+async function fetchMockPatientPrescriptions(patientId: string) {
   return (await requestJson<PatientPrescriptions>(
     `/api/v1/pharmacy/patients/${encodeURIComponent(patientId)}/prescriptions`,
   )).data
 }
 
-export async function recordDispense(input: DispenseRequest) {
+async function recordMockDispense(input: DispenseRequest) {
   return (await jsonRequest<DispenseResult>('/api/v1/pharmacy/dispense', input))
     .data
 }
+
+export const fetchPharmacyDashboard = USING_MOCKS
+  ? fetchMockDashboard
+  : fetchLiveDashboard
+
+export const requestPatientAccess = USING_MOCKS
+  ? requestMockPatientAccess
+  : requestLivePatientAccess
+
+export const fetchPatientPrescriptions = USING_MOCKS
+  ? fetchMockPatientPrescriptions
+  : fetchLivePatientPrescriptions
+
+export const recordDispense = USING_MOCKS
+  ? recordMockDispense
+  : recordLiveDispense

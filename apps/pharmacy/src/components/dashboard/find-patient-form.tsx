@@ -6,7 +6,12 @@ import { Button } from '@fyda/ui/components/button'
 import { Input } from '@fyda/ui/components/input'
 import { Loader2, Search } from 'lucide-react'
 import { requestPatientAccess } from '../../api/pharmacy-api'
+import { USING_MOCKS } from '../../lib/api-mode'
 import { DEMO_PATIENTS } from '../../lib/pharmacy-demo-data'
+
+const FAYDA_ID_LENGTH = USING_MOCKS ? 12 : 16
+const FAYDA_ID_PATTERN = USING_MOCKS ? /^\d{12}$/ : /^\d{16}$/
+const LIVE_DEMO_FAYDA_ID = '3078213602903794'
 
 function formatFaydaId(value: string) {
   return value.replace(/(\d{4})(?=\d)/g, '$1 ').trim()
@@ -43,15 +48,21 @@ export function FindPatientForm() {
       setError(t('pharmacy.dashboard.findPatient.errors.required'))
       return
     }
-    if (!/^\d{12}$/.test(normalized)) {
-      setError(t('pharmacy.dashboard.findPatient.errors.invalid'))
+    if (!FAYDA_ID_PATTERN.test(normalized)) {
+      setError(
+        t('pharmacy.dashboard.findPatient.errors.invalid', {
+          digits: FAYDA_ID_LENGTH,
+        }),
+      )
       return
     }
     setError(null)
     accessMutation.mutate(normalized)
   }
 
-  const demoFaydaId = formatFaydaId(DEMO_PATIENTS[0]?.faydaId ?? '')
+  const demoFaydaId = formatFaydaId(
+    USING_MOCKS ? (DEMO_PATIENTS[0]?.faydaId ?? '') : LIVE_DEMO_FAYDA_ID,
+  )
 
   return (
     <form
@@ -68,7 +79,9 @@ export function FindPatientForm() {
             {t('pharmacy.dashboard.findPatient.title')}
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            {t('pharmacy.dashboard.findPatient.description')}
+            {t('pharmacy.dashboard.findPatient.description', {
+              digits: FAYDA_ID_LENGTH,
+            })}
           </p>
         </div>
       </div>
@@ -88,7 +101,7 @@ export function FindPatientForm() {
             inputMode="numeric"
             autoComplete="off"
             spellCheck={false}
-            placeholder={t('pharmacy.dashboard.findPatient.placeholder')}
+            placeholder={'0'.repeat(FAYDA_ID_LENGTH)}
             value={faydaId}
             onChange={(event) => {
               setFaydaId(event.target.value)

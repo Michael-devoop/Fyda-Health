@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { AppProviders } from './app/providers'
 import router from './app/router'
+import { USING_MOCKS } from './lib/api-mode'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
@@ -11,7 +12,7 @@ if (!rootElement) {
 }
 
 async function enableMocking() {
-  if (!import.meta.env.DEV || import.meta.env.VITE_USE_MSW === 'false') return
+  if (!USING_MOCKS) return
 
   const { worker } = await import('./api/mocks/browser')
   await worker.start({ onUnhandledFrame: 'bypass' })

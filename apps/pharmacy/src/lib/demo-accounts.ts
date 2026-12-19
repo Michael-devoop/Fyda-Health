@@ -24,6 +24,14 @@ export const DEMO_PHARMACY_ADMIN: DemoPharmacyAccount = {
   role: 'PharmacyAdmin',
 }
 
+export const DEMO_SECOND_PHARMACIST: DemoPharmacyAccount = {
+  phoneNumber: '0911000007',
+  fullName: 'Pharmacist Rahel Tadesse',
+  password: 'Passw0rd!',
+  code: '123456',
+  role: 'Pharmacist',
+}
+
 export const DEMO_FACILITY_ADMIN: DemoPharmacyAccount = {
   phoneNumber: '0911000005',
   fullName: 'Admin Dawit Haile',
@@ -35,6 +43,7 @@ export const DEMO_FACILITY_ADMIN: DemoPharmacyAccount = {
 export const DEMO_PHARMACY_ACCOUNTS: readonly DemoPharmacyAccount[] = [
   DEMO_PHARMACIST,
   DEMO_PHARMACY_ADMIN,
+  DEMO_SECOND_PHARMACIST,
   DEMO_FACILITY_ADMIN,
 ]
 

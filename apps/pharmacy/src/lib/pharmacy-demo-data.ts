@@ -234,10 +234,11 @@ const DEMO_PRESCRIPTIONS: Record<string, ActivePrescription[]> = {
 }
 
 export const GENERIC_ALTERNATIVES: { id: string; label: string }[] = [
-  { id: 'generic-amoxicillin', label: 'Amoxicillin (generic) 500 mg' },
-  { id: 'generic-azithromycin', label: 'Azithromycin (generic) 250 mg' },
+  { id: 'generic-amoxicillin', label: 'Amoxicillin (generic) 250 mg' },
+  { id: 'generic-ibuprofen', label: 'Ibuprofen (generic) 200 mg' },
   { id: 'generic-metformin', label: 'Metformin (generic) 500 mg' },
   { id: 'generic-paracetamol', label: 'Paracetamol (generic) 500 mg' },
+  { id: 'generic-warfarin', label: 'Warfarin (generic) 5 mg' },
 ]
 
 export const MEDICINE_UNITS: readonly MedicineUnit[] = [

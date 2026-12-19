@@ -33,6 +33,12 @@ const STATUS_STYLES: Record<PharmacyStatus, { className: string; icon: typeof Ci
     icon: CheckCircle2,
     labelKey: 'pharmacy.status.dispensed',
   },
+  Completed: {
+    className:
+      'bg-indigo-50 text-indigo-800 ring-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-100 dark:ring-indigo-800',
+    icon: CheckCircle2,
+    labelKey: 'pharmacy.status.completed',
+  },
   Recalled: {
     className:
       'bg-red-50 text-red-800 ring-red-200 dark:bg-red-950/50 dark:text-red-100 dark:ring-red-800',

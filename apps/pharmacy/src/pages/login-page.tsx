@@ -21,11 +21,13 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { USING_MOCKS } from '../lib/api-mode'
 import {
   DEMO_FACILITIES,
   DEMO_FACILITY_ADMIN,
   DEMO_PHARMACIST,
   DEMO_PHARMACY_ADMIN,
+  DEMO_SECOND_PHARMACIST,
 } from '../lib/demo-accounts'
 
 export type LoginReason = 'required' | 'expired' | 'idle' | 'manual'
@@ -316,19 +318,38 @@ export function LoginPage({ reason }: { reason?: LoginReason }) {
                 </form>
 
                 <div className="mt-6 space-y-1 rounded-xl border border-[#ECE9FA] bg-[#FBFAFF] p-3 text-xs leading-5 text-slate-500">
-                  <p>
-                    {t('pharmacy.login.demo', {
-                      phone: DEMO_PHARMACIST.phoneNumber,
-                      password: DEMO_PHARMACIST.password,
-                      code: DEMO_PHARMACIST.code,
-                    })}
-                  </p>
-                  <p>
-                    {t('pharmacy.login.demoAdmin', {
-                      phone: DEMO_PHARMACY_ADMIN.phoneNumber,
-                      password: DEMO_PHARMACY_ADMIN.password,
-                    })}
-                  </p>
+                  {USING_MOCKS ? (
+                    <>
+                      <p>
+                        {t('pharmacy.login.demo', {
+                          phone: DEMO_PHARMACIST.phoneNumber,
+                          password: DEMO_PHARMACIST.password,
+                          code: DEMO_PHARMACIST.code,
+                        })}
+                      </p>
+                      <p>
+                        {t('pharmacy.login.demoAdmin', {
+                          phone: DEMO_PHARMACY_ADMIN.phoneNumber,
+                          password: DEMO_PHARMACY_ADMIN.password,
+                        })}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        {t('pharmacy.login.demoLive', {
+                          phone: DEMO_PHARMACIST.phoneNumber,
+                          password: DEMO_PHARMACIST.password,
+                        })}
+                      </p>
+                      <p>
+                        {t('pharmacy.login.demoSecondPharmacist', {
+                          phone: DEMO_SECOND_PHARMACIST.phoneNumber,
+                          password: DEMO_SECOND_PHARMACIST.password,
+                        })}
+                      </p>
+                    </>
+                  )}
                   <p>
                     {t('pharmacy.login.noAccessDemo', {
                       phone: DEMO_FACILITY_ADMIN.phoneNumber,

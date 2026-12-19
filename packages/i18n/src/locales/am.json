@@ -77,6 +77,8 @@
       "verifying": "በማረጋገጥ ላይ",
       "differentPhone": "ሌላ የስልክ ቁጥር ተጠቀም",
       "demo": "ማሳያ፦ {{phone}} · {{password}} · ኮድ {{code}}",
+      "demoLive": "የማሳያ ፋርማሲስት፦ {{phone}} · {{password}} · የማረጋገጫ ኮዱ በAPI ምዝግብ ማስታወሻ ውስጥ ይገኛል",
+      "demoSecondPharmacist": "ሁለተኛ ፋርማሲስት፦ {{phone}} · {{password}}",
       "demoAdmin": "የፋርማሲ አስተዳዳሪ፦ {{phone}} · {{password}}",
       "noAccessDemo": "የፋርማሲ ያልሆነ መለያ፦ {{phone}} · {{password}}",
       "needAccess": "መዳረሻ ይፈልጋሉ? የፋሲሊቲ አስተዳዳሪዎን ያግኙ።",
@@ -125,15 +127,15 @@
       },
       "findPatient": {
         "title": "ታካሚ ይፈልጉ",
-        "description": "ጊዜያዊ መዳረሻ ለመጠየቅ ባለ 12 አኃዝ የፋይዳ መለያ ያስገቡ።",
+        "description": "ጊዜያዊ መዳረሻ ለመጠየቅ ባለ {{digits}} አኃዝ የፋይዳ መለያ ያስገቡ።",
         "label": "የፋይዳ መለያ",
-        "placeholder": "000012345678",
+        "placeholder": "0000000000000000",
         "hint": "የማሳያ ታካሚ ይሞክሩ፡ {{faydaId}}",
         "submit": "መዳረሻ ይጠይቁ",
         "submitting": "መዳረሻ በመጠየቅ ላይ…",
         "errors": {
           "required": "የታካሚውን የፋይዳ መለያ ያስገቡ።",
-          "invalid": "ትክክለኛ ባለ 12 አኃዝ የፋይዳ መለያ ያስገቡ።",
+          "invalid": "ትክክለኛ ባለ {{digits}} አኃዝ የፋይዳ መለያ ያስገቡ።",
           "failed": "ያን ታካሚ ማግኘት አልተቻለም። የፋይዳ መለያውን ያረጋግጡ።"
         }
       }
@@ -329,6 +331,7 @@
       "partiallyDispensed": "በከፊል የተሰጠ",
       "partlyDispensed": "በከፊል የተሰጠ",
       "dispensed": "ተሰጥቷል",
+      "completed": "ተጠናቅቋል",
       "recalled": "ተመላሽ ተደርጓል"
     },
     "units": {
