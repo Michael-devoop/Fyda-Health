@@ -76,10 +76,8 @@
       "verify": "Verify code",
       "verifying": "Verifying",
       "differentPhone": "Use a different phone number",
-      "demo": "Demo: {{phone}} · {{password}} · mock code {{code}}",
       "demoLive": "Demo pharmacist: {{phone}} · {{password}} · the verification code is in the API log",
       "demoSecondPharmacist": "Second pharmacist: {{phone}} · {{password}}",
-      "demoAdmin": "Pharmacy admin: {{phone}} · {{password}}",
       "noAccessDemo": "Non-pharmacy account: {{phone}} · {{password}}",
       "needAccess": "Need access? Contact your facility administrator.",
       "reason": {

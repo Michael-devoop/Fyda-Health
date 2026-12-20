@@ -76,10 +76,8 @@
       "verify": "ኮድ አረጋግጥ",
       "verifying": "በማረጋገጥ ላይ",
       "differentPhone": "ሌላ የስልክ ቁጥር ተጠቀም",
-      "demo": "ማሳያ፦ {{phone}} · {{password}} · ኮድ {{code}}",
       "demoLive": "የማሳያ ፋርማሲስት፦ {{phone}} · {{password}} · የማረጋገጫ ኮዱ በAPI ምዝግብ ማስታወሻ ውስጥ ይገኛል",
       "demoSecondPharmacist": "ሁለተኛ ፋርማሲስት፦ {{phone}} · {{password}}",
-      "demoAdmin": "የፋርማሲ አስተዳዳሪ፦ {{phone}} · {{password}}",
       "noAccessDemo": "የፋርማሲ ያልሆነ መለያ፦ {{phone}} · {{password}}",
       "needAccess": "መዳረሻ ይፈልጋሉ? የፋሲሊቲ አስተዳዳሪዎን ያግኙ።",
       "reason": {

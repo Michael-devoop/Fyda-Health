@@ -1,4 +1,3 @@
-import { USING_MOCKS } from '../lib/api-mode'
 import {
   fetchLiveDashboard,
   fetchLivePatientPrescriptions,
@@ -123,77 +122,10 @@ export interface DispenseResult {
   recordedAt: string
 }
 
-interface PharmacyApiEnvelope<T> {
-  success: true
-  data: T
-}
+export const fetchPharmacyDashboard = fetchLiveDashboard
 
-async function requestJson<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<PharmacyApiEnvelope<T>> {
-  const response = await fetch(path, init)
-  const payload = (await response.json().catch(() => null)) as
-    | PharmacyApiEnvelope<T>
-    | { title?: string; detail?: string }
-    | null
+export const requestPatientAccess = requestLivePatientAccess
 
-  if (!response.ok) {
-    const problem = payload as { title?: string; detail?: string } | null
-    throw new Error(
-      problem?.detail ??
-        problem?.title ??
-        `The request failed with status ${response.status}.`,
-    )
-  }
+export const fetchPatientPrescriptions = fetchLivePatientPrescriptions
 
-  return payload as PharmacyApiEnvelope<T>
-}
-
-function jsonRequest<T>(path: string, body?: unknown, method = 'POST') {
-  return requestJson<T>(path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-}
-
-async function fetchMockDashboard() {
-  return (await requestJson<PharmacyDashboardSummary>(
-    '/api/v1/pharmacy/dashboard',
-  )).data
-}
-
-async function requestMockPatientAccess(faydaId: string) {
-  return (await jsonRequest<PatientAccessSession>(
-    '/api/v1/pharmacy/patients/access',
-    { faydaId },
-  )).data
-}
-
-async function fetchMockPatientPrescriptions(patientId: string) {
-  return (await requestJson<PatientPrescriptions>(
-    `/api/v1/pharmacy/patients/${encodeURIComponent(patientId)}/prescriptions`,
-  )).data
-}
-
-async function recordMockDispense(input: DispenseRequest) {
-  return (await jsonRequest<DispenseResult>('/api/v1/pharmacy/dispense', input))
-    .data
-}
-
-export const fetchPharmacyDashboard = USING_MOCKS
-  ? fetchMockDashboard
-  : fetchLiveDashboard
-
-export const requestPatientAccess = USING_MOCKS
-  ? requestMockPatientAccess
-  : requestLivePatientAccess
-
-export const fetchPatientPrescriptions = USING_MOCKS
-  ? fetchMockPatientPrescriptions
-  : fetchLivePatientPrescriptions
-
-export const recordDispense = USING_MOCKS
-  ? recordMockDispense
-  : recordLiveDispense
+export const recordDispense = recordLiveDispense
