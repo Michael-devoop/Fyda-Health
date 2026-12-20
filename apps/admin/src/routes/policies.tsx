@@ -77,15 +77,15 @@ function PolicyCard({
   }
 
   return (
-    <section className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-white/90 bg-white/95 shadow-[0_12px_32px_rgba(79,70,229,0.05)]">
-      <div className="flex items-start gap-3 border-b border-[#EEECFA] px-5 py-4">
+    <section className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-white/90 bg-[#FDFDFE]/95 shadow-[0_12px_32px_rgba(0,153,255,0.05)]">
+      <div className="flex items-start gap-3 border-b border-[#E4F0F8] px-5 py-4">
         <span
           className={
             GROUP_TONES[policy.group] === 'emerald'
               ? 'grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700'
               : GROUP_TONES[policy.group] === 'violet'
-                ? 'grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-700'
-                : 'grid size-10 shrink-0 place-items-center rounded-xl bg-[#EEF0FF] text-[#4F5EE8]'
+                ? 'grid size-10 shrink-0 place-items-center rounded-xl bg-[#E6F5FF] text-[#0077CC]'
+                : 'grid size-10 shrink-0 place-items-center rounded-xl bg-[#E6F5FF] text-[#0077CC]'
           }
         >
           <Icon aria-hidden="true" className="size-4" />
@@ -131,13 +131,13 @@ function PolicyCard({
               className="h-10 max-w-[150px] font-mono text-base font-semibold tabular-nums"
               aria-invalid={Boolean(error)}
             />
-            <span className="inline-flex h-10 items-center rounded-xl border border-[#E8E5F7] bg-[#FAF9FF] px-3 text-xs font-medium text-slate-600">
+            <span className="inline-flex h-10 items-center rounded-xl border border-[#D9E8F5] bg-[#F7FBFF] px-3 text-xs font-medium text-slate-600">
               {policy.unit}
             </span>
           </div>
         </Field>
 
-        <div className="grid gap-1 rounded-2xl border border-[#EEECFA] bg-[#FBFAFF] px-3 py-2.5 text-xs">
+        <div className="grid gap-1 rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] px-3 py-2.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500">Seeded default</span>
             <span className="font-mono font-medium tabular-nums text-slate-700">
@@ -160,7 +160,7 @@ function PolicyCard({
           </div>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#EEECFA] pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#E4F0F8] pt-4">
           {dirty ? (
             <span className="mr-auto text-[11px] font-semibold text-amber-700">
               Unsaved changes

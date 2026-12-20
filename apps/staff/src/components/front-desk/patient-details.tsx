@@ -26,22 +26,22 @@ interface PatientDetailContentProps {
 }
 
 const STEP_CIRCLE: Record<ConsentProgressStep['status'], string> = {
-  complete: 'bg-teal-600 text-white',
-  current: 'border-2 border-teal-600 bg-white text-teal-800',
-  upcoming: 'border border-slate-300 bg-white text-slate-500',
+  complete: 'bg-[#0099FF] text-[#052337]',
+  current: 'border-2 border-[#0099FF] bg-[#FDFDFE] text-[#0066B3]',
+  upcoming: 'border border-slate-300 bg-[#FDFDFE] text-slate-500',
   expired: 'bg-amber-100 text-amber-800',
 }
 
 const STEP_CARD: Record<ConsentProgressStep['status'], string> = {
-  complete: 'border-teal-200 bg-white',
-  current: 'border-teal-500 bg-teal-50/60',
-  upcoming: 'border-slate-200 bg-white',
+  complete: 'border-[#B8DFFF] bg-[#FDFDFE]',
+  current: 'border-[#0099FF] bg-[#E6F5FF]/60',
+  upcoming: 'border-slate-200 bg-[#FDFDFE]',
   expired: 'border-amber-300 bg-amber-50',
 }
 
 const STEP_STATUS_TEXT: Record<ConsentProgressStep['status'], string> = {
-  complete: 'text-teal-700',
-  current: 'font-semibold text-teal-800',
+  complete: 'text-[#0066B3]',
+  current: 'font-semibold text-[#0066B3]',
   upcoming: 'text-slate-500',
   expired: 'font-semibold text-amber-800',
 }
@@ -56,7 +56,7 @@ function ConsentProgress({
   return (
     <section
       aria-labelledby="front-desk-consent-heading"
-      className="rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5"
+      className="rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5"
     >
       <h3
         id="front-desk-consent-heading"
@@ -147,7 +147,7 @@ function PatientDetailContent({
           <Button
             type="button"
             onClick={() => onGrantConsent(patient.id)}
-            className="h-11 rounded-2xl bg-[#5B6BF0] px-5 text-base font-semibold text-white hover:bg-[#4856D8]"
+            className="h-11 rounded-2xl bg-[#0099FF] px-5 text-base font-semibold text-[#052337] hover:bg-[#33ADFF]"
           >
             <ShieldCheck aria-hidden="true" className="size-4" />
             {expired
@@ -185,7 +185,7 @@ function PatientDetailContent({
         </div>
         <div
           role="timer"
-          className="flex w-fit items-center gap-2 rounded-full border border-[#D9DDFB] bg-[#EEF0FF] px-3.5 py-2 text-sm font-semibold text-[#313DA8]"
+          className="flex w-fit items-center gap-2 rounded-full border border-[#B8DFFF] bg-[#E6F5FF] px-3.5 py-2 text-sm font-semibold text-[#0066B3]"
         >
           <Clock aria-hidden="true" className="size-4 shrink-0" />
           <span>
@@ -197,7 +197,7 @@ function PatientDetailContent({
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5">
+        <div className="rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5">
           <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
             {t('frontDesk.details.phone')}
           </dt>
@@ -205,7 +205,7 @@ function PatientDetailContent({
             {patient.phone}
           </dd>
         </div>
-        <div className="rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5">
+        <div className="rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5">
           <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
             {t('frontDesk.details.faydaId')}
           </dt>
@@ -217,7 +217,7 @@ function PatientDetailContent({
           className={
             patient.allergies.length > 0
               ? 'rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950 sm:col-span-2'
-              : 'rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5 sm:col-span-2'
+              : 'rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5 sm:col-span-2'
           }
         >
           <dt className="flex items-center gap-1.5 text-xs font-medium tracking-wide uppercase">
@@ -258,9 +258,9 @@ function PatientDetailContent({
             {patient.history.map((entry) => (
               <li
                 key={entry.id}
-                className="rounded-2xl border border-[#EEECFA] bg-[#FAF9FF] px-3.5 py-3"
+                className="rounded-2xl border border-[#D9E8F5] bg-[#F8FCFF] px-3.5 py-3"
               >
-                <p className="text-xs font-semibold text-[#5B6BF0]">
+                <p className="text-xs font-semibold text-[#0077CC]">
                   {entry.date}
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-slate-900">
@@ -290,9 +290,9 @@ export function PatientDetailsPanel({
   return (
     <section
       aria-labelledby="front-desk-details-heading"
-      className="rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_12px_32px_rgba(79,70,229,0.05)] sm:p-5"
+      className="rounded-3xl border border-white/90 bg-[#FDFDFE]/95 p-4 shadow-[0_12px_32px_rgba(0,153,255,0.05)] sm:p-5"
     >
-      <p className="text-xs font-medium tracking-[0.16em] text-[#5B6BF0] uppercase">
+      <p className="text-xs font-medium tracking-[0.16em] text-[#0077CC] uppercase">
         {t('frontDesk.details.label')}
       </p>
       <div className="mt-3">

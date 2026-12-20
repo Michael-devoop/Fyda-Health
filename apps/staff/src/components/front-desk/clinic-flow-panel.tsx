@@ -30,7 +30,7 @@ export function ClinicFlowPanel({ patients }: ClinicFlowPanelProps) {
       key: 'doctor',
       label: t('frontDesk.flow.inConsult'),
       value: inConsult,
-      dot: 'bg-[#5B6BF0]',
+      dot: 'bg-[#0099FF]',
     },
     {
       key: 'seen',
@@ -48,7 +48,7 @@ export function ClinicFlowPanel({ patients }: ClinicFlowPanelProps) {
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEF0FF] text-[#4452D8]"
+          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#E6F5FF] text-[#0066B3]"
         >
           <Activity className="size-5" />
         </span>
@@ -68,7 +68,7 @@ export function ClinicFlowPanel({ patients }: ClinicFlowPanelProps) {
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
           <span>{t('frontDesk.flow.seen')}</span>
-          <span className="tabular-nums text-[#4452D8]">
+          <span className="tabular-nums text-[#0066B3]">
             {t('frontDesk.flow.progress', { done: seen, total })}
           </span>
         </div>
@@ -83,7 +83,7 @@ export function ClinicFlowPanel({ patients }: ClinicFlowPanelProps) {
         {rows.map((row) => (
           <li
             key={row.key}
-            className="flex items-center justify-between gap-2 rounded-2xl border border-[#EEECFA] bg-[#FAF9FF] px-3 py-2 text-sm"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-[#D9E8F5] bg-[#F8FCFF] px-3 py-2 text-sm"
           >
             <span className="inline-flex min-w-0 items-center gap-2 font-medium text-slate-700">
               <span

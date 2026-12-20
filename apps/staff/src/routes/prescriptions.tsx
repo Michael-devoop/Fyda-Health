@@ -27,12 +27,12 @@ function PrescriptionsPage() {
       <header className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E6F5FF] text-[#0066B3]"
         >
           <Pill className="size-5" />
         </span>
         <div>
-          <p className="text-xs font-medium tracking-[0.16em] text-teal-700 uppercase">
+          <p className="text-xs font-medium tracking-[0.16em] text-[#0066B3] uppercase">
             {t('doctor.workspace')}
           </p>
           <h1 className="mt-1 text-3xl font-semibold text-slate-900">
@@ -44,14 +44,14 @@ function PrescriptionsPage() {
         </div>
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left text-sm">
             <caption className="sr-only">
               {t('doctor.rxPageDescription')}
             </caption>
             <thead>
-              <tr className="border-b border-teal-100 bg-teal-50/60 text-xs font-medium tracking-wide text-teal-900 uppercase">
+              <tr className="border-b border-[#D9E8F5] bg-[#E6F5FF]/60 text-xs font-medium tracking-wide text-[#052337] uppercase">
                 <th scope="col" className="px-4 py-3">
                   {t('doctor.patient')}
                 </th>
@@ -93,7 +93,7 @@ function PrescriptionsPage() {
                     <span
                       className={
                         row.status === 'Active'
-                          ? 'inline-flex rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800'
+                          ? 'inline-flex rounded-full border border-[#B8DFFF] bg-[#E6F5FF] px-2 py-0.5 text-xs font-medium text-[#0066B3]'
                           : 'inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900'
                       }
                     >

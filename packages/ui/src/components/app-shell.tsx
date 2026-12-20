@@ -1,6 +1,6 @@
 import type * as React from "react"
 import { LanguageSwitcher } from "@fyda/i18n"
-import { LogOut, ShieldCheck } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { useTranslation } from "@fyda/i18n"
 import { Button } from "./button"
 import { Separator } from "./separator"
@@ -83,8 +83,12 @@ function AppShellInner({
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild tooltip={appName}>
                 <a href={homeHref}>
-                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                    <ShieldCheck className="size-4" />
+                  <div className="flex aspect-square size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5">
+                    <img
+                      src="/logo-icon.png"
+                      alt=""
+                      className="size-7 object-contain"
+                    />
                   </div>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">{appName}</span>

@@ -1,44 +1,45 @@
 import { cn } from '@fyda/ui/lib/utils'
-import type { LucideIcon } from 'lucide-react'
 
 export const HUB_SHELL_CLASS =
-  'relative mx-auto w-full max-w-[1600px] overflow-hidden rounded-[30px] border border-[#E5E1F9] bg-gradient-to-br from-[#F7F6FD] via-[#FBFAFF] to-[#F1F2FF] p-3 shadow-[0_28px_80px_rgba(79,70,229,0.08)] sm:p-5'
+  'relative mx-auto w-full max-w-[1600px] overflow-hidden rounded-[30px] border border-[#D9E8F5] bg-gradient-to-br from-[#F7FBFF] via-[#FDFDFE] to-[#EEF8FF] p-3 shadow-[0_28px_80px_rgba(0,153,255,0.08)] sm:p-5'
 
 export const HUB_CARD_CLASS =
-  'rounded-3xl border border-white/90 bg-white/95 shadow-[0_12px_32px_rgba(79,70,229,0.05)]'
+  'rounded-3xl border border-white/90 bg-[#FDFDFE]/95 shadow-[0_12px_32px_rgba(0,153,255,0.05)]'
 
 export const HUB_PANEL_CLASS =
-  'rounded-2xl border border-[#ECE9FA] bg-white shadow-[0_8px_24px_rgba(79,70,229,0.04)]'
+  'rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] shadow-[0_8px_24px_rgba(0,153,255,0.04)]'
 
 export const HUB_PILL_ACTIVE_CLASS =
-  'bg-[#5B6BF0] text-white shadow-[0_8px_18px_rgba(91,107,240,0.28)]'
+  'bg-[#0099FF] text-[#052337] shadow-[0_8px_18px_rgba(0,153,255,0.28)]'
 
 export const HUB_PILL_IDLE_CLASS =
-  'text-slate-600 hover:bg-white hover:text-[#4856D8]'
+  'text-slate-600 hover:bg-[#FDFDFE] hover:text-[#0077CC]'
 
 interface HubBrandPillProps {
-  icon: LucideIcon
   subtitle: string
   title?: string
   accentClassName?: string
 }
 
 export function HubBrandPill({
-  icon: Icon,
   subtitle,
   title = 'Fyda Health',
-  accentClassName = 'bg-[#5B6BF0]',
+  accentClassName = 'bg-[#0099FF]',
 }: HubBrandPillProps) {
   return (
-    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white bg-white/95 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_rgba(79,70,229,0.08)]">
+    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white bg-[#FDFDFE]/95 py-1.5 pr-4 pl-1.5 shadow-[0_8px_24px_rgba(0,153,255,0.08)]">
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-full text-white',
+          'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-[#D9E8F5]',
           accentClassName,
         )}
       >
-        <Icon className="size-4" />
+        <img
+          src="/logo-icon.png"
+          alt=""
+          className="size-full bg-white object-contain"
+        />
       </span>
       <span className="min-w-0 leading-tight">
         <span className="block text-xs font-semibold text-slate-900">
@@ -67,16 +68,16 @@ const RING_SIZE: Record<NonNullable<HubAvatarRingProps['size']>, string> = {
 }
 
 const RING_STROKE: Record<NonNullable<HubAvatarRingProps['tone']>, string> = {
-  indigo: '#5B6BF0',
-  teal: '#0F766E',
+  indigo: '#0099FF',
+  teal: '#0099FF',
   amber: '#D97706',
-  slate: '#64748B',
+  slate: '#5E768A',
   emerald: '#059669',
 }
 
 const RING_TEXT: Record<NonNullable<HubAvatarRingProps['tone']>, string> = {
-  indigo: 'bg-[#EEF0FF] text-[#4452D8]',
-  teal: 'bg-teal-50 text-teal-800',
+  indigo: 'bg-[#E6F5FF] text-[#0066B3]',
+  teal: 'bg-[#E6F5FF] text-[#0066B3]',
   amber: 'bg-amber-50 text-amber-900',
   slate: 'bg-slate-100 text-slate-700',
   emerald: 'bg-emerald-50 text-emerald-800',
@@ -116,7 +117,7 @@ export function HubAvatarRing({
           cy="22"
           r={RING_RADIUS}
           fill="none"
-          stroke="#ECEAFB"
+          stroke="#D9E8F5"
           strokeWidth="3"
         />
         <circle
@@ -151,8 +152,8 @@ interface HubProgressBarProps {
 }
 
 const BAR_TONE: Record<NonNullable<HubProgressBarProps['tone']>, string> = {
-  indigo: 'bg-[#5B6BF0]',
-  teal: 'bg-teal-600',
+  indigo: 'bg-[#0099FF]',
+  teal: 'bg-[#0099FF]',
   emerald: 'bg-emerald-600',
   amber: 'bg-amber-500',
 }
@@ -173,7 +174,7 @@ export function HubProgressBar({
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
       className={cn(
-        'h-2 w-full overflow-hidden rounded-full bg-[#ECEBF7]',
+        'h-2 w-full overflow-hidden rounded-full bg-[#E4F0F8]',
         className,
       )}
     >

@@ -116,12 +116,12 @@ export function LabOrderList({
             {t(copy.description)}
           </p>
         </div>
-        <span className="rounded-full bg-[#EEF0FF] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#4452D8]">
+        <span className="rounded-full bg-[#E6F5FF] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#0066B3]">
           {t('lab.list.count', { count: listedOrders.length })}
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-3 rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3">
+      <div className="flex flex-wrap gap-3 rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3">
         <div className="flex min-w-[150px] flex-1 flex-col gap-1">
           <label
             htmlFor="lab-filter-test"
@@ -133,7 +133,7 @@ export function LabOrderList({
             id="lab-filter-test"
             value={testFilter}
             onChange={(event) => setTestFilter(event.target.value)}
-            className="h-10 rounded-xl border border-[#DDD9F5] bg-white px-3 text-sm text-slate-900 focus-visible:border-[#5B6BF0] focus-visible:ring-2 focus-visible:ring-[#5B6BF0]/20 focus-visible:outline-none"
+            className="h-10 rounded-xl border border-[#C9E0F2] bg-[#FDFDFE] px-3 text-sm text-slate-900 focus-visible:border-[#0099FF] focus-visible:ring-2 focus-visible:ring-[#0099FF]/20 focus-visible:outline-none"
           >
             <option value="all">{t('lab.list.filters.allTests')}</option>
             {LAB_TESTS.map((test) => (
@@ -162,7 +162,7 @@ export function LabOrderList({
                     | 'in_progress',
                 )
               }
-              className="h-10 rounded-xl border border-[#DDD9F5] bg-white px-3 text-sm text-slate-900 focus-visible:border-[#5B6BF0] focus-visible:ring-2 focus-visible:ring-[#5B6BF0]/20 focus-visible:outline-none"
+              className="h-10 rounded-xl border border-[#C9E0F2] bg-[#FDFDFE] px-3 text-sm text-slate-900 focus-visible:border-[#0099FF] focus-visible:ring-2 focus-visible:ring-[#0099FF]/20 focus-visible:outline-none"
             >
               <option value="all">{t('lab.list.filters.allStatuses')}</option>
               <option value="ordered">{t('lab.list.filters.ordered')}</option>
@@ -175,7 +175,7 @@ export function LabOrderList({
       </div>
 
       {listedOrders.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[#CFCBF0] bg-[#FAF9FF] px-4 py-10 text-center text-sm text-slate-600">
+        <p className="rounded-2xl border border-dashed border-[#B8DFFF] bg-[#F8FCFF] px-4 py-10 text-center text-sm text-slate-600">
           {hasFilters ? t('lab.list.emptyFiltered') : t('lab.list.empty')}
         </p>
       ) : (
@@ -197,8 +197,8 @@ export function LabOrderList({
                   onClick={() => onSelect(order.id)}
                   className={
                     selected
-                      ? 'flex h-full w-full items-start gap-3 rounded-2xl border-2 border-[#5B6BF0] bg-[#F5F4FF] p-4 text-left shadow-[0_12px_30px_rgba(91,107,240,0.16)] ring-2 ring-[#5B6BF0]/15 transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none'
-                      : 'flex h-full w-full items-start gap-3 rounded-2xl border border-[#ECE9FA] bg-white p-4 text-left transition-colors hover:border-[#C7CCFA] hover:bg-[#FBFAFF] focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none'
+                      ? 'flex h-full w-full items-start gap-3 rounded-2xl border-2 border-[#0099FF] bg-[#F2FAFF] p-4 text-left shadow-[0_12px_30px_rgba(0,153,255,0.16)] ring-2 ring-[#0099FF]/15 transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none'
+                      : 'flex h-full w-full items-start gap-3 rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] p-4 text-left transition-colors hover:border-[#8CCBFF] hover:bg-[#FDFDFE] focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none'
                   }
                 >
                   <HubAvatarRing
@@ -250,7 +250,7 @@ export function LabOrderList({
                       · {order.orderingDoctor}
                     </span>
                     {order.status !== 'completed' ? (
-                      <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-[#F4F3FC] px-2 py-0.5 text-xs font-medium text-slate-600">
+                      <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-[#EEF8FF] px-2 py-0.5 text-xs font-medium text-slate-600">
                         <Clock aria-hidden="true" className="size-3.5" />
                         {t('lab.list.minutesWaiting', {
                           count: order.minutesWaiting,

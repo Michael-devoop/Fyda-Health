@@ -19,14 +19,14 @@ export function LabSummary({ counts }: LabSummaryProps) {
       label: t('lab.stats.ordered'),
       value: counts.ordered,
       icon: ClipboardList,
-      accent: 'bg-[#EEF0FF] text-[#4452D8]',
+      accent: 'bg-[#E6F5FF] text-[#0066B3]',
     },
     {
       key: 'inProgress',
       label: t('lab.stats.inProgress'),
       value: counts.inProgress,
       icon: FlaskConical,
-      accent: 'bg-teal-50 text-teal-700',
+      accent: 'bg-[#E6F5FF] text-[#0066B3]',
     },
     {
       key: 'resultedToday',
@@ -54,11 +54,11 @@ export function LabSummary({ counts }: LabSummaryProps) {
         return (
           <article
             key={stat.key}
-            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white bg-white/95 p-4 shadow-[0_10px_28px_rgba(79,70,229,0.05)]"
+            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white bg-[#FDFDFE]/95 p-4 shadow-[0_10px_28px_rgba(0,153,255,0.05)]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-6 -right-6 size-16 rounded-full bg-[#F1F0FF]"
+              className="pointer-events-none absolute -top-6 -right-6 size-16 rounded-full bg-[#E6F5FF]"
             />
             <span
               aria-hidden="true"

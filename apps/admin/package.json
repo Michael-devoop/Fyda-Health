@@ -11,6 +11,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fyda/auth": "workspace:*",
     "@fyda/i18n": "workspace:*",
     "@fyda/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",

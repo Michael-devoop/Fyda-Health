@@ -510,7 +510,7 @@ function DrugsPage() {
         title="Formulary"
         subtitle={`${filtered.length} of ${drugs.length} catalog entries shown`}
       >
-        <div className="flex flex-col gap-3 border-b border-[#EEECFA] px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-[#E4F0F8] px-5 py-4">
           <SearchField
             value={query}
             onChange={setQuery}
@@ -549,11 +549,11 @@ function DrugsPage() {
               return (
                 <tr
                   key={drug.id}
-                  className="border-b border-[#F3F1FB] transition-colors last:border-0 hover:bg-[#FBFAFF]"
+                  className="border-b border-[#EAF3FA] transition-colors last:border-0 hover:bg-[#FDFDFE]"
                 >
                   <td className="px-3 py-3 pl-5">
                     <div className="flex items-center gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#EEF0FF] text-[#4F5EE8]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E6F5FF] text-[#0077CC]">
                         <Pill aria-hidden="true" className="size-4" />
                       </span>
                       <div className="min-w-0">
@@ -861,7 +861,7 @@ function DrugsPage() {
             </Field>
           ) : null}
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-[#EEECFA] pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[#E4F0F8] pt-4">
             <ActionButton variant="secondary" onClick={closeForm}>
               Cancel
             </ActionButton>
@@ -913,7 +913,7 @@ function DrugsPage() {
               {historyDrug.versions.map((version) => (
                 <li
                   key={version.versionNumber}
-                  className="rounded-2xl border border-[#ECE9FA] bg-[#FBFAFF] p-4"
+                  className="rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="indigo">v{version.versionNumber}</Badge>

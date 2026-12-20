@@ -46,3 +46,11 @@ export function canManageConsent(role: string | null | undefined): boolean {
     hasPermission(role, 'consent:review')
   )
 }
+
+export function staffHomePath(
+  role: string | null | undefined,
+): '/' | '/clinical' | '/lab' {
+  if (hasPermission(role, 'clinical:view')) return '/clinical'
+  if (hasPermission(role, 'lab:manage')) return '/lab'
+  return '/'
+}

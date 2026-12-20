@@ -1,3 +1,4 @@
+import { onAuthSessionCleared } from '@fyda/auth'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
@@ -13,6 +14,8 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+onAuthSessionCleared(() => queryClient.clear())
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {

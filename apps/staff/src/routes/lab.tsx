@@ -144,18 +144,18 @@ function LabPage() {
     <div className={HUB_SHELL_CLASS}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#E7E6FF] blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#D9EEFF] blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-teal-100/50 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-[#D9EEFF]/50 blur-3xl"
       />
 
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex items-center gap-2">
-              <HubBrandPill icon={FlaskConical} subtitle={facilityName} />
+              <HubBrandPill subtitle={facilityName} />
               <div
                 aria-hidden="true"
                 className="hidden items-center gap-1.5 lg:flex"
@@ -169,7 +169,7 @@ function LabPage() {
                 ).map(([key, Icon]) => (
                   <span
                     key={key}
-                    className="flex size-8 items-center justify-center rounded-full border border-white bg-white/90 text-[#5B6BF0] shadow-[0_6px_16px_rgba(79,70,229,0.08)]"
+                    className="flex size-8 items-center justify-center rounded-full border border-white bg-[#FDFDFE]/90 text-[#0077CC] shadow-[0_6px_16px_rgba(0,153,255,0.08)]"
                   >
                     <Icon className="size-3.5" />
                   </span>
@@ -179,7 +179,7 @@ function LabPage() {
 
             <nav
               aria-label={t('lab.hub.views')}
-              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white bg-white/80 p-1 shadow-[0_8px_24px_rgba(79,70,229,0.06)]"
+              className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white bg-[#FDFDFE]/80 p-1 shadow-[0_8px_24px_rgba(0,153,255,0.06)]"
             >
               {LAB_VIEW_TABS.map((tab) => {
                 const Icon = tab.icon
@@ -192,7 +192,7 @@ function LabPage() {
                     onClick={() =>
                       navigate({ to: '/lab', search: { view: tab.view } })
                     }
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none ${
                       active ? HUB_PILL_ACTIVE_CLASS : HUB_PILL_IDLE_CLASS
                     }`}
                   >
@@ -204,7 +204,7 @@ function LabPage() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-2 rounded-full border border-white bg-white/90 px-3 py-2 text-xs font-semibold text-slate-600 shadow-[0_6px_16px_rgba(79,70,229,0.05)] xl:inline-flex">
+              <span className="hidden items-center gap-2 rounded-full border border-white bg-[#FDFDFE]/90 px-3 py-2 text-xs font-semibold text-slate-600 shadow-[0_6px_16px_rgba(0,153,255,0.05)] xl:inline-flex">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full bg-emerald-500"
@@ -216,10 +216,10 @@ function LabPage() {
                 aria-label={t('lab.hub.search')}
                 aria-expanded={searchOpen}
                 onClick={toggleSearch}
-                className={`flex size-10 items-center justify-center rounded-full border border-white shadow-[0_6px_16px_rgba(79,70,229,0.06)] transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none ${
+                className={`flex size-10 items-center justify-center rounded-full border border-white shadow-[0_6px_16px_rgba(0,153,255,0.06)] transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none ${
                   searchOpen
-                    ? 'bg-[#5B6BF0] text-white'
-                    : 'bg-white/90 text-slate-600 hover:text-[#4856D8]'
+                    ? 'bg-[#0099FF] text-[#052337]'
+                    : 'bg-[#FDFDFE]/90 text-slate-600 hover:text-[#0077CC]'
                 }`}
               >
                 <Search aria-hidden="true" className="size-4" />
@@ -242,7 +242,7 @@ function LabPage() {
           </div>
 
           {searchOpen ? (
-            <div className="rounded-2xl border border-white bg-white/95 p-2 shadow-[0_10px_28px_rgba(79,70,229,0.07)]">
+            <div className="rounded-2xl border border-white bg-[#FDFDFE]/95 p-2 shadow-[0_10px_28px_rgba(0,153,255,0.07)]">
               <label htmlFor="lab-order-search" className="sr-only">
                 {t('lab.hub.search')}
               </label>
@@ -264,7 +264,7 @@ function LabPage() {
                   type="button"
                   aria-label={t('lab.hub.closeSearch')}
                   onClick={toggleSearch}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-[#F1F0FF] hover:text-[#4856D8] focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-[#E6F5FF] hover:text-[#0066B3] focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none"
                 >
                   <X aria-hidden="true" className="size-4" />
                 </button>
@@ -279,7 +279,7 @@ function LabPage() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-teal-200 bg-teal-50/90 px-4 py-2.5 text-sm font-medium text-teal-900"
+            className="rounded-2xl border border-[#B8DFFF] bg-[#E6F5FF]/90 px-4 py-2.5 text-sm font-medium text-[#052337]"
           >
             {t(notice)}
           </p>

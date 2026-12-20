@@ -35,7 +35,7 @@ function ConsentTimer({ seconds }: { seconds: number }) {
       className={
         expired || warning
           ? 'flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900'
-          : 'flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-medium text-teal-900'
+          : 'flex items-center gap-2 rounded-lg border border-[#B8DFFF] bg-[#E6F5FF] px-3 py-2 text-sm font-medium text-[#052337]'
       }
     >
       <Clock aria-hidden="true" className="size-4 shrink-0" />
@@ -84,12 +84,12 @@ export function PatientPanel({ patient }: PatientPanelProps) {
   return (
     <aside
       aria-labelledby="selected-patient-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-teal-100 bg-white p-5 shadow-sm"
+      className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-3xl border border-white/90 bg-[#FDFDFE]/95 p-5 shadow-[0_12px_32px_rgba(0,153,255,0.05)]"
     >
       <div>
-        <p className="text-xs font-medium tracking-[0.16em] text-teal-700 uppercase">
-          {t('doctor.selectedPatient')}
-        </p>
+          <p className="text-xs font-semibold tracking-[0.12em] text-[#0077CC] uppercase">
+            {t('doctor.selectedPatient')}
+          </p>
         <h2
           id="selected-patient-heading"
           className="mt-1 text-xl font-semibold text-slate-900"
@@ -124,7 +124,7 @@ export function PatientPanel({ patient }: PatientPanelProps) {
             {patient.allergies.map((allergy) => (
               <li
                 key={allergy}
-                className="rounded-full border border-amber-400 bg-white/70 px-2 py-0.5 text-xs font-medium"
+                className="rounded-full border border-amber-400 bg-[#FDFDFE]/70 px-2 py-0.5 text-xs font-medium"
               >
                 {allergy}
               </li>
@@ -140,7 +140,7 @@ export function PatientPanel({ patient }: PatientPanelProps) {
           id="patient-medicines-heading"
           className="flex items-center gap-2 text-sm font-semibold text-slate-900"
         >
-          <Pill aria-hidden="true" className="size-4 shrink-0 text-teal-700" />
+          <Pill aria-hidden="true" className="size-4 shrink-0 text-[#0066B3]" />
           {t('doctor.currentMedicines')}
         </h3>
         {patient.medicines.length > 0 ? (
@@ -148,7 +148,7 @@ export function PatientPanel({ patient }: PatientPanelProps) {
             {patient.medicines.map((medicine) => (
               <li
                 key={medicine.name}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
+                className="rounded-xl border border-[#E4F0F8] bg-[#F8FCFF] px-3 py-2"
               >
                 <p className="text-sm font-medium text-slate-900">
                   {medicine.name}
@@ -173,7 +173,7 @@ export function PatientPanel({ patient }: PatientPanelProps) {
         >
           <FlaskConical
             aria-hidden="true"
-            className="size-4 shrink-0 text-teal-700"
+            className="size-4 shrink-0 text-[#0066B3]"
           />
           {t('doctor.recentLabTrends')}
         </h3>
@@ -184,8 +184,8 @@ export function PatientPanel({ patient }: PatientPanelProps) {
                 key={trend.name}
                 className={
                   trend.abnormal
-                    ? 'rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950'
-                    : 'rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-slate-800'
+                    ? 'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950'
+                    : 'rounded-xl border border-[#E4F0F8] bg-[#F8FCFF] px-3 py-2 text-slate-800'
                 }
               >
                 <div className="flex items-baseline justify-between gap-2">

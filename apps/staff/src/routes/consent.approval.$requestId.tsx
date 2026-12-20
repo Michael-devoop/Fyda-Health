@@ -1,12 +1,6 @@
 import { Button } from '@fyda/ui/components/button'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import {
-  Check,
-  Clock3,
-  Loader2,
-  ShieldCheck,
-  X,
-} from 'lucide-react'
+import { Check, Clock3, Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import {
   approveConsentRequest,
@@ -45,7 +39,7 @@ function MissingApproval() {
   const { requestId } = Route.useParams()
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-gradient-to-br from-slate-100 via-white to-emerald-50 p-4">
+    <div className="flex min-h-svh items-center justify-center bg-gradient-to-br from-[#EEF8FF] via-[#FDFDFE] to-[#E6F5FF] p-4">
       <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-xl">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
           <Clock3 className="size-6 text-muted-foreground" />
@@ -142,16 +136,15 @@ function ApprovalContent({ approval }: { approval: StoredConsentApproval }) {
   )
 
   return (
-    <div className="flex min-h-svh flex-col bg-gradient-to-br from-slate-100 via-white to-emerald-50">
-      <header className="border-b bg-white/70 px-4 py-3 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-2">
-          <div className="rounded-full bg-primary/10 p-1.5 text-primary">
-            <ShieldCheck className="size-4" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold">Fyda Health</p>
-            <p className="text-xs text-muted-foreground">Patient consent</p>
-          </div>
+    <div className="flex min-h-svh flex-col bg-gradient-to-br from-[#EEF8FF] via-[#FDFDFE] to-[#E6F5FF]">
+      <header className="border-b bg-[#FDFDFE]/70 px-4 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="Fyda Health"
+            className="h-8 w-auto"
+          />
+          <p className="text-xs text-muted-foreground">Patient consent</p>
         </div>
       </header>
 

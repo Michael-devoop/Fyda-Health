@@ -245,7 +245,7 @@ function StaffPage() {
         title="Staff directory"
         subtitle={`${filtered.length} of ${staff.length} staff accounts shown`}
       >
-        <div className="flex flex-col gap-3 border-b border-[#EEECFA] px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-[#E4F0F8] px-5 py-4">
           <SearchField
             value={query}
             onChange={setQuery}
@@ -283,7 +283,7 @@ function StaffPage() {
               return (
                 <tr
                   key={member.id}
-                  className="border-b border-[#F3F1FB] transition-colors last:border-0 hover:bg-[#FBFAFF]"
+                  className="border-b border-[#EAF3FA] transition-colors last:border-0 hover:bg-[#FDFDFE]"
                 >
                   <td className="px-3 py-3 pl-5">
                     <div className="flex items-center gap-3">
@@ -437,7 +437,7 @@ function StaffPage() {
           {ROLE_CAPABILITIES.map((item) => (
             <tr
               key={item.capability}
-              className="border-b border-[#F3F1FB] last:border-0"
+              className="border-b border-[#EAF3FA] last:border-0"
             >
               <th
                 scope="row"

@@ -8,7 +8,7 @@ test('signed-out staff are redirected to the sign-in page without accessibility 
 
   await expect(page).toHaveURL(/\/login\?reason=required$/)
   await expect(
-    page.getByRole('heading', { name: /welcome back/i }),
+    page.getByRole('heading', { name: 'Login', level: 3 }),
   ).toBeVisible()
 
   const results = await new AxeBuilder({ page }).analyze()

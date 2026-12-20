@@ -4,11 +4,13 @@ async function signIn(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Phone number').fill('0911000001')
   await page.getByLabel('Password').fill('Passw0rd!')
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Login' }).click()
   await page.getByLabel('Verification code').fill('123456')
-  await page.getByRole('button', { name: 'Verify code' }).click()
-  await expect(page).toHaveURL('/')
-  await expect(page.getByText('Signed in as Doctor')).toBeVisible()
+  await page.getByRole('button', { name: 'Verify' }).click()
+  await expect(page).toHaveURL('/clinical')
+  await expect(
+    page.getByRole('heading', { name: 'Dashboard', level: 1 }),
+  ).toBeVisible()
 }
 
 test('staff requests consent and the patient approves it', async ({ page }) => {

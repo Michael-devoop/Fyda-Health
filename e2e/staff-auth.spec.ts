@@ -10,10 +10,24 @@ async function signIn(
   await page.goto('/login')
   await page.getByLabel('Phone number').fill(phoneNumber)
   await page.getByLabel('Password').fill('Passw0rd!')
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Login' }).click()
 
+  await expect(page.getByLabel('Verification code')).toBeVisible()
   await page.getByLabel('Verification code').fill('123456')
-  await page.getByRole('button', { name: 'Verify code' }).click()
+  await page.getByRole('button', { name: 'Verify' }).click()
+
+  if (role === 'Doctor') {
+    await expect(page).toHaveURL('/clinical')
+    await expect(
+      page.getByRole('heading', { name: 'Dashboard', level: 1 }),
+    ).toBeVisible()
+    return
+  }
+
+  if (role === 'LabTechnician') {
+    await expect(page).toHaveURL(/\/lab\?view=dashboard$/)
+    return
+  }
 
   await expect(page).toHaveURL('/')
   await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()
@@ -32,7 +46,10 @@ test('staff signs in, keeps the access token out of storage, and survives reload
   ).not.toBeNull()
 
   await page.reload()
-  await expect(page.getByText('Signed in as Doctor')).toBeVisible()
+  await expect(page).toHaveURL('/clinical')
+  await expect(
+    page.getByRole('heading', { name: 'Dashboard', level: 1 }),
+  ).toBeVisible()
 })
 
 test('doctor can open the doctor-only dashboard', async ({ page }) => {
@@ -115,7 +132,7 @@ test('signed-out deep links redirect to sign in', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login\?reason=required$/)
   await expect(
-    page.getByRole('heading', { name: /welcome back/i }),
+    page.getByRole('heading', { name: 'Login', level: 3 }),
   ).toBeVisible()
 })
 

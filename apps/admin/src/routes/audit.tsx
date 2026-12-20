@@ -165,7 +165,7 @@ function AuditPage() {
         title="Event log"
         subtitle={`${filtered.length} of ${logs.length} events shown`}
       >
-        <div className="flex flex-col gap-3 border-b border-[#EEECFA] px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-[#E4F0F8] px-5 py-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
             <div className="min-w-0 flex-1">
               <SearchField
@@ -229,7 +229,7 @@ function AuditPage() {
             filtered.map((log) => (
               <tr
                 key={log.id}
-                className="border-b border-[#F3F1FB] transition-colors last:border-0 hover:bg-[#FBFAFF]"
+                className="border-b border-[#EAF3FA] transition-colors last:border-0 hover:bg-[#FDFDFE]"
               >
                 <td className="px-3 py-3 pl-5">
                   <div className="text-xs font-medium whitespace-nowrap text-slate-800">
@@ -317,7 +317,7 @@ function AuditPage() {
               <Badge tone="indigo">{selectedLog.action}</Badge>
             </div>
 
-            <dl className="grid gap-3 rounded-2xl border border-[#EEECFA] bg-white p-4 sm:grid-cols-2">
+            <dl className="grid gap-3 rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 sm:grid-cols-2">
               <div>
                 <dt className="text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase">
                   Event ID
@@ -379,8 +379,8 @@ function AuditPage() {
               </div>
             </dl>
 
-            <div className="grid gap-3 rounded-2xl border border-[#DDE2FF] bg-[#F4F6FF] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#3F4CC8]">
+            <div className="grid gap-3 rounded-2xl border border-[#B8DFFF] bg-[#E6F5FF] p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#0077CC]">
                 <ShieldCheck aria-hidden="true" className="size-4" />
                 Hash chain linkage
               </div>
@@ -389,7 +389,7 @@ function AuditPage() {
                   <dt className="text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase">
                     Previous hash
                   </dt>
-                  <dd className="mt-1 rounded-xl border border-[#E2E6FA] bg-white px-3 py-2">
+                  <dd className="mt-1 rounded-xl border border-[#D9E8F5] bg-[#FDFDFE] px-3 py-2">
                     <code className="block font-mono text-[11px] leading-relaxed break-all text-slate-700">
                       {selectedLog.prevHash}
                     </code>
@@ -399,7 +399,7 @@ function AuditPage() {
                   <dt className="text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase">
                     Entry hash
                   </dt>
-                  <dd className="mt-1 rounded-xl border border-[#E2E6FA] bg-white px-3 py-2">
+                  <dd className="mt-1 rounded-xl border border-[#D9E8F5] bg-[#FDFDFE] px-3 py-2">
                     <code className="block font-mono text-[11px] leading-relaxed break-all text-slate-700">
                       {selectedLog.hash}
                     </code>

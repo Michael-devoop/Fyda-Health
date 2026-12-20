@@ -1,5 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Button } from '@fyda/ui/components/button'
+import {
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from '@fyda/ui/components/card'
+import { Input } from '@fyda/ui/components/input'
+import {
+  LoginBrand,
+  LoginHeading,
+  LoginShell,
+  loginInputClassName,
+  loginPrimaryButtonClassName,
+  loginSecondaryButtonClassName,
+} from '@fyda/ui/components/login-shell'
+import { cn } from '@fyda/ui/lib/utils'
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -7,35 +22,55 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col justify-center gap-6 py-10">
-      <div>
-        <h1 className="text-2xl font-semibold">Sign in</h1>
-        <p className="text-sm text-muted-foreground">
-          Placeholder login page for patients.
-        </p>
-      </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <div className="flex flex-col gap-2">
-          <label htmlFor="phone" className="text-sm font-medium">
-            Phone number
-          </label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            placeholder="0911223344"
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          />
-        </div>
-        <Button type="submit">Continue</Button>
-      </form>
-      <Button variant="link" asChild>
-        <Link to="/">Back to home</Link>
-      </Button>
-    </div>
+    <LoginShell footerText="Protected patient portal">
+      <CardHeader className="space-y-4 p-6 sm:p-8 sm:pb-6">
+        <LoginBrand />
+        <LoginHeading title="Login" />
+      </CardHeader>
+
+      <CardContent className="px-6 pb-6 sm:px-8">
+        <form
+          id="portal-login-form"
+          className="space-y-4"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <div className="space-y-1.5">
+            <label
+              htmlFor="phone"
+              className="text-sm font-medium text-[#0F2740]"
+            >
+              Phone number
+            </label>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="0911223344"
+              className={loginInputClassName}
+            />
+          </div>
+        </form>
+      </CardContent>
+
+      <CardFooter className="flex items-center gap-3 px-6 pt-0 pb-6 sm:px-8 sm:pb-8">
+        <Button
+          variant="outline"
+          size="lg"
+          className={cn(loginSecondaryButtonClassName, 'flex-1')}
+          asChild
+        >
+          <Link to="/">Back to home</Link>
+        </Button>
+        <Button
+          type="submit"
+          form="portal-login-form"
+          size="lg"
+          className={cn(loginPrimaryButtonClassName, 'flex-1')}
+        >
+          Continue
+        </Button>
+      </CardFooter>
+    </LoginShell>
   )
 }

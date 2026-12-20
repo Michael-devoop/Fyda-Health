@@ -64,7 +64,7 @@ function EmptyResultPanel() {
   return (
     <section
       aria-label={t('lab.form.region')}
-      className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-[#CFCBF0] bg-white/95 p-6 text-center shadow-[0_12px_32px_rgba(79,70,229,0.05)]"
+      className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-[#B8DFFF] bg-[#FDFDFE]/95 p-6 text-center shadow-[0_12px_32px_rgba(0,153,255,0.05)]"
     >
       <FilePlus2 aria-hidden="true" className="size-7 text-slate-400" />
       <h2 id="lab-result-heading" className="text-lg font-semibold text-slate-900">
@@ -116,11 +116,11 @@ function OpenResultForm({
   return (
     <section
       aria-label={t('lab.form.region')}
-      className="flex min-w-0 flex-col gap-4 rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_12px_32px_rgba(79,70,229,0.05)] sm:p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-3xl border border-white/90 bg-[#FDFDFE]/95 p-4 shadow-[0_12px_32px_rgba(0,153,255,0.05)] sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-medium tracking-[0.14em] text-[#5B6BF0] uppercase">
+          <p className="text-xs font-medium tracking-[0.14em] text-[#0077CC] uppercase">
             {t('lab.form.region')}
           </p>
           <h2
@@ -135,7 +135,7 @@ function OpenResultForm({
           className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-semibold tabular-nums ${
             expired
               ? 'bg-red-50 text-red-800'
-              : 'bg-teal-50 text-teal-800'
+              : 'bg-[#E6F5FF] text-[#0066B3]'
           }`}
         >
           {expired ? (
@@ -147,7 +147,7 @@ function OpenResultForm({
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5">
+      <div className="rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5">
         <p className="text-base font-semibold text-slate-900">
           {order.firstName},{' '}
           {t('lab.list.patientMeta', {
@@ -266,7 +266,7 @@ function OpenResultForm({
                 onChange={(event) =>
                   setStatus(event.target.value as LabResultStatus)
                 }
-                className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                className="h-11 rounded-xl border border-slate-300 bg-[#FDFDFE] px-3 text-sm text-slate-900 focus-visible:border-[#0099FF] focus-visible:ring-2 focus-visible:ring-[#0099FF]/20 focus-visible:outline-none disabled:bg-slate-100 disabled:text-slate-500"
               >
                 <option value="preliminary">
                   {t('lab.form.statusPreliminary')}
@@ -290,7 +290,7 @@ function OpenResultForm({
             <Button
               type="submit"
               disabled={expired}
-              className="h-11 rounded-xl bg-teal-700 px-5 text-base font-semibold hover:bg-teal-800"
+              className="h-11 rounded-xl bg-[#0099FF] px-5 text-base font-semibold hover:bg-[#33ADFF]"
             >
               {t('lab.form.save')}
             </Button>
@@ -299,7 +299,7 @@ function OpenResultForm({
               variant="outline"
               disabled={expired || !order.result || notified}
               onClick={() => onNotify(order.id)}
-              className="h-11 rounded-xl border-teal-300 px-5 text-base font-semibold text-teal-800"
+              className="h-11 rounded-xl border-[#8CCBFF] px-5 text-base font-semibold text-[#0066B3]"
             >
               {notified ? (
                 <>
@@ -361,7 +361,7 @@ function FinishedResult({
   return (
     <section
       aria-label={t('lab.finished.region')}
-      className="flex min-w-0 flex-col gap-4 rounded-3xl border border-white/90 bg-white/95 p-4 shadow-[0_12px_32px_rgba(79,70,229,0.05)] sm:p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-3xl border border-white/90 bg-[#FDFDFE]/95 p-4 shadow-[0_12px_32px_rgba(0,153,255,0.05)] sm:p-5"
     >
       <div>
         <p className="text-xs font-medium tracking-[0.14em] text-emerald-700 uppercase">
@@ -375,7 +375,7 @@ function FinishedResult({
         </h2>
       </div>
 
-      <div className="rounded-2xl border border-[#EEECFA] bg-[#F8F7FE] p-3.5">
+      <div className="rounded-2xl border border-[#D9E8F5] bg-[#F4FAFE] p-3.5">
         <p className="text-base font-semibold text-slate-900">
           {order.firstName},{' '}
           {t('lab.list.patientMeta', {
@@ -406,7 +406,7 @@ function FinishedResult({
         {t('lab.finished.originalStays')}
       </div>
 
-      <dl className="grid gap-3 rounded-2xl border border-[#EEECFA] bg-white p-3.5 sm:grid-cols-3">
+      <dl className="grid gap-3 rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] p-3.5 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-slate-500">
             {t('lab.finished.result')}
@@ -489,7 +489,7 @@ function FinishedResult({
             type="button"
             variant="outline"
             onClick={() => setCorrectionOpen(true)}
-            className="h-11 rounded-xl border-teal-300 px-5 text-base font-semibold text-teal-800"
+            className="h-11 rounded-xl border-[#8CCBFF] px-5 text-base font-semibold text-[#0066B3]"
           >
             {t('lab.finished.addCorrection')}
           </Button>
@@ -498,7 +498,7 @@ function FinishedResult({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="flex flex-col gap-4 rounded-2xl border border-[#DDD9F5] bg-[#F8F7FE] p-4"
+          className="flex flex-col gap-4 rounded-2xl border border-[#C9E0F2] bg-[#F4FAFE] p-4"
         >
           <h3 className="text-base font-semibold text-slate-900">
             {t('lab.finished.correctionHeading')}
@@ -531,7 +531,7 @@ function FinishedResult({
                   error ? 'border-red-500' : 'border-slate-300'
                 }`}
               />
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm font-medium whitespace-nowrap text-slate-700">
+              <span className="rounded-lg border border-slate-200 bg-[#FDFDFE] px-2.5 py-2 text-sm font-medium whitespace-nowrap text-slate-700">
                 {test.unit}
               </span>
             </div>
@@ -565,7 +565,7 @@ function FinishedResult({
                 onChange={(event) =>
                   setStatus(event.target.value as LabResultStatus)
                 }
-                className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:outline-none"
+                className="h-11 rounded-xl border border-slate-300 bg-[#FDFDFE] px-3 text-sm text-slate-900 focus-visible:border-[#0099FF] focus-visible:ring-2 focus-visible:ring-[#0099FF]/20 focus-visible:outline-none"
               >
                 <option value="preliminary">
                   {t('lab.form.statusPreliminary')}
@@ -587,7 +587,7 @@ function FinishedResult({
           <div className="flex flex-wrap gap-2">
             <Button
               type="submit"
-              className="h-11 rounded-xl bg-teal-700 px-5 text-base font-semibold hover:bg-teal-800"
+              className="h-11 rounded-xl bg-[#0099FF] px-5 text-base font-semibold hover:bg-[#33ADFF]"
             >
               {t('lab.finished.saveCorrection')}
             </Button>

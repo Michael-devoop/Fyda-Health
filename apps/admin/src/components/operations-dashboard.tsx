@@ -331,7 +331,7 @@ function Panel({
   return (
     <section
       className={cn(
-        'min-w-0 overflow-hidden rounded-3xl border border-white/90 bg-white/95 shadow-[0_12px_32px_rgba(79,70,229,0.05)]',
+        'min-w-0 overflow-hidden rounded-3xl border border-white/90 bg-[#FDFDFE]/95 shadow-[0_12px_32px_rgba(0,153,255,0.05)]',
         className,
       )}
     >
@@ -409,7 +409,7 @@ function Spark({
   const path = points
     .map((point, index) => `${index ? 'L' : 'M'}${point[0].toFixed(1)} ${point[1].toFixed(1)}`)
     .join(' ')
-  const color = hue == null ? '#5B6BF0' : `hsl(${hue} 72% 56%)`
+  const color = hue == null ? '#0099FF' : `hsl(${hue} 72% 56%)`
 
   return (
     <svg
@@ -448,7 +448,7 @@ function Ring({ value }: { value: number }) {
 
   return (
     <svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" className="-rotate-90">
-      <circle cx="21" cy="21" r={radius} fill="none" strokeWidth="5" stroke="#EEF0FF" />
+      <circle cx="21" cy="21" r={radius} fill="none" strokeWidth="5" stroke="#E6F5FF" />
       <circle
         cx="21"
         cy="21"
@@ -456,7 +456,7 @@ function Ring({ value }: { value: number }) {
         fill="none"
         strokeWidth="5"
         strokeLinecap="round"
-        stroke="#5B6BF0"
+        stroke="#0099FF"
         strokeDasharray={circumference}
         strokeDashoffset={circumference * (1 - animated)}
       />
@@ -487,15 +487,15 @@ function KpiCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:ring-offset-2 focus-visible:outline-none',
+        'group relative overflow-hidden rounded-2xl border bg-[#FDFDFE] p-4 text-left transition-all hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:outline-none',
         active
-          ? 'border-[#B9BFF8] shadow-[0_0_0_3px_rgba(91,107,240,0.12),0_12px_30px_rgba(79,70,229,0.08)]'
-          : 'border-[#EEECFA] shadow-[0_8px_24px_rgba(79,70,229,0.04)]',
+          ? 'border-[#8CCBFF] shadow-[0_0_0_3px_rgba(0,153,255,0.12),0_12px_30px_rgba(0,153,255,0.08)]'
+          : 'border-[#E4F0F8] shadow-[0_8px_24px_rgba(0,153,255,0.04)]',
       )}
     >
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-slate-600">{label}</span>
-        {active ? <span className="size-1.5 rounded-full bg-[#5B6BF0]" /> : null}
+        {active ? <span className="size-1.5 rounded-full bg-[#0099FF]" /> : null}
       </div>
       <TweenNumber
         value={value}
@@ -524,7 +524,7 @@ function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white shadow-[0_0_0_2px_white,0_0_0_4px_#E9E7FB]"
+      className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold text-white shadow-[0_0_0_2px_white,0_0_0_4px_#D9EEFF]"
       style={{
         background: `conic-gradient(from 200deg, hsl(${hue} 78% 60%), hsl(${(hue + 80) % 360} 78% 55%), hsl(${hue} 78% 60%))`,
       }}
@@ -560,16 +560,16 @@ function Segmented({
   options: { v: string; l: string }[]
 }) {
   return (
-    <div className="flex rounded-xl border border-[#E7E4F7] bg-[#F4F3FC] p-0.5">
+    <div className="flex rounded-xl border border-[#D9E8F5] bg-[#EEF8FF] p-0.5">
       {options.map((option) => (
         <button
           key={option.v}
           type="button"
           onClick={() => onChange(option.v)}
           className={cn(
-            'h-7 rounded-lg px-3 font-mono text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none',
+            'h-7 rounded-lg px-3 font-mono text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none',
             value === option.v
-              ? 'bg-white text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)]'
+              ? 'bg-[#FDFDFE] text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)]'
               : 'text-slate-500 hover:text-slate-700',
           )}
         >
@@ -597,12 +597,12 @@ function Switch({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'relative h-[18px] w-[30px] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none',
-        on ? 'bg-[#5B6BF0]' : 'bg-slate-300',
+        'relative h-[18px] w-[30px] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none',
+        on ? 'bg-[#0099FF]' : 'bg-slate-300',
       )}
     >
       <span
-        className="absolute top-[2px] size-[14px] rounded-full bg-white shadow transition-all"
+        className="absolute top-[2px] size-[14px] rounded-full bg-[#FDFDFE] shadow transition-all"
         style={{ left: on ? 14 : 2 }}
       />
     </button>
@@ -697,8 +697,8 @@ function MainChart({
         <title>{`${metricLabel} over time`}</title>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5B6BF0" stopOpacity="0.3" />
-            <stop offset="1" stopColor="#5B6BF0" stopOpacity="0" />
+            <stop offset="0" stopColor="#0099FF" stopOpacity="0.3" />
+            <stop offset="1" stopColor="#0099FF" stopOpacity="0" />
           </linearGradient>
         </defs>
         {ticks.map((tick, index) => (
@@ -708,7 +708,7 @@ function MainChart({
               x2={width - paddingRight}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="#E9E7F5"
+              stroke="#E4F0F8"
               strokeDasharray={index ? '2 4' : undefined}
             />
             <text
@@ -783,11 +783,11 @@ function MainChart({
         <path
           d={currentPath}
           fill="none"
-          stroke="#5B6BF0"
+          stroke="#0099FF"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
-        <circle cx={x(count - 1)} cy={y(current[count - 1])} r="4" fill="#5B6BF0" />
+        <circle cx={x(count - 1)} cy={y(current[count - 1])} r="4" fill="#0099FF" />
         {hover >= 0 ? (
           <g>
             <line
@@ -812,7 +812,7 @@ function MainChart({
               cy={y(current[hover])}
               r="5"
               fill="white"
-              stroke="#5B6BF0"
+              stroke="#0099FF"
               strokeWidth="2.5"
             />
           </g>
@@ -821,7 +821,7 @@ function MainChart({
 
       {hover >= 0 ? (
         <div
-          className="pointer-events-none absolute top-3 w-[190px] -translate-x-1/2 rounded-xl border border-[#E5E1F9] bg-white p-3 text-xs shadow-[0_16px_40px_rgba(15,23,42,0.14)]"
+          className="pointer-events-none absolute top-3 w-[190px] -translate-x-1/2 rounded-xl border border-[#D6EAF8] bg-[#FDFDFE] p-3 text-xs shadow-[0_16px_40px_rgba(15,23,42,0.14)]"
           style={{
             left: `${Math.min(78, Math.max(12, (x(hover) / width) * 100))}%`,
           }}
@@ -833,7 +833,7 @@ function MainChart({
           </div>
           <div className="mt-1 flex items-baseline justify-between gap-2">
             <span className="flex items-center gap-1.5 text-slate-600">
-              <span className="size-2 rounded-full bg-[#5B6BF0]" />
+              <span className="size-2 rounded-full bg-[#0099FF]" />
               This period
             </span>
             <span className="font-mono font-semibold text-slate-900">
@@ -956,7 +956,7 @@ function LiveFeed({ facilities }: { facilities: Facility[] }) {
           <h2 className="text-sm font-semibold text-slate-900">Live</h2>
           <p className="text-xs text-slate-500">Happening across the network</p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-[#E7E4F7] px-2.5 py-1 text-xs">
+        <div className="flex items-center gap-2 rounded-full border border-[#D9E8F5] px-2.5 py-1 text-xs">
           <span className="relative grid size-2 place-items-center">
             <span className="absolute size-2 animate-ping rounded-full bg-emerald-500" />
             <span className="size-2 rounded-full bg-emerald-500" />
@@ -972,9 +972,9 @@ function LiveFeed({ facilities }: { facilities: Facility[] }) {
           const Icon = event.kind.icon
           const tone =
             event.kind.tone === 'teal'
-              ? 'bg-teal-50 text-teal-700'
+              ? 'bg-[#E6F5FF] text-[#0077CC]'
               : event.kind.tone === 'indigo'
-                ? 'bg-[#EEF0FF] text-[#4452D8]'
+                ? 'bg-[#E6F5FF] text-[#0077CC]'
                 : event.kind.tone === 'emerald'
                   ? 'bg-emerald-50 text-emerald-700'
                   : 'bg-amber-50 text-amber-800'
@@ -1036,7 +1036,7 @@ function Sources({
           viewBox="0 0 120 120"
           className="-rotate-90"
         >
-          <circle cx="60" cy="60" r={radius} fill="none" strokeWidth="14" stroke="#F1F0F9" />
+          <circle cx="60" cy="60" r={radius} fill="none" strokeWidth="14" stroke="#E4F0F8" />
           {shares.map((share, index) => {
             const element = (
               <circle
@@ -1076,7 +1076,7 @@ function Sources({
             key={source.id}
             className={cn(
               'flex items-center gap-2 rounded-md px-1 text-xs',
-              hover === index && 'bg-[#F4F3FC]',
+              hover === index && 'bg-[#EEF8FF]',
             )}
             onPointerEnter={() => setHover(index)}
             onPointerLeave={() => setHover(-1)}
@@ -1163,8 +1163,8 @@ function Heatmap({
                       level < 0
                         ? 'transparent'
                         : level < 0.04
-                          ? '#F1F0F9'
-                          : `color-mix(in srgb, #5B6BF0 ${Math.round(18 + level * 82)}%, transparent)`,
+                          ? '#E4F0F8'
+                          : `color-mix(in srgb, #0099FF ${Math.round(18 + level * 82)}%, transparent)`,
                   }}
                 />
               )
@@ -1197,7 +1197,7 @@ function Heatmap({
               key={level}
               className="size-2.5 rounded-[2px]"
               style={{
-                background: `color-mix(in srgb, #5B6BF0 ${Math.round(18 + level * 82)}%, transparent)`,
+                background: `color-mix(in srgb, #0099FF ${Math.round(18 + level * 82)}%, transparent)`,
               }}
             />
           ))}
@@ -1212,7 +1212,7 @@ function Heatmap({
         ].map(([label, value, subtitle]) => (
           <div
             key={label}
-            className="rounded-xl border border-[#EEECFA] bg-[#FAF9FF] p-2.5"
+            className="rounded-xl border border-[#E4F0F8] bg-[#F7FBFF] p-2.5"
           >
             <div className="text-[10px] tracking-[0.06em] text-slate-400 uppercase">
               {label}
@@ -1248,10 +1248,10 @@ function Settlement({
   const animated = useCountUp(unpaid)
 
   return (
-    <section className="relative self-start overflow-hidden rounded-3xl border border-[#E5E1F9] bg-[linear-gradient(160deg,#EEECFF,#FFFFFF_62%)] p-5 shadow-[0_12px_32px_rgba(79,70,229,0.05)]">
+    <section className="relative self-start overflow-hidden rounded-3xl border border-[#D6EAF8] bg-[linear-gradient(160deg,#E6F5FF,#FFFFFF_62%)] p-5 shadow-[0_12px_32px_rgba(0,153,255,0.05)]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-[radial-gradient(closest-side,rgba(91,107,240,0.35),transparent)]"
+        className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-[radial-gradient(closest-side,rgba(0,153,255,0.35),transparent)]"
       />
       <div className="relative">
         <div className="flex items-center justify-between">
@@ -1261,7 +1261,7 @@ function Settlement({
               'rounded-full px-2 py-0.5 text-[10.5px] font-semibold',
               progress >= 1
                 ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-white/80 text-slate-600',
+                : 'bg-[#FDFDFE]/80 text-slate-600',
             )}
           >
             {progress >= 1 ? 'Eligible' : 'Accruing'}
@@ -1271,9 +1271,9 @@ function Settlement({
         <div className="text-[34px] font-semibold tracking-[-0.03em] tabular-nums text-slate-900">
           {formatMoney(animated, 'ETB ')}
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/80">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#FDFDFE]/80">
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#5B6BF0,#22D3EE)] transition-[width] duration-700"
+            className="h-full rounded-full bg-[linear-gradient(90deg,#0099FF,#7DD3FC)] transition-[width] duration-700"
             style={{ width: `${progress * 100}%` }}
           />
         </div>
@@ -1286,7 +1286,7 @@ function Settlement({
           <span>Min {formatMoney(threshold, 'ETB ')}</span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-xl border border-[#EEECFA] bg-white p-2.5">
+          <div className="rounded-xl border border-[#E4F0F8] bg-[#FDFDFE] p-2.5">
             <div className="text-[10.5px] tracking-[0.06em] text-slate-400 uppercase">
               Next run
             </div>
@@ -1297,7 +1297,7 @@ function Settlement({
               })}
             </div>
           </div>
-          <div className="rounded-xl border border-[#EEECFA] bg-white p-2.5">
+          <div className="rounded-xl border border-[#E4F0F8] bg-[#FDFDFE] p-2.5">
             <div className="text-[10.5px] tracking-[0.06em] text-slate-400 uppercase">
               In range
             </div>
@@ -1311,8 +1311,8 @@ function Settlement({
           disabled={progress < 1 || settled}
           onClick={() => setSettled(true)}
           className={cn(
-            'mt-4 h-10 w-full rounded-xl text-sm font-semibold text-white transition-transform active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:ring-offset-2 focus-visible:outline-none',
-            settled ? 'bg-emerald-600' : 'bg-[#5B6BF0] hover:bg-[#4856D8]',
+            'mt-4 h-10 w-full rounded-xl text-sm font-semibold transition-transform active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:outline-none',
+            settled ? 'bg-emerald-600 text-white' : 'bg-[#0099FF] text-[#052337] hover:bg-[#33ADFF]',
           )}
         >
           {settled
@@ -1332,14 +1332,14 @@ function Settlement({
               <div
                 key={entry.label}
                 className="flex items-center gap-3 border-t py-2 text-xs"
-                style={{ borderColor: index ? '#EEECFA' : 'transparent' }}
+                style={{ borderColor: index ? '#E4F0F8' : 'transparent' }}
               >
                 <span className="w-10 shrink-0 text-slate-500">{entry.label}</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/80">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#FDFDFE]/80">
                   <div
                     className={cn(
                       'h-full rounded-full',
-                      paid ? 'bg-[#5B6BF0]' : 'bg-slate-300',
+                      paid ? 'bg-[#0099FF]' : 'bg-slate-300',
                     )}
                     style={{ width: `${(entry.amount / max) * 100}%` }}
                   />
@@ -1628,17 +1628,17 @@ export function OperationsDashboard() {
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden rounded-[30px] border border-[#E5E1F9] bg-gradient-to-br from-[#F7F6FD] via-[#FBFAFF] to-[#F1F2FF] shadow-[0_28px_80px_rgba(79,70,229,0.08)]">
+    <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden rounded-[30px] border border-[#D6EAF8] bg-gradient-to-br from-[#FDFDFE] via-[#FDFDFE] to-[#F2FAFF] shadow-[0_28px_80px_rgba(0,153,255,0.08)]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#E7E6FF] blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#D9EEFF] blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-teal-100/50 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-sky-100/50 blur-3xl"
       />
 
-      <header className="relative flex flex-wrap items-center gap-3 border-b border-[#ECE9FA] px-4 py-4 sm:px-6">
+      <header className="relative flex flex-wrap items-center gap-3 border-b border-[#E4F0F8] px-4 py-4 sm:px-6">
         <div className="mr-auto flex min-w-0 items-center gap-3">
           <Avatar name="Meron Tadesse" />
           <div className="min-w-0 leading-tight">
@@ -1646,7 +1646,7 @@ export function OperationsDashboard() {
               <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-slate-900">
                 Meron Tadesse
               </span>
-              <span className="rounded-full bg-[#EEF0FF] px-1.5 py-px text-[10px] font-semibold text-[#4452D8]">
+              <span className="rounded-full bg-[#E6F5FF] px-1.5 py-px text-[10px] font-semibold text-[#0077CC]">
                 Admin
               </span>
             </div>
@@ -1661,7 +1661,7 @@ export function OperationsDashboard() {
           <button
             type="button"
             onClick={() => setFocus('')}
-            className="flex h-8 items-center gap-2 rounded-full border border-[#E7E4F7] bg-white pr-2.5 pl-1.5 text-xs font-medium text-slate-700 outline-none hover:bg-[#F8F7FE] focus-visible:ring-2 focus-visible:ring-[#5B6BF0]"
+            className="flex h-8 items-center gap-2 rounded-full border border-[#D9E8F5] bg-[#FDFDFE] pr-2.5 pl-1.5 text-xs font-medium text-slate-700 outline-none hover:bg-[#F2FAFF] focus-visible:ring-2 focus-visible:ring-[#0099FF]"
           >
             <FacilityThumb facility={focusFacility} size={20} />
             {focusFacility.name}
@@ -1690,7 +1690,7 @@ export function OperationsDashboard() {
               onClick={() => setMetric(item.id)}
             />
           ))}
-          <div className="col-span-2 flex flex-col justify-between rounded-2xl border border-[#EEECFA] bg-white p-4 shadow-[0_8px_24px_rgba(79,70,229,0.04)] lg:col-span-1">
+          <div className="col-span-2 flex flex-col justify-between rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)] lg:col-span-1">
             <div className="text-xs font-medium text-slate-600">Completion</div>
             <div className="mt-1 flex items-end justify-between gap-2">
               <TweenNumber
@@ -1765,9 +1765,9 @@ export function OperationsDashboard() {
                         ) : null}
                       </span>
                     </div>
-                    <div className="h-[22px] overflow-hidden rounded-md bg-[#F4F3FC]">
+                    <div className="h-[22px] overflow-hidden rounded-md bg-[#EEF8FF]">
                       <div
-                        className="h-full rounded-md bg-[linear-gradient(90deg,#5B6BF0,#7C8CFF)] transition-[width] duration-700"
+                        className="h-full rounded-md bg-[linear-gradient(90deg,#0099FF,#7DD3FC)] transition-[width] duration-700"
                         style={{
                           width: `${Math.max(2, width * 100)}%`,
                           opacity: 1 - index * 0.12,
@@ -1813,7 +1813,7 @@ export function OperationsDashboard() {
                             }))
                           }
                           className={cn(
-                            'inline-flex items-center gap-1 uppercase outline-none hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#5B6BF0]',
+                            'inline-flex items-center gap-1 uppercase outline-none hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-[#0099FF]',
                             sort.key === key ? 'text-slate-700' : undefined,
                           )}
                         >
@@ -1842,8 +1842,8 @@ export function OperationsDashboard() {
                         onKeyDown={(event) => handleRowKey(event, row.facility.id)}
                         aria-label={`Focus ${row.facility.name}`}
                         className={cn(
-                          'cursor-pointer border-t border-[#EEECFA] outline-none transition-colors hover:bg-[#F8F7FE] focus-visible:bg-[#F4F3FC]',
-                          selected && 'bg-[#EEF0FF]',
+                          'cursor-pointer border-t border-[#E4F0F8] outline-none transition-colors hover:bg-[#F2FAFF] focus-visible:bg-[#EEF8FF]',
+                          selected && 'bg-[#E6F5FF]',
                         )}
                       >
                         <td
@@ -1899,7 +1899,7 @@ export function OperationsDashboard() {
                         </td>
                         <td className="px-2 py-2.5 text-right">
                           <div className="ml-auto flex w-[88px] items-center justify-end gap-2">
-                            <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#F1F0F9]">
+                            <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#E4F0F8]">
                               <div
                                 className="h-full rounded-full"
                                 style={{

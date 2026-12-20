@@ -43,8 +43,8 @@ function PatientsSeenChart({ points }: { points: readonly ChartPoint[] }) {
         <title>{summary}</title>
         <defs>
           <linearGradient id="patients-seen-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0f766e" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#0f766e" stopOpacity="0" />
+            <stop offset="0%" stopColor="#0099FF" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#0099FF" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3].map((line) => (
@@ -54,7 +54,7 @@ function PatientsSeenChart({ points }: { points: readonly ChartPoint[] }) {
             x2={width - padX}
             y1={padY + (line * (height - padY * 2)) / 3}
             y2={padY + (line * (height - padY * 2)) / 3}
-            stroke="#ccfbf1"
+            stroke="#D9EEFF"
             strokeWidth="1"
           />
         ))}
@@ -62,7 +62,7 @@ function PatientsSeenChart({ points }: { points: readonly ChartPoint[] }) {
         <path
           d={linePath}
           fill="none"
-          stroke="#0f766e"
+          stroke="#0099FF"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -73,8 +73,8 @@ function PatientsSeenChart({ points }: { points: readonly ChartPoint[] }) {
             cx={coord.x}
             cy={coord.y}
             r={index === coords.length - 1 ? 4 : 2.5}
-            fill={index === coords.length - 1 ? '#0f766e' : '#ffffff'}
-            stroke="#0f766e"
+            fill={index === coords.length - 1 ? '#0099FF' : '#FDFDFE'}
+            stroke="#0099FF"
             strokeWidth="2"
           />
         ))}
@@ -120,14 +120,14 @@ function BusiestHoursChart({ points }: { points: readonly ChartPoint[] }) {
           >
             <span
               aria-hidden="true"
-              className="text-[10px] font-medium text-teal-800"
+              className="text-[10px] font-medium text-[#0066B3]"
             >
               {point.value}
             </span>
             <div className="flex h-28 w-full items-end">
               <div
                 aria-hidden="true"
-                className="w-full rounded-t-md bg-teal-600/85"
+                className="w-full rounded-t-md bg-[#0099FF]/85"
                 style={{
                   height: `${Math.max(6, (point.value / max) * 100)}%`,
                 }}
@@ -152,7 +152,7 @@ function TopDiagnoses({ items }: { items: readonly DiagnosisCount[] }) {
         <li key={item.name} className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-semibold text-teal-800"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E6F5FF] text-xs font-semibold text-[#0066B3]"
           >
             {index + 1}
           </span>
@@ -167,10 +167,10 @@ function TopDiagnoses({ items }: { items: readonly DiagnosisCount[] }) {
             </div>
             <div
               aria-hidden="true"
-              className="mt-1 h-1.5 rounded-full bg-teal-100"
+              className="mt-1 h-1.5 rounded-full bg-[#D9EEFF]"
             >
               <div
-                className="h-full rounded-full bg-teal-600"
+                className="h-full rounded-full bg-[#0099FF]"
                 style={{ width: `${Math.round((item.count / max) * 100)}%` }}
               />
             </div>
@@ -189,15 +189,20 @@ export function DoctorAnalyticsPanel({ analytics }: AnalyticsProps) {
   const { t } = useTranslation()
 
   return (
-    <section aria-labelledby="doctor-analytics-heading" className="space-y-4">
-      <h2
-        id="doctor-analytics-heading"
-        className="text-lg font-semibold text-slate-900"
-      >
-        {t('doctor.analytics')}
-      </h2>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <article className="flex flex-col rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
+    <section
+      aria-labelledby="doctor-analytics-heading"
+      className="min-w-0 overflow-hidden rounded-3xl border border-white/90 bg-[#FDFDFE]/95 shadow-[0_12px_32px_rgba(0,153,255,0.05)]"
+    >
+      <div className="px-5 pt-4 pb-2">
+        <h2
+          id="doctor-analytics-heading"
+          className="text-sm font-semibold text-slate-900"
+        >
+          {t('doctor.analytics')}
+        </h2>
+      </div>
+      <div className="grid gap-4 p-4 pt-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <article className="flex flex-col rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)]">
           <h3 className="text-sm font-semibold text-slate-900">
             {t('doctor.patientsSeen14')}
           </h3>
@@ -207,7 +212,7 @@ export function DoctorAnalyticsPanel({ analytics }: AnalyticsProps) {
           <PatientsSeenChart points={analytics.patientsSeen} />
         </article>
         <div className="flex flex-col gap-4">
-          <article className="rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
+          <article className="rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)]">
             <h3 className="text-sm font-semibold text-slate-900">
               {t('doctor.busiestHours')}
             </h3>
@@ -216,7 +221,7 @@ export function DoctorAnalyticsPanel({ analytics }: AnalyticsProps) {
             </p>
             <BusiestHoursChart points={analytics.busiestHours} />
           </article>
-          <article className="rounded-2xl border border-teal-100 bg-white p-4 shadow-sm">
+          <article className="rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)]">
             <h3 className="mb-3 text-sm font-semibold text-slate-900">
               {t('doctor.topDiagnoses')}
             </h3>

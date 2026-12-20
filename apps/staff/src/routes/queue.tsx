@@ -23,7 +23,7 @@ function QueuePage() {
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
       <header>
-        <p className="text-xs font-medium tracking-[0.16em] text-teal-700 uppercase">
+        <p className="text-xs font-medium tracking-[0.16em] text-[#0066B3] uppercase">
           {t('doctor.workspace')}
         </p>
         <h1 className="mt-1 text-3xl font-semibold text-slate-900">

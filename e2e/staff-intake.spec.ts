@@ -7,10 +7,15 @@ async function signIn(
   await page.goto('/login')
   await page.getByLabel('Phone number').fill(phoneNumber)
   await page.getByLabel('Password').fill('Passw0rd!')
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Login' }).click()
 
   await page.getByLabel('Verification code').fill('123456')
-  await page.getByRole('button', { name: 'Verify code' }).click()
+  await page.getByRole('button', { name: 'Verify' }).click()
+
+  if (role === 'Doctor') {
+    await expect(page).toHaveURL('/clinical')
+    return
+  }
 
   await expect(page).toHaveURL('/')
   await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()

@@ -32,7 +32,7 @@ export function DoctorsPanel({ patients, doctors }: DoctorsPanelProps) {
             {t('frontDesk.doctors.description')}
           </p>
         </div>
-        <span className="rounded-full bg-[#EEF0FF] px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-[#4452D8]">
+        <span className="rounded-full bg-[#E6F5FF] px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-[#0066B3]">
           {t('frontDesk.doctors.doctorCount', { count: doctors.length })}
         </span>
       </div>
@@ -45,7 +45,7 @@ export function DoctorsPanel({ patients, doctors }: DoctorsPanelProps) {
           return (
             <li
               key={doctor.id}
-              className="rounded-2xl border border-[#EEECFA] bg-white p-3 shadow-[0_6px_18px_rgba(79,70,229,0.04)]"
+              className="rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] p-3 shadow-[0_6px_18px_rgba(0,153,255,0.04)]"
             >
               <div className="flex items-start gap-2.5">
                 <HubAvatarRing
@@ -68,7 +68,7 @@ export function DoctorsPanel({ patients, doctors }: DoctorsPanelProps) {
                 <span
                   className={
                     available
-                      ? 'inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800'
+                      ? 'inline-flex items-center gap-1.5 rounded-full border border-[#B8DFFF] bg-[#E6F5FF] px-2 py-0.5 text-xs font-semibold text-[#0066B3]'
                       : 'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900'
                   }
                 >
@@ -76,13 +76,13 @@ export function DoctorsPanel({ patients, doctors }: DoctorsPanelProps) {
                     aria-hidden="true"
                     className={
                       available
-                        ? 'size-1.5 rounded-full bg-teal-600'
+                        ? 'size-1.5 rounded-full bg-[#0099FF]'
                         : 'size-1.5 rounded-full bg-amber-500'
                     }
                   />
                   {t(`frontDesk.doctors.status.${doctor.status}`)}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F3FC] px-2 py-0.5 text-xs font-medium text-slate-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF8FF] px-2 py-0.5 text-xs font-medium text-slate-700">
                   <UsersRound
                     aria-hidden="true"
                     className="size-3.5 shrink-0"

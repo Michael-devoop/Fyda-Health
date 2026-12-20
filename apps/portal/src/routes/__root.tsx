@@ -14,6 +14,10 @@ function RootLayout() {
   const { t } = useTranslation()
   const pathname = useLocation({ select: (location) => location.pathname })
 
+  if (pathname === '/login') {
+    return <Outlet />
+  }
+
   return (
     <AppShell
       appName="Fyda Portal"

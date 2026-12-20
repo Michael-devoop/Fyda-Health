@@ -88,7 +88,7 @@ function FaydaCallbackPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-gradient-to-br from-slate-100 via-white to-emerald-50 p-4">
+    <div className="flex min-h-svh items-center justify-center bg-gradient-to-br from-[#EEF8FF] via-[#FDFDFE] to-[#E6F5FF] p-4">
       <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-xl sm:p-8">
         <div className="flex items-center gap-3">
           <div className="rounded-full bg-primary/10 p-2 text-primary">

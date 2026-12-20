@@ -61,7 +61,7 @@
       "stepVerify": "Verify",
       "inProgress": "In progress",
       "stepOf": "Step {{current}} of {{total}}",
-      "title": "Welcome back",
+      "title": "Login",
       "description": "Sign in with your staff phone number to open the pharmacy workspace.",
       "phoneNumber": "Phone number",
       "password": "Password",
@@ -70,11 +70,12 @@
       "passwordPlaceholder": "Enter your password",
       "continue": "Continue",
       "checking": "Checking account",
-      "codeTitle": "Check your phone",
+      "codeTitle": "Verify your code",
       "codeDescription": "We sent a 6-digit verification code to {{phoneNumber}}.",
       "codeLabel": "Verification code",
-      "verify": "Verify code",
+      "verify": "Verify",
       "verifying": "Verifying",
+      "cancel": "Cancel",
       "differentPhone": "Use a different phone number",
       "demoLive": "Demo pharmacist: {{phone}} · {{password}} · the verification code is in the API log",
       "demoSecondPharmacist": "Second pharmacist: {{phone}} · {{password}}",
@@ -777,6 +778,37 @@
       "correctionAdded": "Correction added",
       "saveCorrection": "Save correction",
       "cancelCorrection": "Cancel"
+    }
+  },
+  "admin": {
+    "console": "Fyda Health console",
+    "roles": {
+      "superAdmin": "Super administrator"
+    },
+    "nav": {
+      "home": "Home",
+      "approvals": "Approvals",
+      "facilities": "Facilities",
+      "staffVerification": "Staff verification",
+      "drugCatalog": "Drug catalog",
+      "usersRoles": "Users and roles",
+      "policies": "Policies",
+      "auditTrail": "Audit trail",
+      "alerts": "Alerts",
+      "incidents": "Incidents",
+      "settings": "Settings",
+      "signIn": "Sign in"
+    },
+    "topbar": {
+      "consoleSubtitle": "National health record platform",
+      "language": "Language",
+      "notifications": "Notifications",
+      "notificationWaiting": "6 applications have been waiting 5 days or more.",
+      "notificationRenewal": "2 facility licences expire within 30 days.",
+      "accountMenu": "Account menu",
+      "pendingApprovals": "pending approvals",
+      "profile": "Profile",
+      "signOut": "Sign out"
     }
   }
 }

@@ -21,8 +21,8 @@ interface StatusBoardProps {
 
 const STAGE_DOT: Record<PatientStage, string> = {
   consent: 'bg-amber-400',
-  vitals: 'bg-teal-500',
-  doctor: 'bg-[#5B6BF0]',
+  vitals: 'bg-[#0099FF]',
+  doctor: 'bg-[#0099FF]',
   seen: 'bg-slate-400',
 }
 
@@ -45,8 +45,8 @@ const STAGE_TONE: Record<
 
 const STAGE_HEADER: Record<PatientStage, string> = {
   consent: 'bg-amber-50/80 text-amber-950',
-  vitals: 'bg-teal-50/80 text-teal-950',
-  doctor: 'bg-[#EEF0FF] text-[#313DA8]',
+  vitals: 'bg-[#E6F5FF]/80 text-[#052337]',
+  doctor: 'bg-[#E6F5FF] text-[#0066B3]',
   seen: 'bg-slate-100/80 text-slate-800',
 }
 
@@ -80,7 +80,7 @@ export function StatusBoard({
             {t('frontDesk.board.description')}
           </p>
         </div>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold whitespace-nowrap text-slate-700 shadow-[0_6px_16px_rgba(79,70,229,0.06)]">
+        <span className="rounded-full bg-[#FDFDFE] px-3 py-1 text-xs font-semibold whitespace-nowrap text-slate-700 shadow-[0_6px_16px_rgba(0,153,255,0.06)]">
           {t('frontDesk.board.patientCount', { count: patients.length })}
         </span>
       </div>
@@ -100,7 +100,7 @@ export function StatusBoard({
             <section
               key={stage}
               aria-labelledby={headingId}
-              className="flex min-w-0 flex-col gap-3 rounded-3xl border border-white/90 bg-white/85 p-3 shadow-[0_12px_32px_rgba(79,70,229,0.05)]"
+              className="flex min-w-0 flex-col gap-3 rounded-3xl border border-white/90 bg-[#FDFDFE]/85 p-3 shadow-[0_12px_32px_rgba(0,153,255,0.05)]"
             >
               <div
                 className={`flex items-center justify-between gap-2 rounded-2xl px-3 py-2 ${STAGE_HEADER[stage]}`}
@@ -115,13 +115,13 @@ export function StatusBoard({
                   />
                   {t(`frontDesk.board.stages.${stage}`)}
                 </h3>
-                <span className="rounded-full border border-white bg-white/90 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
+                <span className="rounded-full border border-white bg-[#FDFDFE]/90 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700">
                   {columnPatients.length}
                 </span>
               </div>
 
               {columnPatients.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[#D9D6F2] bg-white/70 px-3 py-6 text-center text-xs text-slate-600">
+                <p className="rounded-2xl border border-dashed border-[#C9E0F2] bg-[#FDFDFE]/70 px-3 py-6 text-center text-xs text-slate-600">
                   {t('frontDesk.board.empty')}
                 </p>
               ) : (
@@ -139,8 +139,8 @@ export function StatusBoard({
                           onClick={() => onSelect(patient.id)}
                           className={
                             selected
-                              ? 'flex min-h-[112px] w-full items-start gap-3 rounded-2xl border-2 border-[#5B6BF0] bg-[#F5F4FF] p-3 text-left shadow-[0_10px_26px_rgba(91,107,240,0.16)] ring-2 ring-[#5B6BF0]/15 transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none'
-                              : 'flex min-h-[112px] w-full items-start gap-3 rounded-2xl border border-[#ECE9FA] bg-white p-3 text-left shadow-[0_6px_18px_rgba(79,70,229,0.04)] transition-colors hover:border-[#C7CCFA] hover:bg-[#FBFAFF] focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:outline-none'
+                              ? 'flex min-h-[112px] w-full items-start gap-3 rounded-2xl border-2 border-[#0099FF] bg-[#F2FAFF] p-3 text-left shadow-[0_10px_26px_rgba(0,153,255,0.16)] ring-2 ring-[#0099FF]/15 transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none'
+                              : 'flex min-h-[112px] w-full items-start gap-3 rounded-2xl border border-[#D9E8F5] bg-[#FDFDFE] p-3 text-left shadow-[0_6px_18px_rgba(0,153,255,0.04)] transition-colors hover:border-[#8CCBFF] hover:bg-[#FDFDFE] focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none'
                           }
                         >
                           <HubAvatarRing
@@ -158,7 +158,7 @@ export function StatusBoard({
                               {patient.reason}
                             </span>
                             <span className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F3FC] px-2 py-0.5 text-xs font-medium text-slate-600">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF8FF] px-2 py-0.5 text-xs font-medium text-slate-600">
                                 <Clock
                                   aria-hidden="true"
                                   className="size-3.5 shrink-0"

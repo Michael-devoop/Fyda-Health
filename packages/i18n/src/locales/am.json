@@ -61,7 +61,7 @@
       "stepVerify": "አረጋግጥ",
       "inProgress": "በሂደት ላይ",
       "stepOf": "ደረጃ {{current}} ከ{{total}}",
-      "title": "እንኳን ደህና ተመለሱ",
+      "title": "ግባ",
       "description": "የፋርማሲ ስራ ቦታን ለመክፈት በሰራተኛ ስልክ ቁጥርዎ ይግቡ።",
       "phoneNumber": "የስልክ ቁጥር",
       "password": "የይለፍ ቃል",
@@ -70,11 +70,12 @@
       "passwordPlaceholder": "የይለፍ ቃልዎን ያስገቡ",
       "continue": "ቀጥል",
       "checking": "መለያ በመፈተሽ ላይ",
-      "codeTitle": "ስልክዎን ይመልከቱ",
+      "codeTitle": "ኮድዎን ያረጋግጡ",
       "codeDescription": "የ6 አሃዝ ማረጋገጫ ኮድ ወደ {{phoneNumber}} ልከናል።",
       "codeLabel": "የማረጋገጫ ኮድ",
-      "verify": "ኮድ አረጋግጥ",
+      "verify": "አረጋግጥ",
       "verifying": "በማረጋገጥ ላይ",
+      "cancel": "ተወው",
       "differentPhone": "ሌላ የስልክ ቁጥር ተጠቀም",
       "demoLive": "የማሳያ ፋርማሲስት፦ {{phone}} · {{password}} · የማረጋገጫ ኮዱ በAPI ምዝግብ ማስታወሻ ውስጥ ይገኛል",
       "demoSecondPharmacist": "ሁለተኛ ፋርማሲስት፦ {{phone}} · {{password}}",
@@ -777,6 +778,37 @@
       "correctionAdded": "ማስተካከያ ተጨምሯል",
       "saveCorrection": "ማስተካከያ አስቀምጥ",
       "cancelCorrection": "ተወው"
+    }
+  },
+  "admin": {
+    "console": "የፍዳ ሄልዝ ኮንሶል",
+    "roles": {
+      "superAdmin": "ልዕለ አስተዳዳሪ"
+    },
+    "nav": {
+      "home": "መነሻ",
+      "approvals": "ማጽደቂያዎች",
+      "facilities": "ተቋማት",
+      "staffVerification": "የሠራተኛ ማረጋገጫ",
+      "drugCatalog": "የመድኃኒት ካታሎግ",
+      "usersRoles": "ተጠቃሚዎችና ሚናዎች",
+      "policies": "መመሪያዎች",
+      "auditTrail": "የኦዲት መዝገብ",
+      "alerts": "ማንቂያዎች",
+      "incidents": "ክስተቶች",
+      "settings": "ቅንብሮች",
+      "signIn": "ይግቡ"
+    },
+    "topbar": {
+      "consoleSubtitle": "ብሔራዊ የጤና መዝገብ መድረክ",
+      "language": "ቋንቋ",
+      "notifications": "ማሳወቂያዎች",
+      "notificationWaiting": "6 ማመልከቻዎች 5 ቀናት ወይም ከዚያ በላይ ጠብቀዋል።",
+      "notificationRenewal": "2 የተቋም ፈቃዶች በ30 ቀናት ውስጥ ያበቃሉ።",
+      "accountMenu": "የመለያ ምናሌ",
+      "pendingApprovals": "በመጠባበቅ ላይ ያሉ ማጽደቂያዎች",
+      "profile": "መገለጫ",
+      "signOut": "ውጣ"
     }
   }
 }

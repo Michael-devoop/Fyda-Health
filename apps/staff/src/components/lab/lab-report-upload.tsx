@@ -68,12 +68,12 @@ export function LabReportUpload({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-5 text-center transition-colors focus-within:ring-2 focus-within:ring-teal-600/30 ${
+        className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-5 text-center transition-colors focus-within:ring-2 focus-within:ring-[#0099FF]/30 ${
           disabled
             ? 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
             : dragging
-              ? 'border-teal-600 bg-teal-50 text-teal-900'
-              : 'border-slate-300 bg-slate-50/60 text-slate-700 hover:border-teal-500 hover:bg-teal-50/40'
+              ? 'border-[#0099FF] bg-[#E6F5FF] text-[#052337]'
+              : 'border-slate-300 bg-slate-50/60 text-slate-700 hover:border-[#0099FF] hover:bg-[#E6F5FF]/40'
         }`}
       >
         <UploadCloud aria-hidden="true" className="size-5" />
@@ -85,8 +85,8 @@ export function LabReportUpload({
         </span>
       </label>
       {fileName ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-teal-200 bg-teal-50/60 px-3 py-2">
-          <span className="flex min-w-0 items-center gap-2 text-sm text-teal-900">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#B8DFFF] bg-[#E6F5FF]/60 px-3 py-2">
+          <span className="flex min-w-0 items-center gap-2 text-sm text-[#052337]">
             <FileText aria-hidden="true" className="size-4 shrink-0" />
             <span className="truncate">
               {t('lab.form.reportSelected', { name: fileName })}
@@ -97,7 +97,7 @@ export function LabReportUpload({
             onClick={clearFile}
             disabled={disabled}
             aria-label={t('lab.form.removeReport')}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-teal-800 hover:bg-teal-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[#0066B3] hover:bg-[#D9EEFF] focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40"
           >
             <X aria-hidden="true" className="size-4" />
           </button>

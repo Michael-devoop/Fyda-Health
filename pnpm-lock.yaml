@@ -190,6 +190,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@fyda/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@fyda/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

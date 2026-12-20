@@ -331,13 +331,13 @@ function IntakePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <header className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <header className="rounded-xl border border-slate-200 bg-[#FDFDFE] p-6 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#E6F5FF] text-[#0066B3]">
             <ClipboardList className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-medium tracking-[0.16em] text-teal-700 uppercase">
+            <p className="text-xs font-medium tracking-[0.16em] text-[#0066B3] uppercase">
               {t('intake.workspace')}
             </p>
             <h1 className="mt-1 text-3xl font-semibold text-slate-900">
@@ -362,18 +362,18 @@ function IntakePage() {
                 aria-current={active ? 'step' : undefined}
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                   active
-                    ? 'border-teal-600 bg-teal-50 font-semibold text-teal-900'
+                    ? 'border-[#0099FF] bg-[#E6F5FF] font-semibold text-[#052337]'
                     : complete
-                      ? 'border-teal-200 bg-white text-teal-800'
+                      ? 'border-[#B8DFFF] bg-[#FDFDFE] text-[#0066B3]'
                       : 'border-slate-200 bg-slate-50 text-slate-600'
                 }`}
               >
                 <span
                   className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                     active
-                      ? 'bg-teal-700 text-white'
+                      ? 'bg-[#0099FF] text-[#052337]'
                       : complete
-                        ? 'bg-teal-100 text-teal-800'
+                        ? 'bg-[#D9EEFF] text-[#0066B3]'
                         : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -395,7 +395,7 @@ function IntakePage() {
       </header>
 
       {step === 'identify' ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-[#FDFDFE] p-6 shadow-sm">
           {patient ? (
             <div className="flex flex-col gap-5">
               <div>
@@ -575,7 +575,7 @@ function IntakePage() {
                       onChange={(event) =>
                         updateRegistration('sex', event.target.value)
                       }
-                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-3 focus-visible:ring-teal-600/30"
+                      className="h-9 w-full rounded-lg border border-slate-300 bg-[#FDFDFE] px-2.5 text-sm text-slate-900 outline-none focus-visible:border-[#0099FF] focus-visible:ring-3 focus-visible:ring-[#0099FF]/30"
                     >
                       <option value="Female">
                         {t('intake.register.female')}
@@ -700,7 +700,7 @@ function IntakePage() {
       ) : null}
 
       {step === 'visit' && patient ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-[#FDFDFE] p-6 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-semibold text-slate-900">
               {t('intake.visit.title')}
@@ -740,7 +740,7 @@ function IntakePage() {
                 type="checkbox"
                 checked={consentConfirmed}
                 onChange={(event) => setConsentConfirmed(event.target.checked)}
-                className="mt-1 size-4 shrink-0 accent-teal-700"
+                className="mt-1 size-4 shrink-0 accent-[#0077CC]"
               />
               <label
                 htmlFor="visit-consent"
@@ -819,7 +819,7 @@ function IntakePage() {
       ) : null}
 
       {step === 'route' && patient && visit ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-[#FDFDFE] p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-slate-900">
             {t('intake.route.title')}
           </h2>
@@ -860,7 +860,7 @@ function IntakePage() {
                   id="route-doctor"
                   value={doctorId}
                   onChange={(event) => setDoctorId(event.target.value)}
-                  className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 outline-none focus-visible:border-teal-600 focus-visible:ring-3 focus-visible:ring-teal-600/30"
+                  className="h-9 w-full rounded-lg border border-slate-300 bg-[#FDFDFE] px-2.5 text-sm text-slate-900 outline-none focus-visible:border-[#0099FF] focus-visible:ring-3 focus-visible:ring-[#0099FF]/30"
                 >
                   {doctors.map((doctor) => (
                     <option key={doctor.doctorId} value={doctor.doctorId}>
@@ -905,10 +905,10 @@ function IntakePage() {
       {step === 'done' && patient ? (
         <section
           role="status"
-          className="rounded-xl border border-teal-200 bg-white p-6 shadow-sm"
+          className="rounded-xl border border-[#B8DFFF] bg-[#FDFDFE] p-6 shadow-sm"
         >
           <div className="flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#E6F5FF] text-[#0066B3]">
               <CheckCircle2 className="size-6" aria-hidden="true" />
             </span>
             <div>
@@ -936,7 +936,7 @@ function IntakePage() {
             </div>
             <div>
               <dt className="text-slate-600">{t('intake.done.status')}</dt>
-              <dd className="font-medium text-teal-800">
+              <dd className="font-medium text-[#0066B3]">
                 {t('intake.done.inQueue')}
               </dd>
             </div>

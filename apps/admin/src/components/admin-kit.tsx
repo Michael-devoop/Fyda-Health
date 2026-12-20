@@ -31,13 +31,13 @@ export interface TableColumn {
 
 const TONE_STYLES: Record<BadgeTone, string> = {
   neutral: 'bg-slate-100 text-slate-700',
-  indigo: 'bg-[#EEF0FF] text-[#4452D8]',
+  indigo: 'bg-[#E6F5FF] text-[#0077CC]',
   emerald: 'bg-emerald-50 text-emerald-700',
   amber: 'bg-amber-50 text-amber-800',
   rose: 'bg-rose-50 text-rose-700',
   slate: 'bg-slate-100 text-slate-600',
-  teal: 'bg-teal-50 text-teal-700',
-  violet: 'bg-violet-50 text-violet-700',
+  teal: 'bg-[#E6F5FF] text-[#0077CC]',
+  violet: 'bg-[#E6F5FF] text-[#0077CC]',
 }
 
 const NOTICE_STYLES: Record<
@@ -45,7 +45,7 @@ const NOTICE_STYLES: Record<
   { wrapper: string; icon: typeof Info }
 > = {
   info: {
-    wrapper: 'border-[#DDE2FF] bg-[#F4F6FF] text-[#3F4CC8]',
+    wrapper: 'border-[#B8DFFF] bg-[#E6F5FF] text-[#0077CC]',
     icon: Info,
   },
   success: {
@@ -76,18 +76,18 @@ export function AdminPage({
   children: ReactNode
 }) {
   return (
-    <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden rounded-[30px] border border-[#E5E1F9] bg-gradient-to-br from-[#F7F6FD] via-[#FBFAFF] to-[#F1F2FF] shadow-[0_28px_80px_rgba(79,70,229,0.08)]">
+    <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden rounded-[30px] border border-[#D6EAF8] bg-gradient-to-br from-[#FDFDFE] via-[#FDFDFE] to-[#F2FAFF] shadow-[0_28px_80px_rgba(0,153,255,0.08)]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#E7E6FF] blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[#D9EEFF] blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-teal-100/50 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-sky-100/50 blur-3xl"
       />
-      <header className="relative flex flex-wrap items-end gap-4 border-b border-[#ECE9FA] px-4 py-5 sm:px-6">
+      <header className="relative flex flex-wrap items-end gap-4 border-b border-[#E4F0F8] px-4 py-5 sm:px-6">
         <div className="mr-auto min-w-0">
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#5B6BF0] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#0077CC] uppercase">
             {eyebrow}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-slate-900">
@@ -124,7 +124,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        'min-w-0 overflow-hidden rounded-3xl border border-white/90 bg-white/95 shadow-[0_12px_32px_rgba(79,70,229,0.05)]',
+        'min-w-0 overflow-hidden rounded-3xl border border-white/90 bg-[#FDFDFE]/95 shadow-[0_12px_32px_rgba(0,153,255,0.05)]',
         className,
       )}
     >
@@ -162,7 +162,7 @@ export function StatCard({
   tone?: BadgeTone
 }) {
   return (
-    <div className="rounded-2xl border border-[#EEECFA] bg-white p-4 shadow-[0_8px_24px_rgba(79,70,229,0.04)]">
+    <div className="rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs font-medium text-slate-600">{label}</div>
@@ -259,11 +259,11 @@ export function ActionButton({
 }) {
   const variants = {
     primary:
-      'border-transparent bg-[#5B6BF0] text-white shadow-[0_6px_16px_rgba(91,107,240,0.24)] hover:bg-[#4856D8]',
+      'border-transparent bg-[#0099FF] text-[#052337] shadow-[0_6px_16px_rgba(0,153,255,0.24)] hover:bg-[#33ADFF]',
     secondary:
-      'border-[#DEDAF5] bg-white text-slate-700 hover:bg-[#F6F5FD]',
+      'border-[#D9E8F5] bg-[#FDFDFE] text-slate-700 hover:bg-[#F2FAFF]',
     ghost:
-      'border-transparent bg-transparent text-slate-600 hover:bg-[#F4F3FC] hover:text-slate-900',
+      'border-transparent bg-transparent text-slate-600 hover:bg-[#EEF8FF] hover:text-slate-900',
     danger: 'border-transparent bg-rose-600 text-white hover:bg-rose-700',
     'danger-soft':
       'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100',
@@ -272,7 +272,7 @@ export function ActionButton({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-xl border font-semibold whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
+        'inline-flex items-center justify-center gap-1.5 rounded-xl border font-semibold whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100',
         size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         variants[variant],
         className,
@@ -388,11 +388,11 @@ export function AdminModal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative my-auto max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-[#E5E1F9] bg-white shadow-[0_28px_80px_rgba(15,23,42,0.24)] outline-none',
+          'relative my-auto max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-[#D6EAF8] bg-[#FDFDFE] shadow-[0_28px_80px_rgba(15,23,42,0.24)] outline-none',
           widths[size],
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-[#EEECFA] bg-white/95 px-5 py-4 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-start gap-3 border-b border-[#E4F0F8] bg-[#FDFDFE]/95 px-5 py-4 backdrop-blur">
           <div className="mr-auto min-w-0">
             <h2
               id={titleId}
@@ -483,7 +483,7 @@ export function ReasonConfirmDialog({
           <span>A reason is required.</span>
           <span className="font-mono tabular-nums">{value.length}/500</span>
         </div>
-        <div className="flex flex-wrap justify-end gap-2 border-t border-[#EEECFA] pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-[#E4F0F8] pt-4">
           <ActionButton variant="secondary" onClick={onClose}>
             Cancel
           </ActionButton>
@@ -525,14 +525,14 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-10 w-full rounded-xl border border-[#DDD9F3] bg-white pr-9 pl-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#8D97F5] focus:ring-2 focus:ring-[#5B6BF0]/20"
+        className="h-10 w-full rounded-xl border border-[#C9E0F2] bg-[#FDFDFE] pr-9 pl-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#0099FF] focus:ring-2 focus:ring-[#0099FF]/20"
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-slate-500 outline-none hover:bg-[#F4F3FC] hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#5B6BF0]"
+          className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-slate-500 outline-none hover:bg-[#EEF8FF] hover:text-slate-800 focus-visible:ring-2 focus-visible:ring-[#0099FF]"
         >
           <X aria-hidden="true" className="size-4" />
         </button>
@@ -566,10 +566,10 @@ export function FilterPills<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#5B6BF0] focus-visible:ring-offset-2 focus-visible:outline-none',
+              'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:outline-none',
               active
-                ? 'border-[#5B6BF0] bg-[#5B6BF0] text-white shadow-[0_4px_12px_rgba(91,107,240,0.24)]'
-                : 'border-[#E4E1F6] bg-white text-slate-600 hover:bg-[#F7F6FD] hover:text-slate-900',
+                ? 'border-[#0099FF] bg-[#0099FF] text-[#052337] shadow-[0_4px_12px_rgba(0,153,255,0.24)]'
+                : 'border-[#D9E8F5] bg-[#FDFDFE] text-slate-600 hover:bg-[#FDFDFE] hover:text-slate-900',
             )}
           >
             {option.label}
@@ -577,7 +577,7 @@ export function FilterPills<T extends string>({
               <span
                 className={cn(
                   'rounded-full px-1.5 py-px font-mono text-[10px] tabular-nums',
-                  active ? 'bg-white/20 text-white' : 'bg-[#F1F0F9] text-slate-500',
+                  active ? 'bg-[#052337]/10 text-[#052337]' : 'bg-[#E4F0F8] text-slate-500',
                 )}
               >
                 {option.count}
@@ -609,7 +609,7 @@ export function AdminTable({
         style={{ minWidth }}
       >
         <thead>
-          <tr className="border-b border-[#ECE9FA] bg-[#FAF9FF] text-[11px] tracking-[0.06em] text-slate-500 uppercase">
+          <tr className="border-b border-[#E4F0F8] bg-[#F7FBFF] text-[11px] tracking-[0.06em] text-slate-500 uppercase">
             {columns.map((column) => (
               <th
                 key={column.label}
@@ -728,7 +728,7 @@ export function Field({
 }
 
 const controlClass =
-  'w-full rounded-xl border border-[#DDD9F3] bg-white text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition placeholder:text-slate-400 focus:border-[#8D97F5] focus:ring-2 focus:ring-[#5B6BF0]/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 aria-invalid:border-rose-400'
+  'w-full rounded-xl border border-[#C9E0F2] bg-[#FDFDFE] text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition placeholder:text-slate-400 focus:border-[#0099FF] focus:ring-2 focus:ring-[#0099FF]/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 aria-invalid:border-rose-400'
 
 export function TextInput({
   className,

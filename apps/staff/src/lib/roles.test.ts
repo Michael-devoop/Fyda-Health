@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasPermission, isStaffRole } from './roles'
+import { hasPermission, isStaffRole, staffHomePath } from './roles'
 
 describe('staff roles', () => {
   it('accepts known staff roles only', () => {
@@ -43,5 +43,13 @@ describe('staff roles', () => {
   it('denies unknown or missing roles', () => {
     expect(hasPermission('Owner', 'clinical:view')).toBe(false)
     expect(hasPermission(null, 'clinical:view')).toBe(false)
+  })
+
+  it('sends each role to its workspace instead of staff home', () => {
+    expect(staffHomePath('Doctor')).toBe('/clinical')
+    expect(staffHomePath('LabTechnician')).toBe('/lab')
+    expect(staffHomePath('Nurse')).toBe('/')
+    expect(staffHomePath('Receptionist')).toBe('/')
+    expect(staffHomePath(null)).toBe('/')
   })
 })

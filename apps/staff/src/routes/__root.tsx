@@ -25,7 +25,7 @@ import { PageSkeleton } from '@fyda/ui/components/loading-states'
 import { useEffect } from 'react'
 import { resolveIdleTimeoutMs, watchIdle } from '../lib/idle'
 import { parseLabView } from '../lib/lab-data'
-import { canManageConsent, hasPermission } from '../lib/roles'
+import { canManageConsent, hasPermission, staffHomePath } from '../lib/roles'
 import {
   clearSession,
   getSignOutReason,
@@ -234,6 +234,7 @@ function RootLayout() {
             : 'Clinical workspace'
       }
       title={workspaceTitle}
+      navItemClassName="h-10 rounded-xl px-3 text-[13px] text-[#48657C] hover:bg-[#EEF8FF] hover:text-[#0077CC] data-[active=true]:bg-[#0099FF] data-[active=true]:font-semibold data-[active=true]:text-[#052337] data-[active=true]:shadow-sm data-[active=true]:hover:bg-[#0099FF] data-[active=true]:hover:text-[#052337]"
       navItems={navItems}
       homeHref={canOpenLab ? '/lab' : canOpenClinical ? '/clinical' : '/'}
       user={{
@@ -251,7 +252,13 @@ export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     if (location.pathname === '/login') {
       const session = await restoreStaffSession()
-      if (session) throw redirect({ to: '/' })
+      if (session) {
+        const home = staffHomePath(session.role)
+        if (home === '/lab') {
+          throw redirect({ to: '/lab', search: { view: 'dashboard' } })
+        }
+        throw redirect({ to: home })
+      }
       return
     }
 
@@ -260,6 +267,14 @@ export const Route = createRootRoute({
     const session = await restoreStaffSession()
     if (!session) {
       throw redirect({ to: '/login', search: { reason: 'required' } })
+    }
+
+    if (location.pathname === '/') {
+      const home = staffHomePath(session.role)
+      if (home === '/lab') {
+        throw redirect({ to: '/lab', search: { view: 'dashboard' } })
+      }
+      if (home !== '/') throw redirect({ to: home })
     }
   },
   component: RootLayout,

@@ -1,11 +1,41 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ADMIN_ROLES,
+  canAccessAdmin,
+  isAdminRole,
+  resolveAdminAccess,
+} from './roles'
+import {
   PHARMACY_ROLES,
   canAccessPharmacy,
   hasPharmacyAdminAccess,
   isPharmacyRole,
   resolvePharmacyAccess,
 } from './roles'
+
+describe('admin roles', () => {
+  it('lists the admin roles', () => {
+    expect(ADMIN_ROLES).toEqual(['Admin', 'SuperAdmin'])
+  })
+
+  it('accepts only admin roles', () => {
+    expect(isAdminRole('Admin')).toBe(true)
+    expect(isAdminRole('SuperAdmin')).toBe(true)
+    expect(isAdminRole('FacilityAdmin')).toBe(false)
+    expect(isAdminRole('Doctor')).toBe(false)
+    expect(isAdminRole(null)).toBe(false)
+  })
+
+  it('resolves admin access from the authenticated role', () => {
+    expect(resolveAdminAccess('Admin')).toBe('allow')
+    expect(resolveAdminAccess('SuperAdmin')).toBe('allow')
+    expect(resolveAdminAccess('Nurse')).toBe('denied')
+    expect(resolveAdminAccess(null)).toBe('login')
+    expect(resolveAdminAccess(undefined)).toBe('login')
+    expect(canAccessAdmin('Admin')).toBe(true)
+    expect(canAccessAdmin('FacilityAdmin')).toBe(false)
+  })
+})
 
 describe('pharmacy roles', () => {
   it('lists the two pharmacy roles', () => {

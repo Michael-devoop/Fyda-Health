@@ -236,7 +236,7 @@ function FacilitiesPage() {
         title="Registered facilities"
         subtitle={`${filtered.length} of ${facilities.length} facilities shown`}
       >
-        <div className="flex flex-col gap-3 border-b border-[#EEECFA] px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-[#E4F0F8] px-5 py-4">
           <SearchField
             value={query}
             onChange={setQuery}
@@ -273,11 +273,11 @@ function FacilitiesPage() {
               return (
                 <tr
                   key={facility.id}
-                  className="border-b border-[#F3F1FB] transition-colors last:border-0 hover:bg-[#FBFAFF]"
+                  className="border-b border-[#EAF3FA] transition-colors last:border-0 hover:bg-[#FDFDFE]"
                 >
                   <td className="px-3 py-3 pl-5">
                     <div className="flex items-center gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#EEF0FF] text-[#4F5EE8]">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#E6F5FF] text-[#0077CC]">
                         <Icon aria-hidden="true" className="size-4" />
                       </span>
                       <div className="min-w-0">
