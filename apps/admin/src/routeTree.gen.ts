@@ -21,6 +21,8 @@ import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as ApprovalsIndexRouteImport } from './routes/approvals.index'
+import { Route as ApprovalsApplicationIdRouteImport } from './routes/approvals.$applicationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,11 +84,21 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApprovalsIndexRoute = ApprovalsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ApprovalsRoute,
+} as any)
+const ApprovalsApplicationIdRoute = ApprovalsApplicationIdRouteImport.update({
+  id: '/$applicationId',
+  path: '/$applicationId',
+  getParentRoute: () => ApprovalsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
-  '/approvals': typeof ApprovalsRoute
+  '/approvals': typeof ApprovalsRouteWithChildren
   '/audit': typeof AuditRoute
   '/drugs': typeof DrugsRoute
   '/facilities': typeof FacilitiesRoute
@@ -96,11 +108,12 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/staff': typeof StaffRoute
   '/users': typeof UsersRoute
+  '/approvals/$applicationId': typeof ApprovalsApplicationIdRoute
+  '/approvals/': typeof ApprovalsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
-  '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
   '/drugs': typeof DrugsRoute
   '/facilities': typeof FacilitiesRoute
@@ -110,12 +123,14 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/staff': typeof StaffRoute
   '/users': typeof UsersRoute
+  '/approvals/$applicationId': typeof ApprovalsApplicationIdRoute
+  '/approvals': typeof ApprovalsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
-  '/approvals': typeof ApprovalsRoute
+  '/approvals': typeof ApprovalsRouteWithChildren
   '/audit': typeof AuditRoute
   '/drugs': typeof DrugsRoute
   '/facilities': typeof FacilitiesRoute
@@ -125,6 +140,8 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/staff': typeof StaffRoute
   '/users': typeof UsersRoute
+  '/approvals/$applicationId': typeof ApprovalsApplicationIdRoute
+  '/approvals/': typeof ApprovalsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,11 +158,12 @@ export interface FileRouteTypes {
     | '/settings'
     | '/staff'
     | '/users'
+    | '/approvals/$applicationId'
+    | '/approvals/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/alerts'
-    | '/approvals'
     | '/audit'
     | '/drugs'
     | '/facilities'
@@ -155,6 +173,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/staff'
     | '/users'
+    | '/approvals/$applicationId'
+    | '/approvals'
   id:
     | '__root__'
     | '/'
@@ -169,12 +189,14 @@ export interface FileRouteTypes {
     | '/settings'
     | '/staff'
     | '/users'
+    | '/approvals/$applicationId'
+    | '/approvals/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertsRoute: typeof AlertsRoute
-  ApprovalsRoute: typeof ApprovalsRoute
+  ApprovalsRoute: typeof ApprovalsRouteWithChildren
   AuditRoute: typeof AuditRoute
   DrugsRoute: typeof DrugsRoute
   FacilitiesRoute: typeof FacilitiesRoute
@@ -272,13 +294,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/approvals/': {
+      id: '/approvals/'
+      path: '/'
+      fullPath: '/approvals/'
+      preLoaderRoute: typeof ApprovalsIndexRouteImport
+      parentRoute: typeof ApprovalsRoute
+    }
+    '/approvals/$applicationId': {
+      id: '/approvals/$applicationId'
+      path: '/$applicationId'
+      fullPath: '/approvals/$applicationId'
+      preLoaderRoute: typeof ApprovalsApplicationIdRouteImport
+      parentRoute: typeof ApprovalsRoute
+    }
   }
 }
+
+interface ApprovalsRouteChildren {
+  ApprovalsApplicationIdRoute: typeof ApprovalsApplicationIdRoute
+  ApprovalsIndexRoute: typeof ApprovalsIndexRoute
+}
+
+const ApprovalsRouteChildren: ApprovalsRouteChildren = {
+  ApprovalsApplicationIdRoute: ApprovalsApplicationIdRoute,
+  ApprovalsIndexRoute: ApprovalsIndexRoute,
+}
+
+const ApprovalsRouteWithChildren = ApprovalsRoute._addFileChildren(
+  ApprovalsRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertsRoute: AlertsRoute,
-  ApprovalsRoute: ApprovalsRoute,
+  ApprovalsRoute: ApprovalsRouteWithChildren,
   AuditRoute: AuditRoute,
   DrugsRoute: DrugsRoute,
   FacilitiesRoute: FacilitiesRoute,

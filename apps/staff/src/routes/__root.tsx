@@ -11,7 +11,6 @@ import {
   ClipboardList,
   FilePenLine,
   FlaskConical,
-  Home,
   LayoutDashboard,
   ListOrdered,
   Pill,
@@ -204,12 +203,12 @@ function RootLayout() {
       ]
     : [
         {
-          title: t('common.home'),
+          title: t('deskDashboard.nav'),
           isActive: pathname === '/',
           node: (
             <Link to="/">
-              <Home className="size-4" />
-              <span>{t('common.home')}</span>
+              <LayoutDashboard className="size-4" />
+              <span>{t('deskDashboard.nav')}</span>
             </Link>
           ),
         },

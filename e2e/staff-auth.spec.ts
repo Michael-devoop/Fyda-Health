@@ -30,7 +30,7 @@ async function signIn(
   }
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
 }
 
 test('staff signs in, keeps the access token out of storage, and survives reload', async ({

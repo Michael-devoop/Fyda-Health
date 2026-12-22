@@ -810,5 +810,49 @@
       "profile": "መገለጫ",
       "signOut": "ውጣ"
     }
+  },
+  "deskDashboard": {
+    "nav": "ዳሽቦርድ",
+    "title": "የመቀበያ ዳሽቦርድ",
+    "greeting": "እንኳን ደህና መጡ፣ {{name}}",
+    "kpi": {
+      "todayPatients": "የዛሬ ታካሚዎች",
+      "awaitingConsent": "ፈቃድ በመጠበቅ ላይ",
+      "vitalsPending": "ምልክቶች በመጠበቅ ላይ",
+      "withDoctor": "ወደ ሐኪም ተልኳል",
+      "seenToday": "ዛሬ የታዩ"
+    },
+    "flow": {
+      "title": "የታካሚ ፍሰት",
+      "description": "የዛሬ ታካሚዎች በክሊኒኩ ውስጥ እንዴት እየተንቀሳቀሱ እንደሆነ።",
+      "progress": "ከ{{total}} ታካሚዎች {{done}} ታይተዋል"
+    },
+    "patients": {
+      "title": "የዛሬ ታካሚዎች",
+      "description": "ዛሬ የተመዘገቡ ሁሉም ታካሚዎች እና አሁን ያሉበት ደረጃ።",
+      "openBoard": "የመቀበያ ጠረጴዛ ክፈት",
+      "empty": "ዛሬ ገና የተመዘገበ ታካሚ የለም።"
+    },
+    "attention": {
+      "title": "ትኩረት የሚፈልጉ",
+      "description": "ከ{{minutes}} ደቂቃ በላይ የቆዩ ታካሚዎች።",
+      "empty": "አሁን ከመጠን በላይ የቆየ ታካሚ የለም።",
+      "waiting": "{{minutes}} ደቂቃ ቆይቷል"
+    },
+    "actions": {
+      "title": "ፈጣን እርምጃዎች",
+      "description": "ለታካሚው ቀጣዩን ደረጃ ይጀምሩ።",
+      "frontDesk": "የመቀበያ ጠረጴዛ ክፈት",
+      "intake": "የታካሚ መግቢያ ክፈት",
+      "patients": "ታካሚ ይፈልጉ"
+    },
+    "session": {
+      "title": "ክፍለ ጊዜ",
+      "expires": "መዳረሻ በ{{time}} ያበቃል",
+      "refresh": "ክፍለ ጊዜ አድስ",
+      "refreshing": "በማደስ ላይ…",
+      "signOut": "ውጣ",
+      "refreshError": "ማደስ አልተሳካም።"
+    }
   }
 }

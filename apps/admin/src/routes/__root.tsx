@@ -85,7 +85,9 @@ function RootLayout() {
     { to: '/settings', key: 'settings', icon: Settings },
   ] as const
 
-  const pageKey = PAGE_KEYS[pathname as keyof typeof PAGE_KEYS]
+  const pageKey =
+    PAGE_KEYS[pathname as keyof typeof PAGE_KEYS] ??
+    (pathname.startsWith('/approvals/') ? 'approvals' : undefined)
   const title = pageKey ? t(`admin.nav.${pageKey}`) : t('admin.console')
 
   if (isPublicPath(pathname)) return <Outlet />

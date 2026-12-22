@@ -1,9 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-async function signIn(
-  page: Page,
-  { phoneNumber = '0911000002', role = 'Nurse' } = {},
-) {
+async function signIn(page: Page, { phoneNumber = '0911000002' } = {}) {
   await page.goto('/login')
   await page.getByLabel('Phone number').fill(phoneNumber)
   await page.getByLabel('Password').fill('Passw0rd!')
@@ -13,7 +10,7 @@ async function signIn(
   await page.getByRole('button', { name: 'Verify' }).click()
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
 }
 
 test('nurse sees the front-desk board, doctors, and gates details behind consent', async ({
@@ -137,7 +134,6 @@ test('receptionist can use the front desk while a doctor is forbidden', async ({
 }) => {
   await signIn(page, {
     phoneNumber: '0911000006',
-    role: 'Receptionist',
   })
 
   await page.getByRole('link', { name: 'Front desk', exact: true }).click()

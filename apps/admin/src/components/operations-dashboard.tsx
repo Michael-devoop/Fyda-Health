@@ -1,7 +1,5 @@
 import { cn } from '@fyda/ui/lib/utils'
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   Building2,
   CircleDollarSign,
   FlaskConical,
@@ -161,6 +159,20 @@ const EVENT_KINDS = [
   { id: 'payment', label: 'settled an invoice', icon: CircleDollarSign, tone: 'emerald' },
   { id: 'triage', label: 'moved to triage', icon: HeartPulse, tone: 'amber' },
 ] as const
+
+const DISEASES = [
+  { id: 'malaria', name: 'Malaria', hue: 214, share: 0.26 },
+  { id: 'hypertension', name: 'Hypertension', hue: 330, share: 0.2 },
+  { id: 'diabetes', name: 'Type 2 diabetes', hue: 28, share: 0.17 },
+  {
+    id: 'respiratory',
+    name: 'Upper respiratory infection',
+    hue: 152,
+    share: 0.14,
+  },
+  { id: 'gastroenteritis', name: 'Gastroenteritis', hue: 268, share: 0.12 },
+  { id: 'pneumonia', name: 'Pneumonia', hue: 196, share: 0.11 },
+]
 
 function rng(seed: number) {
   let a = seed >>> 0
@@ -363,28 +375,6 @@ function TweenNumber({
   )
 }
 
-function Delta({ value, suffix = '%' }: { value: number; suffix?: string }) {
-  const up = value >= 0
-  return (
-    <div
-      className={cn(
-        'mt-1 flex items-center gap-1 text-xs font-medium',
-        up ? 'text-emerald-700' : 'text-rose-600',
-      )}
-    >
-      {up ? (
-        <ArrowUpRight aria-hidden="true" className="size-3.5" />
-      ) : (
-        <ArrowDownRight aria-hidden="true" className="size-3.5" />
-      )}
-      {Math.abs(value) > 999
-        ? 'new'
-        : `${Math.abs(value).toFixed(1)}${suffix}`}
-      <span className="font-normal text-slate-400">vs prev.</span>
-    </div>
-  )
-}
-
 function Spark({
   data,
   width,
@@ -441,43 +431,16 @@ function Spark({
   )
 }
 
-function Ring({ value }: { value: number }) {
-  const radius = 16
-  const circumference = 2 * Math.PI * radius
-  const animated = useCountUp(value)
-
-  return (
-    <svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" className="-rotate-90">
-      <circle cx="21" cy="21" r={radius} fill="none" strokeWidth="5" stroke="#E6F5FF" />
-      <circle
-        cx="21"
-        cy="21"
-        r={radius}
-        fill="none"
-        strokeWidth="5"
-        strokeLinecap="round"
-        stroke="#0099FF"
-        strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - animated)}
-      />
-    </svg>
-  )
-}
-
 function KpiCard({
   label,
   value,
   money,
-  delta,
-  spark,
   active,
   onClick,
 }: {
   label: string
   value: number
   money: boolean
-  delta: number
-  spark: number[]
   active: boolean
   onClick: () => void
 }) {
@@ -504,10 +467,6 @@ function KpiCard({
         }
         className="mt-1 block text-[26px] font-semibold tracking-[-0.03em] text-slate-900"
       />
-      <Delta value={delta} />
-      <div className="pointer-events-none absolute right-1 bottom-1 hidden opacity-70 transition-opacity group-hover:opacity-100 xl:block">
-        <Spark data={spark} width={40} height={22} hue={null} fill />
-      </div>
     </button>
   )
 }
@@ -1230,137 +1189,67 @@ function Heatmap({
   )
 }
 
-function Settlement({
-  unpaid,
-  threshold,
-  history,
-  inRange,
-}: {
-  unpaid: number
-  threshold: number
-  history: { label: string; amount: number }[]
-  inRange: number
-}) {
-  const progress = Math.min(1, unpaid / threshold)
-  const next = new Date()
-  next.setMonth(next.getMonth() + 1, 1)
-  const [settled, setSettled] = useState(false)
-  const animated = useCountUp(unpaid)
+function TopDiseases({ patients }: { patients: number }) {
+  const ranked = DISEASES.map((disease) => ({
+    ...disease,
+    cases: Math.max(0, Math.round(patients * disease.share)),
+  })).sort((a, b) => b.cases - a.cases)
+  const top = ranked[0]
+  if (!top) return null
+  const rest = ranked.slice(1)
+  const max = Math.max(1, top.cases)
 
   return (
-    <section className="relative self-start overflow-hidden rounded-3xl border border-[#D6EAF8] bg-[linear-gradient(160deg,#E6F5FF,#FFFFFF_62%)] p-5 shadow-[0_12px_32px_rgba(0,153,255,0.05)]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-[radial-gradient(closest-side,rgba(0,153,255,0.35),transparent)]"
-      />
-      <div className="relative">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Settlement</h2>
-          <span
-            className={cn(
-              'rounded-full px-2 py-0.5 text-[10.5px] font-semibold',
-              progress >= 1
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-[#FDFDFE]/80 text-slate-600',
-            )}
-          >
-            {progress >= 1 ? 'Eligible' : 'Accruing'}
-          </span>
-        </div>
-        <p className="mt-3 text-xs text-slate-500">Balance this month</p>
-        <div className="text-[34px] font-semibold tracking-[-0.03em] tabular-nums text-slate-900">
-          {formatMoney(animated, 'ETB ')}
-        </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#FDFDFE]/80">
-          <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#0099FF,#7DD3FC)] transition-[width] duration-700"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-slate-500">
-          <span>
-            {progress >= 1
-              ? 'Threshold reached'
-              : `${formatMoney(Math.max(0, threshold - unpaid), 'ETB ')} to go`}
-          </span>
-          <span>Min {formatMoney(threshold, 'ETB ')}</span>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-xl border border-[#E4F0F8] bg-[#FDFDFE] p-2.5">
-            <div className="text-[10.5px] tracking-[0.06em] text-slate-400 uppercase">
-              Next run
-            </div>
-            <div className="mt-0.5 font-medium text-slate-900">
-              {next.toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-              })}
-            </div>
+    <Panel
+      title="Top diseases"
+      subtitle="Most common diagnoses this period"
+      className="self-start"
+    >
+      <div className="px-5 pt-1 pb-5">
+        <div className="relative overflow-hidden rounded-2xl border border-[#D6EAF8] bg-[linear-gradient(160deg,#E6F5FF,#FFFFFF_72%)] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10.5px] font-medium tracking-[0.06em] text-slate-500 uppercase">
+              Highest
+            </span>
+            <span className="rounded-full bg-[#0099FF] px-2 py-0.5 text-[10px] font-semibold text-[#052337]">
+              #1
+            </span>
           </div>
-          <div className="rounded-xl border border-[#E4F0F8] bg-[#FDFDFE] p-2.5">
-            <div className="text-[10.5px] tracking-[0.06em] text-slate-400 uppercase">
-              In range
-            </div>
-            <div className="mt-0.5 font-mono font-medium tabular-nums text-slate-900">
-              {formatMoney(inRange, 'ETB ')}
-            </div>
-          </div>
+          <p className="mt-2 text-lg font-semibold tracking-[-0.01em] text-slate-900">
+            {top.name}
+          </p>
+          <p className="mt-0.5 font-mono text-xs tabular-nums text-slate-600">
+            {formatNumber(top.cases)} cases
+          </p>
         </div>
-        <button
-          type="button"
-          disabled={progress < 1 || settled}
-          onClick={() => setSettled(true)}
-          className={cn(
-            'mt-4 h-10 w-full rounded-xl text-sm font-semibold transition-transform active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:ring-2 focus-visible:ring-[#0099FF] focus-visible:ring-offset-2 focus-visible:outline-none',
-            settled ? 'bg-emerald-600 text-white' : 'bg-[#0099FF] text-[#052337] hover:bg-[#33ADFF]',
-          )}
-        >
-          {settled
-            ? `✓ ${formatMoney(unpaid, 'ETB ')} on its way`
-            : progress >= 1
-              ? 'Settle now'
-              : 'Settle'}
-        </button>
-        <div className="mt-5 text-[10.5px] tracking-[0.06em] text-slate-400 uppercase">
-          History
-        </div>
-        <div className="mt-1.5 flex flex-col">
-          {history.map((entry, index) => {
-            const max = Math.max(1, ...history.map((item) => item.amount))
-            const paid = entry.amount >= threshold
-            return (
-              <div
-                key={entry.label}
-                className="flex items-center gap-3 border-t py-2 text-xs"
-                style={{ borderColor: index ? '#E4F0F8' : 'transparent' }}
-              >
-                <span className="w-10 shrink-0 text-slate-500">{entry.label}</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#FDFDFE]/80">
-                  <div
-                    className={cn(
-                      'h-full rounded-full',
-                      paid ? 'bg-[#0099FF]' : 'bg-slate-300',
-                    )}
-                    style={{ width: `${(entry.amount / max) * 100}%` }}
-                  />
-                </div>
-                <span className="w-16 text-right font-mono tabular-nums text-slate-700">
-                  {formatMoney(entry.amount, 'ETB ')}
+        <div className="mt-4 flex flex-col gap-3">
+          {rest.map((disease, index) => (
+            <div key={disease.id}>
+              <div className="flex items-baseline justify-between gap-2 text-xs">
+                <span className="truncate text-slate-600">
+                  <span className="mr-1.5 font-mono text-[10.5px] text-slate-400">
+                    {index + 2}
+                  </span>
+                  {disease.name}
                 </span>
-                <span
-                  className={cn(
-                    'w-11 text-right text-[10.5px] font-medium',
-                    paid ? 'text-emerald-700' : 'text-slate-400',
-                  )}
-                >
-                  {paid ? 'Paid' : 'Rolled'}
+                <span className="shrink-0 font-mono font-medium tabular-nums text-slate-800">
+                  {formatNumber(disease.cases)}
                 </span>
               </div>
-            )
-          })}
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E4F0F8]">
+                <div
+                  className="h-full rounded-full transition-[width] duration-700"
+                  style={{
+                    width: `${(disease.cases / max) * 100}%`,
+                    background: `hsl(${disease.hue} 72% 56%)`,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </section>
+    </Panel>
   )
 }
 
@@ -1410,12 +1299,6 @@ export function OperationsDashboard() {
 
   const currentTotal = (key: MetricId) =>
     sum(aggregate[key], DAYS - currentRange.days, DAYS)
-  const previousTotal = (key: MetricId) =>
-    sum(
-      aggregate[key],
-      DAYS - 2 * currentRange.days,
-      DAYS - currentRange.days,
-    )
 
   const totals = {
     patients: currentTotal('patients'),
@@ -1423,18 +1306,6 @@ export function OperationsDashboard() {
     procedures: currentTotal('procedures'),
     revenue: currentTotal('revenue'),
   }
-  const previousTotals = {
-    patients: previousTotal('patients'),
-    appointments: previousTotal('appointments'),
-    procedures: previousTotal('procedures'),
-    revenue: previousTotal('revenue'),
-  }
-  const completion = totals.patients
-    ? (totals.procedures / totals.patients) * 100
-    : 0
-  const previousCompletion = previousTotals.patients
-    ? (previousTotals.procedures / previousTotals.patients) * 100
-    : 0
 
   const buckets = useMemo(() => {
     const count = Math.ceil(currentRange.days / currentRange.bucket)
@@ -1562,57 +1433,11 @@ export function OperationsDashboard() {
     return { cells, max }
   }, [aggregate])
 
-  const unpaid = sum(
-    aggregate.revenue,
-    DAYS - new Date().getDate(),
-    DAYS,
-  )
-  const history = useMemo(() => {
-    const output: { label: string; amount: number }[] = []
-    const now = new Date()
-    let carry = 0
-    const months: { label: string; amount: number }[] = []
-    for (let month = 5; month >= 1; month--) {
-      const start = new Date(now.getFullYear(), now.getMonth() - month, 1)
-      const end = new Date(now.getFullYear(), now.getMonth() - month + 1, 1)
-      const from = Math.round((now.getTime() - start.getTime()) / 864e5)
-      const to = Math.round((now.getTime() - end.getTime()) / 864e5)
-      months.push({
-        label: start.toLocaleDateString(undefined, { month: 'short' }),
-        amount: sum(aggregate.revenue, DAYS - from, DAYS - to),
-      })
-    }
-    for (const month of months) {
-      const amount = month.amount + carry
-      if (amount > 0) output.push({ label: month.label, amount })
-      carry = amount >= 50000 ? 0 : amount
-    }
-    return output.reverse().slice(0, 4)
-  }, [aggregate])
-
   const lifetimePatients = FACILITIES.reduce(
     (total, facility) => total + sum(series[facility.id].patients, 0, DAYS),
     0,
   )
   const focusFacility = FACILITIES.find((facility) => facility.id === focus)
-  const deltaOf = (key: MetricId) => pct(totals[key], previousTotals[key])
-
-  const kpiSpark = (key: MetricId) => {
-    const count = Math.min(20, currentRange.days)
-    const step = currentRange.days / count
-    const output: number[] = []
-    for (let index = 0; index < count; index++) {
-      output.push(
-        sum(
-          aggregate[key],
-          Math.round(DAYS - currentRange.days + index * step),
-          Math.round(DAYS - currentRange.days + (index + 1) * step),
-        ),
-      )
-    }
-    return output
-  }
-
   const toggleFocus = (id: string) => {
     setFocus((current) => (current === id ? '' : id))
   }
@@ -1677,31 +1502,17 @@ export function OperationsDashboard() {
       </header>
 
       <div className="relative grid gap-4 p-4 sm:p-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {METRICS.map((item) => (
             <KpiCard
               key={item.id}
               label={item.label}
               value={totals[item.id]}
               money={item.id === 'revenue'}
-              delta={deltaOf(item.id)}
-              spark={kpiSpark(item.id)}
               active={metric === item.id}
               onClick={() => setMetric(item.id)}
             />
           ))}
-          <div className="col-span-2 flex flex-col justify-between rounded-2xl border border-[#E4F0F8] bg-[#FDFDFE] p-4 shadow-[0_8px_24px_rgba(0,153,255,0.04)] lg:col-span-1">
-            <div className="text-xs font-medium text-slate-600">Completion</div>
-            <div className="mt-1 flex items-end justify-between gap-2">
-              <TweenNumber
-                value={completion}
-                format={(value) => `${value.toFixed(1)}%`}
-                className="text-[26px] font-semibold tracking-[-0.03em] text-slate-900"
-              />
-              <Ring value={Math.min(1, completion / 60)} />
-            </div>
-            <Delta value={completion - previousCompletion} suffix=" pts" />
-          </div>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
@@ -1933,12 +1744,7 @@ export function OperationsDashboard() {
               </table>
             </div>
           </Panel>
-          <Settlement
-            unpaid={unpaid}
-            threshold={50000}
-            history={history}
-            inRange={totals.revenue}
-          />
+          <TopDiseases patients={totals.patients} />
         </div>
       </div>
     </div>

@@ -23,7 +23,7 @@ async function signIn(
   }
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
 }
 
 function summaryCard(page: Page, label: string) {

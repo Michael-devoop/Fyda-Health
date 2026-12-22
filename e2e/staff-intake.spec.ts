@@ -18,7 +18,7 @@ async function signIn(
   }
 
   await expect(page).toHaveURL('/')
-  await expect(page.getByText(`Signed in as ${role}`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
 }
 
 test('nurse runs a full intake from Fayda lookup to doctor queue', async ({

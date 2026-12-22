@@ -810,5 +810,49 @@
       "profile": "Profile",
       "signOut": "Sign out"
     }
+  },
+  "deskDashboard": {
+    "nav": "Dashboard",
+    "title": "Front desk dashboard",
+    "greeting": "Welcome back, {{name}}",
+    "kpi": {
+      "todayPatients": "Today's patients",
+      "awaitingConsent": "Waiting for consent",
+      "vitalsPending": "Vitals pending",
+      "withDoctor": "Sent to doctor",
+      "seenToday": "Seen today"
+    },
+    "flow": {
+      "title": "Patient flow",
+      "description": "How today’s patients are moving through the clinic.",
+      "progress": "{{done}} of {{total}} patients seen"
+    },
+    "patients": {
+      "title": "Today's patients",
+      "description": "Everyone checked in today and where they are now.",
+      "openBoard": "Open front desk",
+      "empty": "No patients checked in yet."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Patients waiting longer than {{minutes}} minutes.",
+      "empty": "No one is waiting too long right now.",
+      "waiting": "Waiting {{minutes}} min"
+    },
+    "actions": {
+      "title": "Quick actions",
+      "description": "Start the next step for a patient.",
+      "frontDesk": "Open front desk",
+      "intake": "Open patient intake",
+      "patients": "Find a patient"
+    },
+    "session": {
+      "title": "Session",
+      "expires": "access expires {{time}}",
+      "refresh": "Refresh session",
+      "refreshing": "Refreshing…",
+      "signOut": "Sign out",
+      "refreshError": "Refresh failed."
+    }
   }
 }
