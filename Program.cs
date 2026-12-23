@@ -119,8 +119,14 @@ else
     throw new InvalidOperationException("Production Fayda and durable consent/patient stores are not configured.");
 }
 
+var appDbConnectionString = builder.Configuration.GetConnectionString("FydaHealth");
+if (string.IsNullOrWhiteSpace(appDbConnectionString))
+{
+    throw new InvalidOperationException("Configure ConnectionStrings:FydaHealth using user secrets or the ConnectionStrings__FydaHealth environment variable.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseInMemoryDatabase("FydaHealthDb"));
+    options.UseAppDb(appDbConnectionString));
 
 builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
