@@ -7,14 +7,12 @@ namespace FaydaHealth.Pharmacy.Services;
 /// <summary>
 /// Demo data (no real patient data): six catalog entries — one below its low-stock
 /// threshold (FR-606 alerts) and one recalled (FR-608 demo) — each with its version-1
-/// row (FR-803). Runs only when the database is empty.
+/// row (FR-803). Idempotent: entries already present (by name+strength+form) are skipped.
 /// </summary>
 public static class PharmacySeeder
 {
     public static async Task SeedAsync(PharmacyDbContext db, Guid seedUserId)
     {
-        if (await db.Drugs.AnyAsync()) return;
-
         var drugs = new List<Drug>
         {
             new() { Name = "Paracetamol", Strength = "500 mg",  Form = "tablet",  AtcCode = "N02BE01", PriceEtb = 5.00m,  StockQuantity = 120, LowStockThreshold = 20, RefillLimit = 2,  MaxQuantityPerLine = 90 },
@@ -25,10 +23,22 @@ public static class PharmacySeeder
             new() { Name = "Ampicillin",  Strength = "500 mg",  Form = "capsule", AtcCode = "J01CA01", PriceEtb = 9.00m,  Status = DrugStatus.Recalled, StockQuantity = 20, LowStockThreshold = 10, RefillLimit = 0, MaxQuantityPerLine = 60 }
         };
 
-        db.Drugs.AddRange(drugs);
+        var existingKeys = (await db.Drugs
+                .AsNoTracking()
+                .Select(d => new { d.Name, d.Strength, d.Form })
+                .ToListAsync())
+            .Select(d => Key(d.Name, d.Strength, d.Form))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var missing = drugs
+            .Where(drug => !existingKeys.Contains(Key(drug.Name, drug.Strength, drug.Form)))
+            .ToList();
+        if (missing.Count == 0) return;
+
+        db.Drugs.AddRange(missing);
         await db.SaveChangesAsync();
 
-        foreach (var drug in drugs)
+        foreach (var drug in missing)
         {
             db.DrugVersions.Add(new DrugVersion
             {
@@ -49,4 +59,7 @@ public static class PharmacySeeder
 
         await db.SaveChangesAsync();
     }
+
+    private static string Key(string name, string strength, string form) =>
+        $"{name.Trim()}|{strength.Trim()}|{form.Trim()}";
 }

@@ -140,7 +140,8 @@ public class DrugCatalogService(
     {
         ValidateUpdate(request);
 
-        var drug = await db.Drugs.FirstOrDefaultAsync(d => d.Id == drugId)
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var drug = await LoadDrugForUpdateAsync(drugId)
             ?? throw new NotFoundException("Drug");
 
         var stockBefore = drug.StockQuantity;
@@ -213,6 +214,7 @@ public class DrugCatalogService(
         }
 
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         var stockNote = drug.StockQuantity == stockBefore
             ? ""
@@ -234,7 +236,8 @@ public class DrugCatalogService(
         if (request.Reason.Length > 500)
             throw new BadRequestError("Recall reason must be at most 500 characters.");
 
-        var drug = await db.Drugs.FirstOrDefaultAsync(d => d.Id == drugId)
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var drug = await LoadDrugForUpdateAsync(drugId)
             ?? throw new NotFoundException("Drug");
 
         if (drug.Status == DrugStatus.Recalled)
@@ -260,6 +263,7 @@ public class DrugCatalogService(
             ChangedByUserId = me.UserId
         });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         await audit.LogAsync(me.UserId, me.Role, "RecalledDrug",
             $"Recalled drug '{drug.Name} {drug.Strength}' (v{drug.Version}): {request.Reason.Trim()}", ip);
@@ -297,7 +301,10 @@ public class DrugCatalogService(
         if (request.Quantity is < 1 or > 1_000_000)
             throw new BadRequestError("Stock issue quantity must be between 1 and 1,000,000 units.");
 
-        var drug = await db.Drugs.FirstOrDefaultAsync(d => d.Id == drugId)
+        // Row lock + transaction: concurrent issues for the same drug wait for this one,
+        // so the stock check and decrement are a single atomic step (never oversell).
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var drug = await LoadDrugForUpdateAsync(drugId)
             ?? throw new NotFoundException("Drug");
 
         // FR-608: expired or recalled drugs can never be handed out.
@@ -312,6 +319,7 @@ public class DrugCatalogService(
 
         drug.StockQuantity -= request.Quantity;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         await audit.LogAsync(me.UserId, me.Role, "StockIssued",
             $"{request.Quantity} unit(s) of '{drug.Name} {drug.Strength}' issued"
@@ -329,11 +337,13 @@ public class DrugCatalogService(
         if (request.Quantity is < 1 or > 1_000_000)
             throw new BadRequestError("Stock release quantity must be between 1 and 1,000,000 units.");
 
-        var drug = await db.Drugs.FirstOrDefaultAsync(d => d.Id == drugId)
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var drug = await LoadDrugForUpdateAsync(drugId)
             ?? throw new NotFoundException("Drug");
 
         drug.StockQuantity += request.Quantity;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         await audit.LogAsync(me.UserId, me.Role, "StockReleased",
             $"{request.Quantity} unit(s) of '{drug.Name} {drug.Strength}' returned to stock"
@@ -341,6 +351,15 @@ public class DrugCatalogService(
 
         return new StockResultDto(drug.Id, drug.StockQuantity, drug.StockQuantity < drug.LowStockThreshold);
     }
+
+    /// <summary>
+    /// Loads the drug row with a PostgreSQL row lock (SELECT ... FOR UPDATE). Must be called
+    /// inside a transaction; concurrent writers serialize on the row instead of losing updates.
+    /// </summary>
+    private Task<Drug?> LoadDrugForUpdateAsync(Guid drugId) =>
+        db.Drugs
+            .FromSqlInterpolated($"SELECT * FROM pharmacy.drugs WHERE id = {drugId} FOR UPDATE")
+            .FirstOrDefaultAsync();
 
     // ------------------------------------------------------------------
     // inline shape validation (module keeps only controller + service)

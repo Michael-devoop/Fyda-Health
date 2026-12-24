@@ -71,6 +71,18 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(AuthorizationPolicies.Patient, policy => policy
         .RequireAuthenticatedUser()
         .RequireRole(AuthorizationRoles.Patient));
+
+    // Pharmacy module permission policies (registered here because the module's
+    // route attributes reference them by name).
+    options.AddPolicy(PharmServices.PharmacyPermissions.DrugsRead, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Doctor, AuthorizationRoles.Pharmacist, AuthorizationRoles.Admin));
+    options.AddPolicy(PharmServices.PharmacyPermissions.DrugsManage, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Admin));
+    options.AddPolicy(PharmServices.PharmacyPermissions.DrugsStock, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Pharmacist, AuthorizationRoles.Admin));
 });
 
 builder.Services.AddSwaggerGen(options =>
@@ -148,7 +160,7 @@ builder.Services.Configure<PharmServices.PharmacyOptions>(
 builder.Services.Configure<PharmServices.PharmacyServiceClientsOptions>(
     builder.Configuration.GetSection(PharmServices.PharmacyServiceClientsOptions.Section));
 builder.Services.AddDbContext<PharmServices.PharmacyDbContext>(options =>
-    options.UseInMemoryDatabase("PharmacyDb"));
+    options.UseModuleDb(appDbConnectionString, PharmServices.PharmacyDbContext.Schema));
 builder.Services.AddScoped<PharmServices.IDrugCatalogService, PharmServices.DrugCatalogService>();
 builder.Services.AddScoped<PharmServices.ICurrentUser, PharmServices.HttpCurrentUser>();
 builder.Services.AddSingleton<PharmServices.IHubPusher, PharmServices.LoggingHubPusher>();

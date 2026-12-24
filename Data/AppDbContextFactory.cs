@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.Configuration;
 
 namespace FydaHealth.Api.Data;
 
@@ -13,20 +12,8 @@ public sealed class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
 {
     public AppDbContext CreateDbContext(string[] args)
     {
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: true)
-            .AddJsonFile("appsettings.Development.json", optional: true)
-            .AddUserSecrets<AppDbContextFactory>()
-            .AddEnvironmentVariables()
-            .Build();
-
-        var connectionString = configuration.GetConnectionString("FydaHealth");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "Set ConnectionStrings:FydaHealth with `dotnet user-secrets set` or the ConnectionStrings__FydaHealth environment variable.");
-        }
+        var configuration = DesignTimeConfiguration.Create();
+        var connectionString = DesignTimeConfiguration.GetRequiredConnectionString(configuration);
 
         var options = new DbContextOptionsBuilder<AppDbContext>();
         options.UseAppDb(connectionString);
