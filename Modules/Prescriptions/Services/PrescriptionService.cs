@@ -4,6 +4,7 @@ using FaydaHealth.Prescriptions.Models;
 using FaydaHealth.Prescriptions.DTOs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace FaydaHealth.Prescriptions.Services;
 
@@ -181,7 +182,20 @@ public class PrescriptionService(
         }
 
         db.Prescriptions.Add(prescription);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "ux_prescriptions_visit_id_active"
+        })
+        {
+            // Two concurrent create requests both saw no open prescription; the partial
+            // unique index let exactly one win and this one is reported as a normal 409.
+            throw new ConflictError("An open prescription already exists for this visit — complete or cancel it first.");
+        }
 
         // 9. FR-606 audit + FR-904 notification + FR-508 event (prescription created).
         await audit.LogAsync(me.UserId, me.Role, "CreatedPrescription", prescription.PatientId,
@@ -227,8 +241,13 @@ public class PrescriptionService(
         if (request.Reason.Length > 500)
             throw new BadRequestError("Cancellation reason must be at most 500 characters.");
 
-        var prescription = await LoadAsync(prescriptionId)
+        // Lock the prescription row so concurrent dispense/cancel/schedule writes serialize
+        // and a cancel cannot overwrite a dispense that completed the prescription.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var prescription = await db.LockPrescriptionAsync(prescriptionId)
             ?? throw new NotFoundException("Prescription");
+        await db.Entry(prescription).Collection(p => p.Items).LoadAsync();
+        await db.Entry(prescription).Collection(p => p.Schedules).LoadAsync();
 
         // Only the prescribing doctor cancels (403).
         if (prescription.DoctorId != me.UserId)
@@ -245,6 +264,7 @@ public class PrescriptionService(
         prescription.CancelledAtUtc = now;
         prescription.CancellationReason = request.Reason.Trim();
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         await audit.LogAsync(me.UserId, me.Role, "CancelledPrescription", prescription.PatientId,
             $"Cancelled prescription {prescription.Id}: {prescription.CancellationReason}", ip);

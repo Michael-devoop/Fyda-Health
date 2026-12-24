@@ -52,19 +52,33 @@ public class DispensingService(
     {
         ValidateBody(body);
 
-        // 1. Load the item and its prescription (local tables only — drug data comes from
-        //    the Pharmacy module's API below).
-        var item = await db.PrescriptionItems
-            .FirstOrDefaultAsync(i => i.Id == prescriptionItemId)
+        // 1. Resolve the item's prescription for the consent check (read-only), then lock
+        //    the prescription row for the whole state change. Concurrent dispense/cancel/
+        //    schedule requests for the same prescription wait here, so counters and status
+        //    cannot be overwritten by a stale read.
+        var itemRef = await db.PrescriptionItems
+            .AsNoTracking()
+            .Where(i => i.Id == prescriptionItemId)
+            .Select(i => new { i.PrescriptionId })
+            .FirstOrDefaultAsync()
             ?? throw new NotFoundException("PrescriptionItem");
 
-        var prescription = await db.Prescriptions
-            .Include(p => p.Items)
-            .FirstOrDefaultAsync(p => p.Id == item.PrescriptionId)
+        var patientId = await db.Prescriptions
+            .AsNoTracking()
+            .Where(p => p.Id == itemRef.PrescriptionId)
+            .Select(p => (Guid?)p.PatientId)
+            .FirstOrDefaultAsync()
             ?? throw new NotFoundException("Prescription");
 
         // 2. Consent=Yes on the dispense route (FR-601 discipline): no valid consent → 403.
-        await consents.EnsureAccessAsync(prescription.PatientId, me.UserId, "pharmacy.dispense");
+        await consents.EnsureAccessAsync(patientId, me.UserId, "pharmacy.dispense");
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var prescription = await db.LockPrescriptionAsync(itemRef.PrescriptionId)
+            ?? throw new NotFoundException("Prescription");
+        await db.Entry(prescription).Collection(p => p.Items).LoadAsync();
+        var item = prescription.Items.FirstOrDefault(i => i.Id == prescriptionItemId)
+            ?? throw new NotFoundException("PrescriptionItem");
 
         // 3. FR-507: only Open / PartiallyDispensed prescriptions can be dispensed.
         if (prescription.Status is not (PrescriptionStatus.Open or PrescriptionStatus.PartiallyDispensed))
@@ -80,6 +94,7 @@ public class DispensingService(
             prescription.CancelledAtUtc = now;
             prescription.CancellationReason = $"Auto-cancelled: expired on {prescription.ExpiresAtUtc:u} before dispensing";
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             await audit.LogAsync(me.UserId, me.Role, "PrescriptionExpired", prescription.PatientId,
                 $"Prescription {prescription.Id} expired at {prescription.ExpiresAtUtc:u} during a dispense attempt", ip);
@@ -196,11 +211,14 @@ public class DispensingService(
             }
 
             await db.SaveChangesAsync();
+            await transaction.CommitAsync();
             resultingStatus = prescription.Status;
         }
         catch
         {
-            // Our write failed — give the issued units back so stock does not drift.
+            // Our write failed — roll back local state, then give the issued units back
+            // so stock does not drift between modules.
+            try { await transaction.RollbackAsync(); } catch { /* transaction already aborted */ }
             await drugs.ReleaseStockAsync(dispensedDrug.Id, quantity,
                 $"compensation: local dispensation write failed for item {item.Id}");
             throw;

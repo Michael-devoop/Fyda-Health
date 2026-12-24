@@ -1,5 +1,4 @@
 using FaydaHealth.Prescriptions.Models;
-using FaydaHealth.Prescriptions.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace FaydaHealth.Prescriptions.Services;
@@ -9,7 +8,8 @@ namespace FaydaHealth.Prescriptions.Services;
 /// demo) for the pharmacist work list — only when the Pharmacy module itself is stubbed
 /// (PeerStubs:Drugs=true), because the item references the deterministic stub drug ids.
 /// With the real Pharmacy module running, prescriptions are created through the API and
-/// nothing is seeded.
+/// nothing is seeded. Idempotent: the demo prescription is identified by its
+/// deterministic visit id and is never inserted twice.
 /// </summary>
 public static class PrescriptionSeeder
 {
@@ -17,16 +17,17 @@ public static class PrescriptionSeeder
     public static readonly Guid WarfarinStubId = Guid.Parse("33333333-3333-3333-3333-333333333333");
 
     public const string DemoPatientId = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+    public static readonly Guid DemoVisitId = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc");
 
     public static async Task SeedAsync(PrescriptionDbContext db, bool stubDrugsEnabled)
     {
-        if (!stubDrugsEnabled || await db.Prescriptions.AnyAsync()) return;
+        if (!stubDrugsEnabled || await db.Prescriptions.AnyAsync(p => p.VisitId == DemoVisitId)) return;
 
         db.Prescriptions.Add(new Prescription
         {
             PatientId = Guid.Parse(DemoPatientId),
             DoctorId = Guid.Parse("00000000-0000-0000-0000-000000000002"),
-            VisitId = Guid.NewGuid(),
+            VisitId = DemoVisitId,
             FacilityId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
             PatientName = "Abebe Kebede",
             DoctorName = "Dr. Sara Tesfaye",

@@ -83,6 +83,29 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(PharmServices.PharmacyPermissions.DrugsStock, policy => policy
         .RequireAuthenticatedUser()
         .RequireRole(AuthorizationRoles.Pharmacist, AuthorizationRoles.Admin));
+
+    // Prescription module permission policies (route attributes reference them by name).
+    options.AddPolicy(RxServices.PrescriptionPermissions.PrescriptionsWrite, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Doctor));
+    options.AddPolicy(RxServices.PrescriptionPermissions.PrescriptionsRead, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Doctor, AuthorizationRoles.Pharmacist));
+    options.AddPolicy(RxServices.PrescriptionPermissions.PrescriptionsCancel, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Doctor));
+    options.AddPolicy(RxServices.PrescriptionPermissions.WorklistRead, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Pharmacist));
+    options.AddPolicy(RxServices.PrescriptionPermissions.DispenseCreate, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Pharmacist));
+    options.AddPolicy(RxServices.PrescriptionPermissions.DispenseRead, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Pharmacist, AuthorizationRoles.Doctor));
+    options.AddPolicy(RxServices.PrescriptionPermissions.ScheduleWrite, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireRole(AuthorizationRoles.Pharmacist, AuthorizationRoles.Doctor));
 });
 
 builder.Services.AddSwaggerGen(options =>
@@ -175,7 +198,7 @@ builder.Services.Configure<RxServices.PrescriptionServiceClientsOptions>(
 builder.Services.Configure<RxServices.PeerStubsOptions>(
     builder.Configuration.GetSection(RxServices.PeerStubsOptions.Section));
 builder.Services.AddDbContext<RxServices.PrescriptionDbContext>(options =>
-    options.UseInMemoryDatabase("PrescriptionDb"));
+    options.UseModuleDb(appDbConnectionString, RxServices.PrescriptionDbContext.Schema));
 builder.Services.AddScoped<RxServices.ICurrentUser, RxServices.HttpCurrentUser>();
 builder.Services.AddScoped<RxServices.IFacilityResolver, RxServices.StaffFacilityResolver>();
 builder.Services.AddSingleton<RxServices.IHubPusher, RxServices.LoggingHubPusher>();

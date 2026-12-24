@@ -57,19 +57,40 @@ public class PrescriptionExpiryService(IServiceScopeFactory scopes, ILogger<Pres
         var hub = scope.ServiceProvider.GetRequiredService<IHubPusher>();
 
         var now = DateTime.UtcNow;
+
+        // Lock only the overdue rows currently not held by another writer/instance
+        // (SKIP LOCKED). A dispense that grabs the same row first wins; this sweep
+        // rechecks status under the lock before cancelling.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var overdue = await db.Prescriptions
-            .Where(p => (p.Status == PrescriptionStatus.Open || p.Status == PrescriptionStatus.PartiallyDispensed)
-                        && p.ExpiresAtUtc <= now)
+            .FromSqlInterpolated($"""
+                SELECT * FROM prescriptions.prescriptions
+                WHERE status IN ('Open', 'PartiallyDispensed')
+                  AND expires_at_utc <= {now}
+                ORDER BY expires_at_utc
+                FOR UPDATE SKIP LOCKED
+                """)
             .ToListAsync(ct);
 
-        if (overdue.Count == 0) return;
+        if (overdue.Count == 0)
+        {
+            await transaction.CommitAsync(ct);
+            return;
+        }
 
         foreach (var prescription in overdue)
         {
             prescription.Status = PrescriptionStatus.Cancelled;
             prescription.CancelledAtUtc = now;
             prescription.CancellationReason = $"Auto-cancelled: expired on {prescription.ExpiresAtUtc:u}";
+        }
 
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        // Events/notifications happen after commit so the row locks are released first.
+        foreach (var prescription in overdue)
+        {
             await audit.LogAsync(null, "System", "PrescriptionExpired", prescription.PatientId,
                 $"Prescription {prescription.Id} expired at {prescription.ExpiresAtUtc:u} (sweeper)", ip: null);
 
@@ -81,7 +102,6 @@ public class PrescriptionExpiryService(IServiceScopeFactory scopes, ILogger<Pres
                 new { prescriptionId = prescription.Id, expiredAtUtc = prescription.ExpiresAtUtc });
         }
 
-        await db.SaveChangesAsync(ct);
         logger.LogInformation("Expiry sweep auto-cancelled {Count} prescription(s)", overdue.Count);
     }
 }

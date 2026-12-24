@@ -33,17 +33,32 @@ public class MedicationScheduleService(
     {
         ValidateRequest(request);
 
-        var item = await db.PrescriptionItems
-            .FirstOrDefaultAsync(i => i.Id == prescriptionItemId)
+        var itemRef = await db.PrescriptionItems
+            .AsNoTracking()
+            .Where(i => i.Id == prescriptionItemId)
+            .Select(i => new { i.PrescriptionId })
+            .FirstOrDefaultAsync()
             ?? throw new NotFoundException("PrescriptionItem");
 
-        var prescription = await db.Prescriptions
-            .Include(p => p.Schedules)
-            .FirstOrDefaultAsync(p => p.Id == item.PrescriptionId)
+        var patientId = await db.Prescriptions
+            .AsNoTracking()
+            .Where(p => p.Id == itemRef.PrescriptionId)
+            .Select(p => (Guid?)p.PatientId)
+            .FirstOrDefaultAsync()
             ?? throw new NotFoundException("Prescription");
 
         // Consent=Yes on the route for BOTH pharmacist and doctor.
-        await consents.EnsureAccessAsync(prescription.PatientId, me.UserId, "schedules.write");
+        await consents.EnsureAccessAsync(patientId, me.UserId, "schedules.write");
+
+        // Lock the prescription row: concurrent PUTs on the same (or sibling) item
+        // serialize, so only one schedule can end up active per item.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var prescription = await db.LockPrescriptionAsync(itemRef.PrescriptionId)
+            ?? throw new NotFoundException("Prescription");
+        await db.Entry(prescription).Collection(p => p.Schedules).LoadAsync();
+
+        var item = await db.PrescriptionItems.FirstOrDefaultAsync(i => i.Id == prescriptionItemId)
+            ?? throw new NotFoundException("PrescriptionItem");
 
         // A cancelled prescription can no longer receive schedules; a completed one can
         // (counselling after a full dispense is normal).
@@ -82,6 +97,7 @@ public class MedicationScheduleService(
         schedule.Prescription = prescription;   // populate navigations for DTO mapping
         schedule.PrescriptionItem = item;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         var drugLabel = $"{item.DrugName} {item.Strength}".Trim();
         await audit.LogAsync(me.UserId, me.Role, "UpdatedMedicationSchedule", prescription.PatientId,
