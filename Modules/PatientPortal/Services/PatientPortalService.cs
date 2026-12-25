@@ -5,6 +5,7 @@ using FydaHealth.Api.Modules.ClinicalRecords.Models;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using FydaHealth.Api.Modules.Intake.Models;
 using FaydHealth.Api.Shared.Auditing;
+using Microsoft.EntityFrameworkCore;
 using RxServices = FaydaHealth.Prescriptions.Services;
 using RxDtos = FaydaHealth.Prescriptions.DTOs;
 
@@ -14,7 +15,7 @@ public sealed class PatientPortalService(
     IPatientStore patientStore,
     IOtpService otpService,
     InMemoryPortalStore portalStore,
-    InMemoryStore clinicalStore,
+    IDbContextFactory<ClinicalDbContext> clinicalDbFactory,
     IAuditLogReader auditLogReader,
     RxServices.IPrescriptionService prescriptions) : IPatientPortalService
 {
@@ -152,91 +153,85 @@ public sealed class PatientPortalService(
         RegisteredAtUtc = d.RegisteredAtUtc
     };
 
-    public Task<IReadOnlyList<PortalTimelineItemDto>> GetTimelineAsync(Guid patientId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PortalTimelineItemDto>> GetTimelineAsync(Guid patientId, CancellationToken cancellationToken = default)
     {
-        lock (clinicalStore.SyncRoot)
-        {
-            var items = clinicalStore.Encounters
-                .Where(v => v.PatientId == patientId)
-                .OrderByDescending(v => v.CreatedAt)
-                .Select(v => new PortalTimelineItemDto
-                {
-                    VisitId = v.EncounterId,
-                    FacilityId = v.FacilityId,
-                    DoctorId = v.DoctorId,
-                    Reason = v.Reason,
-                    Status = v.Status.ToString(),
-                    CreatedAt = v.CreatedAt,
-                    RoutedAt = v.RoutedAt,
-                    SealedAt = v.SealedAt
-                })
-                .ToList();
-
-            return Task.FromResult<IReadOnlyList<PortalTimelineItemDto>>(items);
-        }
-    }
-
-    public Task<PortalVisitDetailDto?> GetVisitDetailAsync(Guid patientId, Guid visitId, CancellationToken cancellationToken = default)
-    {
-        lock (clinicalStore.SyncRoot)
-        {
-            var visit = clinicalStore.Encounters.FirstOrDefault(v => v.EncounterId == visitId);
-            if (visit is null) return Task.FromResult<PortalVisitDetailDto?>(null);
-
-            // Ownership check — a patient can only see their own visit.
-            if (visit.PatientId != patientId) return Task.FromResult<PortalVisitDetailDto?>(null);
-
-            var vitals = clinicalStore.Vitals
-                .Where(v => v.VisitId == visitId)
-                .OrderBy(v => v.RecordedAt)
-                .Select(v => new PortalVisitVitalsDto
-                {
-                    VitalsId = v.VitalsId,
-                    WeightKg = v.WeightKg,
-                    HeightCm = v.HeightCm,
-                    SystolicMmHg = v.SystolicMmHg,
-                    DiastolicMmHg = v.DiastolicMmHg,
-                    TemperatureC = v.TemperatureC,
-                    PulseBpm = v.PulseBpm,
-                    OxygenSaturationPct = v.OxygenSaturationPct,
-                    RecordedAt = v.RecordedAt
-                })
-                .ToList();
-
-            var entries = clinicalStore.ClinicalEntries
-                .Where(e => e.EncounterId == visitId)
-                .OrderBy(e => e.CreatedAt)
-                .Select(e => new PortalClinicalEntryDto
-                {
-                    EntryId = e.EntryId,
-                    Type = e.Type,
-                    Content = e.Content,
-                    DiagnosisCode = e.DiagnosisCode,
-                    DiagnosisDescription = e.DiagnosisDescription,
-                    Allergies = e.Allergies,
-                    Procedures = e.Procedures,
-                    AuthorId = e.AuthorId,
-                    CreatedAt = e.CreatedAt
-                })
-                .ToList();
-
-            var dto = new PortalVisitDetailDto
+        await using var db = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
+        return await db.Encounters
+            .AsNoTracking()
+            .Where(visit => visit.PatientId == patientId)
+            .OrderByDescending(visit => visit.CreatedAt)
+            .Select(visit => new PortalTimelineItemDto
             {
                 VisitId = visit.EncounterId,
-                PatientId = visit.PatientId,
                 FacilityId = visit.FacilityId,
                 DoctorId = visit.DoctorId,
                 Reason = visit.Reason,
                 Status = visit.Status.ToString(),
                 CreatedAt = visit.CreatedAt,
                 RoutedAt = visit.RoutedAt,
-                SealedAt = visit.SealedAt,
-                Vitals = vitals,
-                Entries = entries
-            };
+                SealedAt = visit.SealedAt
+            })
+            .ToListAsync(cancellationToken);
+    }
 
-            return Task.FromResult<PortalVisitDetailDto?>(dto);
-        }
+    public async Task<PortalVisitDetailDto?> GetVisitDetailAsync(Guid patientId, Guid visitId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
+        var visit = await db.Encounters
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.EncounterId == visitId && item.PatientId == patientId, cancellationToken);
+        if (visit is null) return null;
+
+        var vitals = await db.Vitals
+            .AsNoTracking()
+            .Where(item => item.VisitId == visitId)
+            .OrderBy(item => item.RecordedAt)
+            .Select(v => new PortalVisitVitalsDto
+            {
+                VitalsId = v.VitalsId,
+                WeightKg = v.WeightKg,
+                HeightCm = v.HeightCm,
+                SystolicMmHg = v.SystolicMmHg,
+                DiastolicMmHg = v.DiastolicMmHg,
+                TemperatureC = v.TemperatureC,
+                PulseBpm = v.PulseBpm,
+                OxygenSaturationPct = v.OxygenSaturationPct,
+                RecordedAt = v.RecordedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        var entries = await db.ClinicalEntries
+            .AsNoTracking()
+            .Where(entry => entry.EncounterId == visitId)
+            .OrderBy(entry => entry.CreatedAt)
+            .Select(e => new PortalClinicalEntryDto
+            {
+                EntryId = e.EntryId,
+                Type = e.Type,
+                Content = e.Content,
+                DiagnosisCode = e.DiagnosisCode,
+                DiagnosisDescription = e.DiagnosisDescription,
+                Allergies = e.Allergies,
+                Procedures = e.Procedures,
+                AuthorId = e.AuthorId,
+                CreatedAt = e.CreatedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return new PortalVisitDetailDto
+        {
+            VisitId = visit.EncounterId,
+            PatientId = visit.PatientId,
+            FacilityId = visit.FacilityId,
+            DoctorId = visit.DoctorId,
+            Reason = visit.Reason,
+            Status = visit.Status.ToString(),
+            CreatedAt = visit.CreatedAt,
+            RoutedAt = visit.RoutedAt,
+            SealedAt = visit.SealedAt,
+            Vitals = vitals,
+            Entries = entries
+        };
     }
 
     public async Task<IReadOnlyList<PortalAccessLogDto>> GetAccessLogAsync(Guid patientId, CancellationToken cancellationToken = default)
@@ -317,10 +312,10 @@ public sealed class PatientPortalService(
         var patient = await patientStore.GetAsync(patientId, cancellationToken);
         if (patient is null) return null;
 
-        var visitCount = 0;
-        lock (clinicalStore.SyncRoot)
+        int visitCount;
+        await using (var db = await clinicalDbFactory.CreateDbContextAsync(cancellationToken))
         {
-            visitCount = clinicalStore.Encounters.Count(v => v.PatientId == patientId);
+            visitCount = await db.Encounters.CountAsync(visit => visit.PatientId == patientId, cancellationToken);
         }
 
         var prescriptionsList = await prescriptions.ListMineAsync();

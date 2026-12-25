@@ -14,16 +14,20 @@ namespace FydaHealth.Api.Modules.Laboratory.Controllers;
 public sealed class LabOrdersController(IClinicalRecordsService service) : ControllerBase
 {
     [HttpPost("encounters/{encounterId:guid}/lab-orders")]
-    public ActionResult<ApiResponse<LabOrderDto>> Create(Guid encounterId, CreateLabOrderRequest request) => Created("/api/lab-orders", ApiResponse<LabOrderDto>.Ok(service.CreateLabOrder(encounterId, request, Ip())));
+    public async Task<ActionResult<ApiResponse<LabOrderDto>>> Create(Guid encounterId, CreateLabOrderRequest request)
+        => Created("/api/lab-orders", ApiResponse<LabOrderDto>.Ok(await service.CreateLabOrder(encounterId, request, Ip(), HttpContext.RequestAborted)));
 
     [HttpGet("lab-orders")]
-    public ActionResult<ApiResponse<IReadOnlyList<LabOrderDto>>> Get([FromQuery] LabOrderStatus? status) => Ok(ApiResponse<IReadOnlyList<LabOrderDto>>.Ok(service.GetLabOrders(status, Ip())));
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LabOrderDto>>>> Get([FromQuery] LabOrderStatus? status)
+        => Ok(ApiResponse<IReadOnlyList<LabOrderDto>>.Ok(await service.GetLabOrders(status, Ip(), HttpContext.RequestAborted)));
 
     [HttpPost("lab-orders/{orderId:guid}/results")]
-    public ActionResult<ApiResponse<LabResultDto>> Submit(Guid orderId, SubmitLabResultRequest request) => Created("/api/lab-results", ApiResponse<LabResultDto>.Ok(service.SubmitLabResult(orderId, request, Ip())));
+    public async Task<ActionResult<ApiResponse<LabResultDto>>> Submit(Guid orderId, SubmitLabResultRequest request)
+        => Created("/api/lab-results", ApiResponse<LabResultDto>.Ok(await service.SubmitLabResult(orderId, request, Ip(), HttpContext.RequestAborted)));
 
     [HttpPost("lab-orders/{orderId:guid}/cancel")]
-    public ActionResult<ApiResponse<LabOrderDto>> Cancel(Guid orderId, [FromQuery] string actor) => Ok(ApiResponse<LabOrderDto>.Ok(service.CancelLabOrder(orderId, actor, Ip())));
+    public async Task<ActionResult<ApiResponse<LabOrderDto>>> Cancel(Guid orderId, [FromQuery] string actor)
+        => Ok(ApiResponse<LabOrderDto>.Ok(await service.CancelLabOrder(orderId, actor, Ip(), HttpContext.RequestAborted)));
 
     private string Ip() => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 }

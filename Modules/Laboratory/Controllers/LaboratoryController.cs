@@ -20,37 +20,37 @@ public sealed class LaboratoryController(IClinicalRecordsService service) : Cont
 
     [HttpPost("visits/{visitId:guid}/lab-orders")]
     [ProducesResponseType(typeof(ApiResponse<LabOrderDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<LabOrderDto>> CreateLabOrder(Guid visitId, CreateLabOrderRequest request)
+    public async Task<ActionResult<ApiResponse<LabOrderDto>>> CreateLabOrder(Guid visitId, CreateLabOrderRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.DoctorId);
-        var order = service.CreateLabOrder(visitId, request, actor, Ip());
+        var order = await service.CreateLabOrder(visitId, request, actor, Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/lab-orders/{order.OrderId}", ApiResponse<LabOrderDto>.Ok(order));
     }
 
     [HttpGet("lab-orders")]
-    public ActionResult<ApiResponse<IReadOnlyList<LabOrderDto>>> GetLabOrders([FromQuery] LabOrderStatus? status)
-        => Ok(ApiResponse<IReadOnlyList<LabOrderDto>>.Ok(service.GetLabOrders(status, ActorContext.FromHttp(HttpContext), Ip())));
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LabOrderDto>>>> GetLabOrders([FromQuery] LabOrderStatus? status)
+        => Ok(ApiResponse<IReadOnlyList<LabOrderDto>>.Ok(await service.GetLabOrders(status, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted)));
 
     [HttpGet("visits/{visitId:guid}/lab-results")]
-    public ActionResult<ApiResponse<IReadOnlyList<LabResultDto>>> GetVisitLabResults(Guid visitId)
-        => Ok(ApiResponse<IReadOnlyList<LabResultDto>>.Ok(service.GetVisitLabResults(visitId, ActorContext.FromHttp(HttpContext), Ip())));
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LabResultDto>>>> GetVisitLabResults(Guid visitId)
+        => Ok(ApiResponse<IReadOnlyList<LabResultDto>>.Ok(await service.GetVisitLabResults(visitId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted)));
 
     [HttpPost("lab-orders/{orderId:guid}/results")]
     [ProducesResponseType(typeof(ApiResponse<LabResultDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<LabResultDto>> SubmitLabResult(Guid orderId, SubmitLabResultRequest request)
+    public async Task<ActionResult<ApiResponse<LabResultDto>>> SubmitLabResult(Guid orderId, SubmitLabResultRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.TechnicianId);
-        var result = service.SubmitLabResult(orderId, request, actor, Ip());
+        var result = await service.SubmitLabResult(orderId, request, actor, Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/lab-results/{result.LabId}", ApiResponse<LabResultDto>.Ok(result));
     }
 
     /// <summary>FR-413: correction is a new result linked to the original; the original is preserved.</summary>
     [HttpPost("lab-results/{resultId:guid}/corrections")]
     [ProducesResponseType(typeof(ApiResponse<LabResultDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<LabResultDto>> CreateCorrection(Guid resultId, CreateLabResultCorrectionRequest request)
+    public async Task<ActionResult<ApiResponse<LabResultDto>>> CreateCorrection(Guid resultId, CreateLabResultCorrectionRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.TechnicianId);
-        var result = service.CreateLabResultCorrection(resultId, request, actor, Ip());
+        var result = await service.CreateLabResultCorrection(resultId, request, actor, Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/lab-results/{result.LabId}", ApiResponse<LabResultDto>.Ok(result));
     }
 }

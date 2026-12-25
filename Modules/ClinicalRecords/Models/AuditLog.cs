@@ -11,4 +11,5 @@ public sealed record AuditLog
     public string Result { get; init; } = string.Empty;
     public string PrevHash { get; init; } = string.Empty;
     public string Hash { get; init; } = string.Empty;
+    public long Sequence { get; init; }
 }

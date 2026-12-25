@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using FydaHealth.Api.Modules.ClinicalRecords.DTOs;
 using FydaHealth.Api.Modules.ClinicalRecords.Models;
-using FydaHealth.Api.Modules.Intake.Models;
 using FydaHealth.Api.Modules.Laboratory.Models;
 
 namespace FydaHealth.Api.Modules.Intake.DTOs;

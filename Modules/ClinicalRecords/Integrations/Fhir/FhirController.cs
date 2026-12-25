@@ -24,45 +24,45 @@ public sealed class FhirController(IClinicalRecordsService service) : Controller
 
     [HttpGet("Patient/{id:guid}")]
     [HttpGet("~/fhir/Patient/{id:guid}")]
-    public IActionResult GetPatient(Guid id)
+    public async Task<IActionResult> GetPatient(Guid id)
     {
-        var patient = service.FhirGetPatient(id, ActorContext.FromHttp(HttpContext), Ip());
+        var patient = await service.FhirGetPatient(id, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return FhirResult(PatientResource(patient));
     }
 
     [HttpGet("Encounter")]
     [HttpGet("~/fhir/Encounter")]
-    public IActionResult GetEncounters([FromQuery] string? patient)
+    public async Task<IActionResult> GetEncounters([FromQuery] string? patient)
     {
         var patientId = RequirePatientId(patient);
-        var encounters = service.FhirGetEncounters(patientId, ActorContext.FromHttp(HttpContext), Ip());
+        var encounters = await service.FhirGetEncounters(patientId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return FhirResult(Bundle(encounters.Select(visit => (object)EncounterResource(visit)).ToList(), $"Encounter?patient={patientId}"));
     }
 
     [HttpGet("Observation")]
     [HttpGet("~/fhir/Observation")]
-    public IActionResult GetObservations([FromQuery] string? patient)
+    public async Task<IActionResult> GetObservations([FromQuery] string? patient)
     {
         var patientId = RequirePatientId(patient);
-        var observations = service.FhirGetObservations(patientId, ActorContext.FromHttp(HttpContext), Ip());
+        var observations = await service.FhirGetObservations(patientId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return FhirResult(Bundle(observations.Select(observation => (object)ObservationResource(observation, patientId)).ToList(), $"Observation?patient={patientId}"));
     }
 
     [HttpGet("MedicationRequest")]
     [HttpGet("~/fhir/MedicationRequest")]
-    public IActionResult GetMedicationRequests([FromQuery] string? patient)
+    public async Task<IActionResult> GetMedicationRequests([FromQuery] string? patient)
     {
         var patientId = RequirePatientId(patient);
-        var items = service.FhirGetMedicationRequests(patientId, ActorContext.FromHttp(HttpContext), Ip());
+        var items = await service.FhirGetMedicationRequests(patientId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return FhirResult(Bundle(items.Select(item => (object)ObservationResource(item, patientId)).ToList(), $"MedicationRequest?patient={patientId}"));
     }
 
     [HttpGet("MedicationDispense")]
     [HttpGet("~/fhir/MedicationDispense")]
-    public IActionResult GetMedicationDispenses([FromQuery] string? patient)
+    public async Task<IActionResult> GetMedicationDispenses([FromQuery] string? patient)
     {
         var patientId = RequirePatientId(patient);
-        var items = service.FhirGetMedicationDispenses(patientId, ActorContext.FromHttp(HttpContext), Ip());
+        var items = await service.FhirGetMedicationDispenses(patientId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return FhirResult(Bundle(items.Select(item => (object)ObservationResource(item, patientId)).ToList(), $"MedicationDispense?patient={patientId}"));
     }
 

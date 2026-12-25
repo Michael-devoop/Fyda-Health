@@ -18,60 +18,60 @@ public sealed class IntakeController(IClinicalRecordsService service) : Controll
     /// <summary>Minimal patient registration so intake can be exercised before Dev 1 merges.</summary>
     [HttpPost("patients")]
     [ProducesResponseType(typeof(ApiResponse<PatientDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<PatientDto>> RegisterPatient(RegisterPatientRequest request)
+    public async Task<ActionResult<ApiResponse<PatientDto>>> RegisterPatient(RegisterPatientRequest request)
     {
-        var patient = service.RegisterPatient(request, ActorContext.FromHttp(HttpContext), Ip());
+        var patient = await service.RegisterPatient(request, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/patients/{patient.PatientId}", ApiResponse<PatientDto>.Ok(patient));
     }
 
     [HttpGet("patients/{patientId:guid}")]
-    public ActionResult<ApiResponse<PatientDto>> GetPatient(Guid patientId)
-        => Ok(ApiResponse<PatientDto>.Ok(service.GetPatient(patientId, ActorContext.FromHttp(HttpContext), Ip())));
+    public async Task<ActionResult<ApiResponse<PatientDto>>> GetPatient(Guid patientId)
+        => Ok(ApiResponse<PatientDto>.Ok(await service.GetPatient(patientId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted)));
 
     /// <summary>FR-414/FR-415/FR-420: the requested facility's history for this patient.
     /// Read-only: an empty <c>exists:false</c> result means intake must create the history.</summary>
     [HttpGet("patients/{patientId:guid}/facility-history")]
-    public ActionResult<ApiResponse<FacilityHistoryDto>> GetFacilityHistory(Guid patientId, [FromQuery] string? facilityId)
-        => Ok(ApiResponse<FacilityHistoryDto>.Ok(service.GetFacilityHistory(patientId, facilityId, ActorContext.FromHttp(HttpContext), Ip())));
+    public async Task<ActionResult<ApiResponse<FacilityHistoryDto>>> GetFacilityHistory(Guid patientId, [FromQuery] string? facilityId)
+        => Ok(ApiResponse<FacilityHistoryDto>.Ok(await service.GetFacilityHistory(patientId, facilityId, ActorContext.FromHttp(HttpContext), Ip(), HttpContext.RequestAborted)));
 
     /// <summary>FR-401/FR-414/FR-415/FR-416/FR-420: open a visit at a facility (Nurse or Doctor,
     /// patient consent required). Creates the facility history when none exists.</summary>
     [HttpPost("intake/visits")]
     [ProducesResponseType(typeof(ApiResponse<VisitDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<VisitDto>> OpenVisit(OpenVisitRequest request)
+    public async Task<ActionResult<ApiResponse<VisitDto>>> OpenVisit(OpenVisitRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.NurseId, request.DoctorId);
-        var visit = service.OpenVisit(request, actor, Ip());
+        var visit = await service.OpenVisit(request, actor, Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/visits/{visit.VisitId}", ApiResponse<VisitDto>.Ok(visit));
     }
 
     /// <summary>FR-417: record weight, height, blood pressure, temperature, pulse, oxygen.</summary>
     [HttpPost("visits/{visitId:guid}/vitals")]
     [ProducesResponseType(typeof(ApiResponse<VitalsDto>), StatusCodes.Status201Created)]
-    public ActionResult<ApiResponse<VitalsDto>> RecordVitals(Guid visitId, RecordVitalsRequest request)
+    public async Task<ActionResult<ApiResponse<VitalsDto>>> RecordVitals(Guid visitId, RecordVitalsRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.RecordedBy);
-        var vitals = service.RecordVitals(visitId, request, actor, Ip());
+        var vitals = await service.RecordVitals(visitId, request, actor, Ip(), HttpContext.RequestAborted);
         return Created($"/api/v1/visits/{visitId}/vitals", ApiResponse<VitalsDto>.Ok(vitals));
     }
 
     /// <summary>FR-418: send the patient to the chosen doctor's queue and notify them.</summary>
     [HttpPost("visits/{visitId:guid}/route")]
-    public ActionResult<ApiResponse<VisitDto>> RouteVisit(Guid visitId, RouteVisitRequest request)
+    public async Task<ActionResult<ApiResponse<VisitDto>>> RouteVisit(Guid visitId, RouteVisitRequest request)
     {
         var actor = ActorContext.FromHttp(HttpContext, request.RoutedBy);
-        return Ok(ApiResponse<VisitDto>.Ok(service.RouteVisit(visitId, request, actor, Ip())));
+        return Ok(ApiResponse<VisitDto>.Ok(await service.RouteVisit(visitId, request, actor, Ip(), HttpContext.RequestAborted)));
     }
 
     [HttpGet("doctors/me/queue")]
-    public ActionResult<ApiResponse<IReadOnlyList<DoctorQueueItemDto>>> MyQueue()
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<DoctorQueueItemDto>>>> MyQueue()
     {
         var actor = ActorContext.FromHttp(HttpContext);
         var doctorId = string.IsNullOrWhiteSpace(actor.ActorId) ? "" : actor.ActorId;
-        return Ok(ApiResponse<IReadOnlyList<DoctorQueueItemDto>>.Ok(service.GetDoctorQueue(doctorId, actor, Ip())));
+        return Ok(ApiResponse<IReadOnlyList<DoctorQueueItemDto>>.Ok(await service.GetDoctorQueue(doctorId, actor, Ip(), HttpContext.RequestAborted)));
     }
 
     [HttpGet("doctors/{doctorId}/queue")]
-    public ActionResult<ApiResponse<IReadOnlyList<DoctorQueueItemDto>>> DoctorQueue(string doctorId)
-        => Ok(ApiResponse<IReadOnlyList<DoctorQueueItemDto>>.Ok(service.GetDoctorQueue(doctorId, ActorContext.FromHttp(HttpContext, doctorId), Ip())));
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<DoctorQueueItemDto>>>> DoctorQueue(string doctorId)
+        => Ok(ApiResponse<IReadOnlyList<DoctorQueueItemDto>>.Ok(await service.GetDoctorQueue(doctorId, ActorContext.FromHttp(HttpContext, doctorId), Ip(), HttpContext.RequestAborted)));
 }

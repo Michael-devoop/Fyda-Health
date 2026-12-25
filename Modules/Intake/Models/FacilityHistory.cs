@@ -7,6 +7,7 @@ public sealed class FacilityHistory
     public Guid HistoryId { get; init; } = Guid.NewGuid();
     public Guid PatientId { get; init; }
     public string FacilityId { get; init; } = string.Empty;
+    public string NormalizedFacilityId { get; init; } = string.Empty;
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset LastVisitAt { get; set; } = DateTimeOffset.UtcNow;
 }

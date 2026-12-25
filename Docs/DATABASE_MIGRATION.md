@@ -11,7 +11,7 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
 | 2 | `pharmacy` | Done | `drugs`, `drug_versions` |
 | 3 | `prescriptions` | Done | `prescriptions`, `prescription_items`, `dispensations`, `dispensation_items`, `medication_schedules`, `audit_outbox` |
 | 4 | `identity`, `audit` | Done | `staff_users`, `patients`, `consent_requests`, `consent_grants`, `otp_challenges`, `otp_send_windows`, `patient_identities`; `audit_events` |
-| 5 | `clinical` | Pending | Intake and clinical records |
+| 5 | `clinical` | Done | `facility_histories`, `encounters`, `visit_vitals`, `clinical_entries`, `addenda`, `visit_attachments`, `clinical_audit_logs` |
 | 6 | `laboratory` | Pending | Laboratory and legacy/FHIR integration |
 | 7 | `audit` (alerts/exports), `portal` | Pending | Notifications and patient portal state |
 | 8 | all | Pending | Hardening and cleanup |
@@ -35,21 +35,31 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
 - `ActorContext` treats the host's `Admin` role as `SuperAdmin` so clinical-record
   super-admin checks match JWT roles.
 
-## Phase 5 handoff: canonical Patient and Consent models
+## Phase 5 conventions
 
-`identity.patients` and `identity.consent_grants` are the canonical patient and consent
-records. Until Phase 5 the clinical records module still uses its own synchronous
-in-memory `Intake.Models.Patient` and `Intake.Models.PatientConsent` models. During
-Phase 5, when the clinical store moves to PostgreSQL:
-
-1. Replace `Intake.Models.Patient` usage with the identity patient store / canonical
-   patient record (map `PatientId` to `Patient.Id`) and `Intake.Models.PatientConsent`
-   checks with `IConsentChecker` / `identity.consent_grants`.
-2. Remove the duplicate Intake patient/consent models and adapt clinical DTO mapping and
-   tests to the canonical IDs.
-3. Move the clinical hash-chained audit log into the `clinical` (or audit) schema while
-   keeping `AuditService` merge/count behavior.
+- `clinical` schema stores facility histories keyed by `(patient_id, normalized_facility_id)`
+  (facility IDs are lower-cased for lookup while the original value is retained), visits,
+  vitals (`numeric(10,2)` measurements), append-only clinical entries (`text[]` allergies and
+  procedures), addenda, immutable attachment bytes (`bytea`), and the hash-chained
+  `clinical_audit_logs`. All module FKs are `Restrict`.
+- Entry and audit log sequences are globally monotonic. Writes run in a transaction under
+  PostgreSQL advisory transaction locks (`pg_advisory_xact_lock`) for `entry-chain`,
+  `audit-chain`, and per-patient/facility history; visit mutations also lock the encounter
+  row with `SELECT ... FOR UPDATE`. The `sequence` unique indexes back-stop the chains.
+- SHA-256 chain hashes use UTC timestamps truncated to PostgreSQL microsecond precision so
+  verification still passes after a restart. `AuditService` merges persisted `audit.audit_events`
+  with `clinical.clinical_audit_logs` through an `IDbContextFactory<ClinicalDbContext>` and
+  verifies the clinical chain; alert/export state remains in memory until Phase 7.
+- `identity.patients` and `identity.consent_grants` are canonical. `Intake.Models.Patient`
+  and `PatientConsent` are removed; clinical patient registration/reads use `IPatientStore`
+  and consent checks use `IConsentChecker`. A canonical grant record for a patient/facility
+  is authoritative (revoked or expired records deny even an asserted caller); when no record
+  exists for a Guid facility, the actor's asserted consent remains the legacy fallback.
+- Laboratory orders/results and notifications remain in the in-memory `InMemoryStore` until
+  Phases 6/7, while the FHIR observation read model combines persisted vitals with in-memory
+  lab results.
 
 Dev seed is idempotent: six staff users (phone numbers `0911000001`-`0911000006`) and two
 patients are inserted only when missing. Integration test runs should truncate runtime
-tables (`consent_*`, `otp_*`, `patient_identities`, `audit_events`) and leave the seed.
+tables (`consent_*`, `otp_*`, `patient_identities`, `audit_events`, and the `clinical.*`
+runtime tables) and leave the seed.

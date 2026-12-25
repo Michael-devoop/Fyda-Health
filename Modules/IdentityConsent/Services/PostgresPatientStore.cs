@@ -23,16 +23,22 @@ public sealed class PostgresPatientStore(IdentityDbContext db) : IPatientStore
 
     public async Task AddAsync(Patient patient, CancellationToken cancellationToken = default)
     {
+        await AddIfMissingAsync(patient, cancellationToken);
+    }
+
+    public async Task<bool> AddIfMissingAsync(Patient patient, CancellationToken cancellationToken = default)
+    {
         patient.NormalizedFaydaId = IdentityNormalization.NormalizeFaydaId(patient.FaydaId);
         db.Patients.Add(patient);
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            return true;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
-            // Matches the in-memory store's TryAdd behaviour: duplicate inserts are a no-op.
             db.Entry(patient).State = EntityState.Detached;
+            return false;
         }
     }
 

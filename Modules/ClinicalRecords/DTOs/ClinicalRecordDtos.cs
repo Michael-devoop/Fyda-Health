@@ -1,5 +1,4 @@
 using FydaHealth.Api.Modules.ClinicalRecords.Models;
-using FydaHealth.Api.Modules.Intake.Models;
 using FydaHealth.Api.Modules.Laboratory.Models;
 
 namespace FydaHealth.Api.Modules.ClinicalRecords.DTOs;

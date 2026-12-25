@@ -20,11 +20,15 @@ public sealed class InMemoryPatientStore : IPatientStore
         return Task.FromResult(patient);
     }
 
-    public Task AddAsync(Patient patient, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Patient patient, CancellationToken cancellationToken = default)
+    {
+        await AddIfMissingAsync(patient, cancellationToken);
+    }
+
+    public Task<bool> AddIfMissingAsync(Patient patient, CancellationToken cancellationToken = default)
     {
         patient.NormalizedFaydaId = NormalizeFaydaId(patient.FaydaId);
-        _patients.TryAdd(patient.Id, patient);
-        return Task.CompletedTask;
+        return Task.FromResult(_patients.TryAdd(patient.Id, patient));
     }
 
     public Task<bool> UpdatePhoneAfterVerificationAsync(Guid patientId, string phone, CancellationToken cancellationToken = default)

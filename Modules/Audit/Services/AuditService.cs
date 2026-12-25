@@ -9,8 +9,7 @@ namespace FydaHealth.Api.Modules.Audit.Services;
 
 public sealed class AuditService(
     IDbContextFactory<AuditDbContext> auditDbFactory,
-    InMemoryStore clinicalStore,
-    IClinicalRecordsService clinicalService,
+    IDbContextFactory<ClinicalDbContext> clinicalDbFactory,
     TimeProvider timeProvider) : IAuditService
 {
     private readonly ConcurrentDictionary<Guid, AuditAlert> _alerts = new();
@@ -101,9 +100,10 @@ public sealed class AuditService(
             patientId, actorId, facilityId, source, action, from, to);
 
         var persisted = await query.ToListAsync(cancellationToken);
+        var clinicalEvents = await GetClinicalEventsAsync(cancellationToken);
         var merged = persisted
             .Select(ToDto)
-            .Concat(GetClinicalEvents())
+            .Concat(clinicalEvents)
             .Where(e => Matches(e, patientId, actorId, facilityId, source, action, from, to))
             .OrderByDescending(e => e.OccurredAt)
             .ToList();
@@ -123,12 +123,13 @@ public sealed class AuditService(
         var ingestedAuditCount = await db.AuditEvents
             .CountAsync(e => e.Source != AuditSources.IdentityConsent, cancellationToken);
 
-        var chainValid = clinicalService.VerifyAuditChain();
-        int clinicalAuditCount;
-        lock (clinicalStore.SyncRoot)
-        {
-            clinicalAuditCount = clinicalStore.AuditLogs.Count;
-        }
+        await using var clinicalDb = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
+        var clinicalLogs = await clinicalDb.AuditLogs
+            .AsNoTracking()
+            .OrderBy(audit => audit.Sequence)
+            .ToListAsync(cancellationToken);
+        var chainValid = ClinicalAuditChain.Verify(clinicalLogs);
+        var clinicalAuditCount = clinicalLogs.Count;
 
         return new IntegrityCheckResultDto
         {
@@ -148,9 +149,10 @@ public sealed class AuditService(
             .Where(e => e.Action.ToLower() == "consent.emergency")
             .ToListAsync(cancellationToken);
 
+        var clinicalEvents = await GetClinicalEventsAsync(cancellationToken);
         var results = persisted
             .Select(ToDto)
-            .Concat(GetClinicalEvents().Where(e => e.Action.Equals("consent.emergency", StringComparison.OrdinalIgnoreCase)))
+            .Concat(clinicalEvents.Where(e => e.Action.Equals("consent.emergency", StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(e => e.OccurredAt)
             .ToList();
         return results;
@@ -186,7 +188,8 @@ public sealed class AuditService(
     {
         await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
         var persistedCount = await db.AuditEvents.CountAsync(cancellationToken);
-        var clinicalCount = GetClinicalEvents().Count;
+        await using var clinicalDb = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
+        var clinicalCount = await clinicalDb.AuditLogs.CountAsync(cancellationToken);
         var export = new AuditExportDto
         {
             ExportId = Guid.NewGuid(),
@@ -241,25 +244,26 @@ public sealed class AuditService(
         return true;
     }
 
-    private IReadOnlyList<AuditEventDto> GetClinicalEvents()
+    private async Task<IReadOnlyList<AuditEventDto>> GetClinicalEventsAsync(CancellationToken cancellationToken = default)
     {
-        // Dev 3 clinical audit (InMemoryStore.AuditLogs) — hash-chained until Phase 5.
-        lock (clinicalStore.SyncRoot)
-        {
-            return clinicalStore.AuditLogs
-                .Select(a => new AuditEventDto
-                {
-                    Id = a.AuditId,
-                    OccurredAt = a.Timestamp,
-                    Source = AuditSources.ClinicalRecords,
-                    Action = a.Action,
-                    Outcome = a.Result,
-                    ActorRole = a.Actor,
-                    Details = a.Resource,
-                    IpAddress = a.IP
-                })
-                .ToList();
-        }
+        await using var db = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
+        var logs = await db.AuditLogs
+            .AsNoTracking()
+            .OrderBy(audit => audit.Sequence)
+            .ToListAsync(cancellationToken);
+        return logs
+            .Select(a => new AuditEventDto
+            {
+                Id = a.AuditId,
+                OccurredAt = a.Timestamp,
+                Source = AuditSources.ClinicalRecords,
+                Action = a.Action,
+                Outcome = a.Result,
+                ActorRole = a.Actor,
+                Details = a.Resource,
+                IpAddress = a.IP
+            })
+            .ToList();
     }
 
     private static bool IsSuspicious(AuditIngestEvent e) =>

@@ -11,14 +11,35 @@ namespace FydaHealth.Api.Modules.Audit.Controllers;
 public sealed class AuditLogsController(IClinicalRecordsService service) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<ApiResponse<PagedResult<AuditLogDto>>> Get([FromQuery] string? actor, [FromQuery] string? action, [FromQuery] string? resource, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? result, [FromQuery] int page = 1, [FromQuery] int pageSize = 50) => Ok(ApiResponse<PagedResult<AuditLogDto>>.Ok(service.GetAuditLogs(actor, action, resource, from, to, result, page, pageSize)));
+    public async Task<ActionResult<ApiResponse<PagedResult<AuditLogDto>>>> Get(
+        [FromQuery] string? actor,
+        [FromQuery] string? action,
+        [FromQuery] string? resource,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] string? result,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
+        => Ok(ApiResponse<PagedResult<AuditLogDto>>.Ok(await service.GetAuditLogs(
+            actor, action, resource, from, to, result, page, pageSize, HttpContext.RequestAborted)));
 
     [HttpGet("{id:guid}")]
-    public ActionResult<ApiResponse<AuditLogDto>> GetById(Guid id) => Ok(ApiResponse<AuditLogDto>.Ok(service.GetAuditLog(id)));
+    public async Task<ActionResult<ApiResponse<AuditLogDto>>> GetById(Guid id)
+        => Ok(ApiResponse<AuditLogDto>.Ok(await service.GetAuditLog(id, HttpContext.RequestAborted)));
 
     [HttpGet("search")]
-    public ActionResult<ApiResponse<PagedResult<AuditLogDto>>> Search([FromQuery] string? actor, [FromQuery] string? action, [FromQuery] string? resource, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? result, [FromQuery] int page = 1, [FromQuery] int pageSize = 50) => Get(actor, action, resource, from, to, result, page, pageSize);
+    public Task<ActionResult<ApiResponse<PagedResult<AuditLogDto>>>> Search(
+        [FromQuery] string? actor,
+        [FromQuery] string? action,
+        [FromQuery] string? resource,
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] string? result,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50)
+        => Get(actor, action, resource, from, to, result, page, pageSize);
 
     [HttpGet("verify")]
-    public ActionResult<ApiResponse<bool>> Verify() => Ok(ApiResponse<bool>.Ok(service.VerifyAuditChain()));
+    public async Task<ActionResult<ApiResponse<bool>>> Verify()
+        => Ok(ApiResponse<bool>.Ok(await service.VerifyAuditChain(HttpContext.RequestAborted)));
 }

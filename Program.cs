@@ -178,8 +178,17 @@ builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
+// Clinical core (PostgreSQL schema `clinical`); laboratory orders/results and
+// notifications remain in memory until Phases 6/7.
+builder.Services.AddDbContextFactory<ClinicalDbContext>(options =>
+    options.UseModuleDb(appDbConnectionString, ClinicalDbContext.Schema));
 builder.Services.AddSingleton<InMemoryStore>();
-builder.Services.AddSingleton<IClinicalRecordsService>(sp => new ClinicalRecordsService(sp.GetRequiredService<InMemoryStore>())
+builder.Services.AddScoped<IClinicalRecordsService>(sp => new ClinicalRecordsService(
+    sp.GetRequiredService<IDbContextFactory<ClinicalDbContext>>(),
+    sp.GetRequiredService<IPatientStore>(),
+    sp.GetRequiredService<IConsentChecker>(),
+    sp.GetRequiredService<InMemoryStore>(),
+    sp.GetRequiredService<TimeProvider>())
 {
     FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
 });

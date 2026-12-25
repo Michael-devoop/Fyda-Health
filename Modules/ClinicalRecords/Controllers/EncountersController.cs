@@ -11,9 +11,9 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Controllers;
 public sealed class EncountersController(IClinicalRecordsService service) : ControllerBase
 {
     [HttpPost]
-    public ActionResult<ApiResponse<EncounterDto>> Create(CreateEncounterRequest request)
+    public async Task<ActionResult<ApiResponse<EncounterDto>>> Create(CreateEncounterRequest request)
     {
-        var encounter = service.CreateEncounter(request);
+        var encounter = await service.CreateEncounter(request, HttpContext.RequestAborted);
         return Created($"/api/encounters/{encounter.EncounterId}", ApiResponse<EncounterDto>.Ok(encounter));
     }
 }
