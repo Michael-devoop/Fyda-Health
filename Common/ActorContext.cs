@@ -39,7 +39,7 @@ public sealed record ActorContext(string ActorId, string Role, string FacilityId
             "doctor" or "physician" => "Doctor",
             "nurse" => "Nurse",
             "labtechnician" or "laboratorytechnician" or "labtech" => "LabTechnician",
-            "superadmin" or "superadministrator" => "SuperAdmin",
+            "admin" or "superadmin" or "superadministrator" => "SuperAdmin",
             "pharmacist" => "Pharmacist",
             "patient" => "Patient",
             "systemintegration" or "system" or "integration" => "SystemIntegration",

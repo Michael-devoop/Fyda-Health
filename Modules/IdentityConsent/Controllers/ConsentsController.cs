@@ -116,7 +116,7 @@ public sealed class ConsentsController(
             FacilityId = facilityId.Value,
             Scope = dto.Scope,
             Purpose = dto.Purpose.Trim(),
-            FaydaSubject = InMemoryPatientStore.NormalizeFaydaId(patient.FaydaId),
+            FaydaSubject = IdentityNormalization.NormalizeFaydaId(patient.FaydaId),
             IdentityVerifiedAt = now,
             ExpiresAt = now.AddMinutes(_options.EmergencyAccessMinutes),
             Status = ConsentStatus.Active,

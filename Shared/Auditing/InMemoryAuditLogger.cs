@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace FaydHealth.Api.Shared.Auditing;
 
-public sealed class InMemoryAuditLogger(ILogger<InMemoryAuditLogger> logger) : IAuditLogger
+public sealed class InMemoryAuditLogger(ILogger<InMemoryAuditLogger> logger) : IAuditLogger, IAuditLogReader
 {
     private readonly ConcurrentQueue<AuditEvent> _events = new();
 
@@ -23,5 +23,14 @@ public sealed class InMemoryAuditLogger(ILogger<InMemoryAuditLogger> logger) : I
             auditEvent.Details);
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<AuditEvent>> GetByPatientAsync(Guid patientId, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<AuditEvent> events = _events
+            .Where(e => e.PatientId == patientId)
+            .OrderByDescending(e => e.OccurredAt)
+            .ToArray();
+        return Task.FromResult(events);
     }
 }

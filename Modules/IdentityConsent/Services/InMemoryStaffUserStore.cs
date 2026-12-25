@@ -9,7 +9,7 @@ public sealed class InMemoryStaffUserStore : IStaffUserStore
 
     public Task<StaffUser?> FindByPhoneAsync(string phoneNumber, CancellationToken cancellationToken = default)
     {
-        var normalized = NormalizePhone(phoneNumber);
+        var normalized = IdentityNormalization.NormalizePhone(phoneNumber);
         return Task.FromResult(_users.Values.FirstOrDefault(
             user => string.Equals(NormalizePhone(user.PhoneNumber), normalized, StringComparison.Ordinal)));
     }
@@ -22,12 +22,14 @@ public sealed class InMemoryStaffUserStore : IStaffUserStore
 
     public Task AddAsync(StaffUser user, CancellationToken cancellationToken = default)
     {
+        user.NormalizedPhone = NormalizePhone(user.PhoneNumber);
         _users.TryAdd(user.Id, user);
         return Task.CompletedTask;
     }
 
     public Task UpdateAsync(StaffUser user, CancellationToken cancellationToken = default)
     {
+        user.NormalizedPhone = NormalizePhone(user.PhoneNumber);
         _users[user.Id] = user;
         return Task.CompletedTask;
     }
@@ -37,6 +39,5 @@ public sealed class InMemoryStaffUserStore : IStaffUserStore
         return Task.FromResult<IReadOnlyList<StaffUser>>(_users.Values.ToArray());
     }
 
-    private static string NormalizePhone(string phoneNumber) =>
-        new(phoneNumber.Where(char.IsAsciiDigit).ToArray());
+    private static string NormalizePhone(string phoneNumber) => IdentityNormalization.NormalizePhone(phoneNumber);
 }

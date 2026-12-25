@@ -15,7 +15,7 @@ public sealed class PatientPortalService(
     IOtpService otpService,
     InMemoryPortalStore portalStore,
     InMemoryStore clinicalStore,
-    IAuditLogger identityAuditLogger,
+    IAuditLogReader auditLogReader,
     RxServices.IPrescriptionService prescriptions) : IPatientPortalService
 {
     public async Task<PortalProfileDto?> GetProfileAsync(Guid patientId, CancellationToken cancellationToken = default)
@@ -239,14 +239,10 @@ public sealed class PatientPortalService(
         }
     }
 
-    public Task<IReadOnlyList<PortalAccessLogDto>> GetAccessLogAsync(Guid patientId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PortalAccessLogDto>> GetAccessLogAsync(Guid patientId, CancellationToken cancellationToken = default)
     {
-        if (identityAuditLogger is not InMemoryAuditLogger identity)
-            return Task.FromResult<IReadOnlyList<PortalAccessLogDto>>([]);
-
-        var events = identity.Events
-            .Where(e => e.PatientId == patientId)
-            .OrderByDescending(e => e.OccurredAt)
+        var events = await auditLogReader.GetByPatientAsync(patientId, cancellationToken);
+        return events
             .Select(e => new PortalAccessLogDto
             {
                 Id = e.Id,
@@ -260,8 +256,6 @@ public sealed class PatientPortalService(
                 Details = e.Details
             })
             .ToList();
-
-        return Task.FromResult<IReadOnlyList<PortalAccessLogDto>>(events);
     }
 
     public async Task<IReadOnlyList<PortalPrescriptionDto>> GetPrescriptionsAsync(Guid patientId, CancellationToken cancellationToken = default)

@@ -5,6 +5,7 @@ using FaydHealth.Api.Modules.IdentityConsent.Models;
 
 namespace FaydHealth.Api.Modules.IdentityConsent.Services;
 
+/// <summary>In-memory test double for the PostgreSQL consent request store.</summary>
 public sealed class InMemoryConsentRequestStore : IConsentRequestStore
 {
     private readonly object _sync = new();
@@ -39,8 +40,10 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult<ConsentRequest?>(null);
             }
 
-            _requests[requestId] = request with { State = string.Empty, Status = ConsentRequestStatus.Completing };
-            return Task.FromResult<ConsentRequest?>(request);
+            var original = Snapshot(request);
+            request.State = string.Empty;
+            request.Status = ConsentRequestStatus.Completing;
+            return Task.FromResult<ConsentRequest?>(original);
         }
     }
 
@@ -53,14 +56,11 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult(false);
             }
 
-            _requests[requestId] = request with
-            {
-                Nonce = string.Empty,
-                Identity = identity,
-                ApprovalTokenHash = approvalTokenHash,
-                ApprovalExpiresAt = approvalExpiresAt,
-                Status = ConsentRequestStatus.AwaitingPatientApproval
-            };
+            request.Nonce = string.Empty;
+            request.Identity = identity;
+            request.ApprovalTokenHash = approvalTokenHash;
+            request.ApprovalExpiresAt = approvalExpiresAt;
+            request.Status = ConsentRequestStatus.AwaitingPatientApproval;
             return Task.FromResult(true);
         }
     }
@@ -71,7 +71,8 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
         {
             if (_requests.TryGetValue(requestId, out var request) && request.Status == ConsentRequestStatus.Completing)
             {
-                _requests[requestId] = request with { Nonce = string.Empty, Status = ConsentRequestStatus.Failed };
+                request.Nonce = string.Empty;
+                request.Status = ConsentRequestStatus.Failed;
             }
 
             return Task.CompletedTask;
@@ -91,12 +92,10 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult<ConsentRequest?>(null);
             }
 
-            _requests[requestId] = request with
-            {
-                ApprovalTokenHash = null,
-                Status = ConsentRequestStatus.Approving
-            };
-            return Task.FromResult<ConsentRequest?>(request);
+            var original = Snapshot(request);
+            request.ApprovalTokenHash = null;
+            request.Status = ConsentRequestStatus.Approving;
+            return Task.FromResult<ConsentRequest?>(original);
         }
     }
 
@@ -113,8 +112,9 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult<ConsentRequest?>(null);
             }
 
-            _requests[requestId] = request with { Status = ConsentRequestStatus.VerifyingOtp };
-            return Task.FromResult<ConsentRequest?>(request);
+            var original = Snapshot(request);
+            request.Status = ConsentRequestStatus.VerifyingOtp;
+            return Task.FromResult<ConsentRequest?>(original);
         }
     }
 
@@ -127,10 +127,7 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult(false);
             }
 
-            _requests[requestId] = request with
-            {
-                Status = approved ? ConsentRequestStatus.Approved : ConsentRequestStatus.Failed
-            };
+            request.Status = approved ? ConsentRequestStatus.Approved : ConsentRequestStatus.Failed;
             return Task.FromResult(true);
         }
     }
@@ -149,10 +146,32 @@ public sealed class InMemoryConsentRequestStore : IConsentRequestStore
                 return Task.FromResult(false);
             }
 
-            _requests[requestId] = request with { Status = status };
+            request.Status = status;
             return Task.FromResult(true);
         }
     }
+
+    private static ConsentRequest Snapshot(ConsentRequest source) => new()
+    {
+        Id = source.Id,
+        StaffId = source.StaffId,
+        FacilityId = source.FacilityId,
+        Scope = source.Scope,
+        Purpose = source.Purpose,
+        ExpiresAt = source.ExpiresAt,
+        State = source.State,
+        Nonce = source.Nonce,
+        Status = source.Status,
+        IdentitySubject = source.IdentitySubject,
+        IdentityFullName = source.IdentityFullName,
+        IdentityPhone = source.IdentityPhone,
+        ApprovalTokenHash = source.ApprovalTokenHash,
+        ApprovalExpiresAt = source.ApprovalExpiresAt,
+        PatientId = source.PatientId,
+        OtpChallengeId = source.OtpChallengeId,
+        Standing = source.Standing,
+        CreatedAt = source.CreatedAt
+    };
 
     private static bool FixedTimeEquals(string expected, string actual)
     {

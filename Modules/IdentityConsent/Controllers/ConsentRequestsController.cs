@@ -57,16 +57,19 @@ public sealed class ConsentRequestsController(
 
         var state = NewToken();
         var nonce = NewToken();
-        var request = new ConsentRequest(
-            Guid.NewGuid(),
-            staffId.Value,
-            facilityId.Value,
-            dto.Scope,
-            purpose,
-            requestExpiresAt,
-            state,
-            nonce,
-            ConsentRequestStatus.PendingFayda);
+        var request = new ConsentRequest
+        {
+            Id = Guid.NewGuid(),
+            StaffId = staffId.Value,
+            FacilityId = facilityId.Value,
+            Scope = dto.Scope,
+            Purpose = purpose,
+            ExpiresAt = requestExpiresAt,
+            State = state,
+            Nonce = nonce,
+            Status = ConsentRequestStatus.PendingFayda,
+            CreatedAt = now
+        };
 
         if (!await requestStore.CreateAsync(request, cancellationToken))
         {
@@ -143,7 +146,7 @@ public sealed class ConsentRequestsController(
             FacilityId = request.FacilityId,
             Scope = request.Scope,
             Purpose = request.Purpose,
-            FaydaSubject = InMemoryPatientStore.NormalizeFaydaId(patient.FaydaId),
+            FaydaSubject = IdentityNormalization.NormalizeFaydaId(patient.FaydaId),
             IdentityVerifiedAt = now,
             ExpiresAt = now.Add(lifetime),
             Status = ConsentStatus.Active,
@@ -332,19 +335,22 @@ public sealed class ConsentRequestsController(
                 : Problem(title: "Verification code could not be sent.", statusCode: StatusCodes.Status400BadRequest);
         }
 
-        var request = new ConsentRequest(
-            requestId,
-            staffId,
-            facilityId,
-            dto.Scope,
-            purpose,
-            requestExpiresAt,
-            string.Empty,
-            string.Empty,
-            ConsentRequestStatus.PendingOtp,
-            PatientId: patient.Id,
-            OtpChallengeId: otp.ChallengeId,
-            Standing: dto.Standing);
+        var request = new ConsentRequest
+        {
+            Id = requestId,
+            StaffId = staffId,
+            FacilityId = facilityId,
+            Scope = dto.Scope,
+            Purpose = purpose,
+            ExpiresAt = requestExpiresAt,
+            State = string.Empty,
+            Nonce = string.Empty,
+            Status = ConsentRequestStatus.PendingOtp,
+            PatientId = patient.Id,
+            OtpChallengeId = otp.ChallengeId,
+            Standing = dto.Standing,
+            CreatedAt = now
+        };
 
         if (!await requestStore.CreateAsync(request, cancellationToken))
         {

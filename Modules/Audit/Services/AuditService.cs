@@ -1,26 +1,26 @@
 using System.Collections.Concurrent;
-using FydaHealth.Api.Common;
 using FydaHealth.Api.Modules.Audit.DTOs;
 using FydaHealth.Api.Modules.Audit.Models;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using FaydHealth.Api.Shared.Auditing;
+using Microsoft.EntityFrameworkCore;
 
 namespace FydaHealth.Api.Modules.Audit.Services;
 
 public sealed class AuditService(
-    IAuditLogger identityAuditLogger,
+    IDbContextFactory<AuditDbContext> auditDbFactory,
     InMemoryStore clinicalStore,
     IClinicalRecordsService clinicalService,
     TimeProvider timeProvider) : IAuditService
 {
-    private readonly ConcurrentQueue<AuditIngestEvent> _ingested = new();
     private readonly ConcurrentDictionary<Guid, AuditAlert> _alerts = new();
     private readonly ConcurrentDictionary<Guid, AuditExportDto> _exports = new();
 
     // ---------------------------------------------------------------- ingest
 
-    public Task<AuditEventDto> IngestAsync(IngestAuditEventRequest request, CancellationToken cancellationToken = default)
+    public async Task<AuditEventDto> IngestAsync(IngestAuditEventRequest request, CancellationToken cancellationToken = default)
     {
+        var now = timeProvider.GetUtcNow();
         var evt = new AuditIngestEvent
         {
             ActorId = request.ActorId,
@@ -30,9 +30,28 @@ public sealed class AuditService(
             Detail = request.Detail,
             IpAddress = request.IpAddress,
             Source = request.Source ?? "unknown",
-            OccurredAtUtc = request.OccurredAtUtc ?? timeProvider.GetUtcNow()
+            OccurredAtUtc = request.OccurredAtUtc ?? now,
+            ReceivedAtUtc = now
         };
-        _ingested.Enqueue(evt);
+
+        await using (var db = await auditDbFactory.CreateDbContextAsync(cancellationToken))
+        {
+            db.AuditEvents.Add(new AuditEventRecord
+            {
+                Id = evt.Id,
+                OccurredAtUtc = evt.OccurredAtUtc,
+                ReceivedAtUtc = evt.ReceivedAtUtc,
+                Source = evt.Source,
+                Action = evt.Action,
+                Outcome = "success",
+                ActorId = evt.ActorId,
+                ActorRole = evt.ActorRole,
+                PatientId = evt.PatientUserId,
+                Details = evt.Detail,
+                IpAddress = evt.IpAddress
+            });
+            await db.SaveChangesAsync(cancellationToken);
+        }
 
         // Auto-alert on suspicious outcomes — stored under the alert's own AlertId
         if (IsSuspicious(evt))
@@ -49,7 +68,7 @@ public sealed class AuditService(
             _alerts[alert.AlertId] = alert;
         }
 
-        return Task.FromResult(new AuditEventDto
+        return new AuditEventDto
         {
             Id = evt.Id,
             OccurredAt = evt.OccurredAtUtc,
@@ -61,12 +80,12 @@ public sealed class AuditService(
             PatientId = evt.PatientUserId,
             Details = evt.Detail,
             IpAddress = evt.IpAddress
-        });
+        };
     }
 
-    // ---------------------------------------------------------------- query (merges three streams)
+    // ---------------------------------------------------------------- query (merges persisted audit + clinical chain)
 
-    public Task<AuditQueryResultDto> QueryAsync(
+    public async Task<AuditQueryResultDto> QueryAsync(
         Guid? patientId = null, Guid? actorId = null, Guid? facilityId = null,
         string? source = null, string? action = null,
         DateTimeOffset? from = null, DateTimeOffset? to = null,
@@ -76,44 +95,65 @@ public sealed class AuditService(
         if (page < 1) page = 1;
         if (pageSize is < 1 or > 500) pageSize = 100;
 
-        var all = MergeAll().AsEnumerable();
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var query = ApplyFilters(
+            db.AuditEvents.AsNoTracking(),
+            patientId, actorId, facilityId, source, action, from, to);
 
-        if (patientId is { } pid) all = all.Where(e => e.PatientId == pid);
-        if (actorId is { } aid) all = all.Where(e => e.ActorId == aid);
-        if (facilityId is { } fid) all = all.Where(e => e.FacilityId == fid);
-        if (!string.IsNullOrWhiteSpace(source)) all = all.Where(e => e.Source.Equals(source, StringComparison.OrdinalIgnoreCase));
-        if (!string.IsNullOrWhiteSpace(action)) all = all.Where(e => e.Action.Contains(action, StringComparison.OrdinalIgnoreCase));
-        if (from is { } f) all = all.Where(e => e.OccurredAt >= f);
-        if (to is { } t) all = all.Where(e => e.OccurredAt <= t);
-
-        var ordered = all.OrderByDescending(e => e.OccurredAt).ToList();
-        return Task.FromResult(new AuditQueryResultDto
-        {
-            Items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
-            TotalCount = ordered.Count
-        });
-    }
-
-    public Task<IntegrityCheckResultDto> CheckIntegrityAsync(CancellationToken cancellationToken = default)
-    {
-        var chainValid = clinicalService.VerifyAuditChain();
-        return Task.FromResult(new IntegrityCheckResultDto
-        {
-            ClinicalAuditChainValid = chainValid,
-            ClinicalAuditCount = clinicalStore.AuditLogs.Count,
-            IdentityAuditCount = identityAuditLogger is InMemoryAuditLogger inMem ? inMem.Events.Count : 0,
-            IngestedAuditCount = _ingested.Count,
-            CheckedAtUtc = timeProvider.GetUtcNow()
-        });
-    }
-
-    public Task<IReadOnlyList<AuditEventDto>> EmergencyAccessAsync(CancellationToken cancellationToken = default)
-    {
-        var results = MergeAll()
-            .Where(e => e.Action.Equals("consent.emergency", StringComparison.OrdinalIgnoreCase))
+        var persisted = await query.ToListAsync(cancellationToken);
+        var merged = persisted
+            .Select(ToDto)
+            .Concat(GetClinicalEvents())
+            .Where(e => Matches(e, patientId, actorId, facilityId, source, action, from, to))
             .OrderByDescending(e => e.OccurredAt)
             .ToList();
-        return Task.FromResult<IReadOnlyList<AuditEventDto>>(results);
+
+        return new AuditQueryResultDto
+        {
+            Items = merged.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            TotalCount = merged.Count
+        };
+    }
+
+    public async Task<IntegrityCheckResultDto> CheckIntegrityAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var identityAuditCount = await db.AuditEvents
+            .CountAsync(e => e.Source == AuditSources.IdentityConsent, cancellationToken);
+        var ingestedAuditCount = await db.AuditEvents
+            .CountAsync(e => e.Source != AuditSources.IdentityConsent, cancellationToken);
+
+        var chainValid = clinicalService.VerifyAuditChain();
+        int clinicalAuditCount;
+        lock (clinicalStore.SyncRoot)
+        {
+            clinicalAuditCount = clinicalStore.AuditLogs.Count;
+        }
+
+        return new IntegrityCheckResultDto
+        {
+            ClinicalAuditChainValid = chainValid,
+            ClinicalAuditCount = clinicalAuditCount,
+            IdentityAuditCount = identityAuditCount,
+            IngestedAuditCount = ingestedAuditCount,
+            CheckedAtUtc = timeProvider.GetUtcNow()
+        };
+    }
+
+    public async Task<IReadOnlyList<AuditEventDto>> EmergencyAccessAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var persisted = await db.AuditEvents
+            .AsNoTracking()
+            .Where(e => e.Action.ToLower() == "consent.emergency")
+            .ToListAsync(cancellationToken);
+
+        var results = persisted
+            .Select(ToDto)
+            .Concat(GetClinicalEvents().Where(e => e.Action.Equals("consent.emergency", StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(e => e.OccurredAt)
+            .ToList();
+        return results;
     }
 
     // ---------------------------------------------------------------- alerts
@@ -142,85 +182,106 @@ public sealed class AuditService(
 
     // ---------------------------------------------------------------- exports (stub)
 
-    public Task<AuditExportDto> CreateExportAsync(CreateAuditExportRequest request, CancellationToken cancellationToken = default)
+    public async Task<AuditExportDto> CreateExportAsync(CreateAuditExportRequest request, CancellationToken cancellationToken = default)
     {
-        var count = MergeAll().Count();
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var persistedCount = await db.AuditEvents.CountAsync(cancellationToken);
+        var clinicalCount = GetClinicalEvents().Count;
         var export = new AuditExportDto
         {
             ExportId = Guid.NewGuid(),
             Status = "Completed",
             DownloadUrl = $"/api/v1/audit/exports/{Guid.NewGuid()}/download",
-            EventCount = count,
+            EventCount = persistedCount + clinicalCount,
             RequestedAtUtc = timeProvider.GetUtcNow()
         };
         _exports[export.ExportId] = export;
-        return Task.FromResult(export);
+        return export;
     }
 
-    // ---------------------------------------------------------------- merge helper
+    // ---------------------------------------------------------------- helpers
 
-    private IEnumerable<AuditEventDto> MergeAll()
+    private static IQueryable<AuditEventRecord> ApplyFilters(
+        IQueryable<AuditEventRecord> query,
+        Guid? patientId, Guid? actorId, Guid? facilityId,
+        string? source, string? action,
+        DateTimeOffset? from, DateTimeOffset? to)
     {
-        // Stream 1: Dev 1 identity audit (InMemoryAuditLogger.Events)
-        if (identityAuditLogger is InMemoryAuditLogger identity)
+        if (patientId is { } pid) query = query.Where(e => e.PatientId == pid);
+        if (actorId is { } aid) query = query.Where(e => e.ActorId == aid);
+        if (facilityId is { } fid) query = query.Where(e => e.FacilityId == fid);
+        if (!string.IsNullOrWhiteSpace(source))
         {
-            foreach (var e in identity.Events)
-                yield return new AuditEventDto
-                {
-                    Id = e.Id,
-                    OccurredAt = e.OccurredAt,
-                    Source = "identity-consent",
-                    Action = e.Action,
-                    Outcome = e.Outcome,
-                    ActorId = e.ActorId,
-                    ActorRole = e.ActorRole,
-                    PatientId = e.PatientId,
-                    FacilityId = e.FacilityId,
-                    ConsentId = e.ConsentId,
-                    Details = e.Details
-                };
+            var normalizedSource = source.Trim().ToLowerInvariant();
+            query = query.Where(e => e.Source.ToLower() == normalizedSource);
         }
+        if (!string.IsNullOrWhiteSpace(action))
+        {
+            var normalizedAction = action.Trim().ToLowerInvariant();
+            query = query.Where(e => e.Action.ToLower().Contains(normalizedAction));
+        }
+        if (from is { } fromUtc) query = query.Where(e => e.OccurredAtUtc >= fromUtc);
+        if (to is { } toUtc) query = query.Where(e => e.OccurredAtUtc <= toUtc);
+        return query;
+    }
 
-        // Stream 2: Dev 3 clinical audit (InMemoryStore.AuditLogs) — hash-chained
+    private static bool Matches(
+        AuditEventDto e,
+        Guid? patientId, Guid? actorId, Guid? facilityId,
+        string? source, string? action,
+        DateTimeOffset? from, DateTimeOffset? to)
+    {
+        if (patientId is { } pid && e.PatientId != pid) return false;
+        if (actorId is { } aid && e.ActorId != aid) return false;
+        if (facilityId is { } fid && e.FacilityId != fid) return false;
+        if (!string.IsNullOrWhiteSpace(source) && !e.Source.Equals(source.Trim(), StringComparison.OrdinalIgnoreCase)) return false;
+        if (!string.IsNullOrWhiteSpace(action) && !e.Action.Contains(action.Trim(), StringComparison.OrdinalIgnoreCase)) return false;
+        if (from is { } fromUtc && e.OccurredAt < fromUtc) return false;
+        if (to is { } toUtc && e.OccurredAt > toUtc) return false;
+        return true;
+    }
+
+    private IReadOnlyList<AuditEventDto> GetClinicalEvents()
+    {
+        // Dev 3 clinical audit (InMemoryStore.AuditLogs) — hash-chained until Phase 5.
         lock (clinicalStore.SyncRoot)
         {
-            foreach (var a in clinicalStore.AuditLogs)
-            {
-                yield return new AuditEventDto
+            return clinicalStore.AuditLogs
+                .Select(a => new AuditEventDto
                 {
                     Id = a.AuditId,
                     OccurredAt = a.Timestamp,
-                    Source = "clinical-records",
+                    Source = AuditSources.ClinicalRecords,
                     Action = a.Action,
                     Outcome = a.Result,
                     ActorRole = a.Actor,
                     Details = a.Resource,
                     IpAddress = a.IP
-                };
-            }
+                })
+                .ToList();
         }
-
-        // Stream 3: Dev 4 ingested events
-        foreach (var e in _ingested.ToArray())
-            yield return new AuditEventDto
-            {
-                Id = e.Id,
-                OccurredAt = e.OccurredAtUtc,
-                Source = e.Source,
-                Action = e.Action,
-                Outcome = "success",
-                ActorId = e.ActorId,
-                ActorRole = e.ActorRole,
-                PatientId = e.PatientUserId,
-                Details = e.Detail,
-                IpAddress = e.IpAddress
-            };
     }
 
     private static bool IsSuspicious(AuditIngestEvent e) =>
         e.Action.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
         e.Action.Contains("denied", StringComparison.OrdinalIgnoreCase) ||
         e.Action.Contains("unauthorized", StringComparison.OrdinalIgnoreCase);
+
+    private static AuditEventDto ToDto(AuditEventRecord e) => new()
+    {
+        Id = e.Id,
+        OccurredAt = e.OccurredAtUtc,
+        Source = e.Source,
+        Action = e.Action,
+        Outcome = e.Outcome,
+        ActorId = e.ActorId,
+        ActorRole = e.ActorRole,
+        PatientId = e.PatientId,
+        FacilityId = e.FacilityId,
+        ConsentId = e.ConsentId,
+        Details = e.Details,
+        IpAddress = e.IpAddress
+    };
 
     private static AuditAlertDto ToDto(AuditAlert a) => new()
     {

@@ -133,25 +133,16 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
-builder.Services.AddSingleton<IAuditLogger, InMemoryAuditLogger>();
 builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
-builder.Services.AddSingleton<IOtpService, InMemoryOtpService>();
-builder.Services.AddSingleton<IStaffUserStore, InMemoryStaffUserStore>();
-builder.Services.AddSingleton<IPatientStore, InMemoryPatientStore>();
-builder.Services.AddSingleton<DevelopmentDataSeeder>();
 builder.Services.AddHttpContextAccessor();
 
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<IFaydaClient, FakeFaydaClient>();
-    builder.Services.AddSingleton<IConsentRequestStore, InMemoryConsentRequestStore>();
-    builder.Services.AddSingleton<IConsentGrantStore, InMemoryConsentGrantStore>();
-    builder.Services.AddSingleton<IPatientIdentityResolver, DevelopmentPatientIdentityResolver>();
-    builder.Services.AddSingleton<IConsentChecker, DevelopmentConsentChecker>();
 }
 else
 {
-    throw new InvalidOperationException("Production Fayda and durable consent/patient stores are not configured.");
+    throw new InvalidOperationException("Production Fayda client is not configured; the identity stores use PostgreSQL.");
 }
 
 var appDbConnectionString = builder.Configuration.GetConnectionString("FydaHealth");
@@ -162,6 +153,26 @@ if (string.IsNullOrWhiteSpace(appDbConnectionString))
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseAppDb(appDbConnectionString));
+
+// Identity, consent and OTP module (PostgreSQL schema `identity`)
+builder.Services.AddDbContext<IdentityDbContext>(options =>
+    options.UseModuleDb(appDbConnectionString, IdentityDbContext.Schema));
+builder.Services.AddScoped<IStaffUserStore, PostgresStaffUserStore>();
+builder.Services.AddScoped<IPatientStore, PostgresPatientStore>();
+builder.Services.AddScoped<IConsentRequestStore, PostgresConsentRequestStore>();
+builder.Services.AddScoped<IConsentGrantStore, PostgresConsentGrantStore>();
+builder.Services.AddScoped<IPatientIdentityResolver, PostgresPatientIdentityResolver>();
+builder.Services.AddScoped<IConsentChecker, DevelopmentConsentChecker>();
+builder.Services.AddScoped<IOtpService, PostgresOtpService>();
+builder.Services.AddScoped<DevelopmentDataSeeder>();
+
+// Audit events (PostgreSQL schema `audit`); singleton consumers create a short-lived
+// DbContext per operation through the factory.
+builder.Services.AddDbContextFactory<AuditDbContext>(options =>
+    options.UseModuleDb(appDbConnectionString, AuditDbContext.Schema));
+builder.Services.AddSingleton<AuditEventStore>();
+builder.Services.AddSingleton<IAuditLogger>(sp => sp.GetRequiredService<AuditEventStore>());
+builder.Services.AddSingleton<IAuditLogReader>(sp => sp.GetRequiredService<AuditEventStore>());
 
 builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IStaffService, StaffService>();

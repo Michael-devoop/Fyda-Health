@@ -2,11 +2,13 @@ namespace FaydHealth.Api.Modules.IdentityConsent.Models;
 
 public sealed class StaffUser
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
-    public required string FullName { get; init; }
-    public required string PhoneNumber { get; init; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public required string FullName { get; set; }
+    public required string PhoneNumber { get; set; }
+    /// <summary>Digits-only copy of PhoneNumber, used for indexed exact lookups.</summary>
+    public string NormalizedPhone { get; set; } = string.Empty;
     public required string PasswordHash { get; set; }
-    public required string Role { get; init; }
-    public required Guid FacilityId { get; init; }
-    public bool IsActive { get; init; } = true;
+    public required string Role { get; set; }
+    public required Guid FacilityId { get; set; }
+    public bool IsActive { get; set; } = true;
 }

@@ -22,6 +22,7 @@ public sealed class InMemoryPatientStore : IPatientStore
 
     public Task AddAsync(Patient patient, CancellationToken cancellationToken = default)
     {
+        patient.NormalizedFaydaId = NormalizeFaydaId(patient.FaydaId);
         _patients.TryAdd(patient.Id, patient);
         return Task.CompletedTask;
     }
@@ -37,6 +38,5 @@ public sealed class InMemoryPatientStore : IPatientStore
         return Task.FromResult(true);
     }
 
-    public static string NormalizeFaydaId(string faydaId) =>
-        new(faydaId.Where(char.IsAsciiDigit).ToArray());
+    public static string NormalizeFaydaId(string faydaId) => IdentityNormalization.NormalizeFaydaId(faydaId);
 }
