@@ -180,26 +180,27 @@ builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Clinical core (PostgreSQL schema `clinical`) + laboratory orders/results
-// (PostgreSQL schema `laboratory`); notifications remain in memory until Phase 7.
+// (PostgreSQL schema `laboratory`).
 builder.Services.AddDbContextFactory<ClinicalDbContext>(options =>
     options.UseModuleDb(appDbConnectionString, ClinicalDbContext.Schema));
 builder.Services.AddDbContextFactory<LaboratoryDbContext>(options =>
     options.UseModuleDb(appDbConnectionString, LaboratoryDbContext.Schema));
-builder.Services.AddSingleton<InMemoryStore>();
 builder.Services.AddScoped<IClinicalRecordsService>(sp => new ClinicalRecordsService(
     sp.GetRequiredService<IDbContextFactory<ClinicalDbContext>>(),
     sp.GetRequiredService<IDbContextFactory<LaboratoryDbContext>>(),
     sp.GetRequiredService<IPatientStore>(),
     sp.GetRequiredService<IConsentChecker>(),
     sp.GetRequiredService<RxServices.IMedicationReadService>(),
-    sp.GetRequiredService<InMemoryStore>(),
     sp.GetRequiredService<TimeProvider>())
 {
     FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
 });
 builder.Services.AddSingleton<IAuditService, AuditService>();
+
+// Notifications and patient portal state (PostgreSQL schema `portal`).
+builder.Services.AddDbContextFactory<PortalDbContext>(options =>
+    options.UseModuleDb(appDbConnectionString, PortalDbContext.Schema));
 builder.Services.AddSingleton<INotificationService, NotificationService>();
-builder.Services.AddSingleton<InMemoryPortalStore>();
 builder.Services.AddScoped<IPatientPortalService, PatientPortalService>();
 
 // Pharmacy module (Dev 4)

@@ -224,6 +224,55 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.ToTable("clinical_entries", "clinical");
                 });
 
+            modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.ClinicalNotification", b =>
+                {
+                    b.Property<Guid>("NotificationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("notification_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<Guid?>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("RecipientId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+
+                    b.Property<Guid?>("VisitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("visit_id");
+
+                    b.HasKey("NotificationId")
+                        .HasName("pk_clinical_notifications");
+
+                    b.HasIndex("VisitId")
+                        .HasDatabaseName("ix_clinical_notifications_visit_id");
+
+                    b.HasIndex("PatientId", "CreatedAt")
+                        .HasDatabaseName("ix_clinical_notifications_patient_id_created_at");
+
+                    b.HasIndex("RecipientId", "CreatedAt")
+                        .HasDatabaseName("ix_clinical_notifications_recipient_id_created_at");
+
+                    b.ToTable("clinical_notifications", "clinical");
+                });
+
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.Encounter", b =>
                 {
                     b.Property<Guid>("EncounterId")
@@ -505,6 +554,15 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_clinical_entries_encounters_encounter_id");
+                });
+
+            modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.ClinicalNotification", b =>
+                {
+                    b.HasOne("FydaHealth.Api.Modules.ClinicalRecords.Models.Encounter", null)
+                        .WithMany()
+                        .HasForeignKey("VisitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clinical_notifications_encounters_visit_id");
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.Encounter", b =>

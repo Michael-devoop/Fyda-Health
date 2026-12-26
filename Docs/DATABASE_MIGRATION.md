@@ -13,7 +13,7 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
 | 4 | `identity`, `audit` | Done | `staff_users`, `patients`, `consent_requests`, `consent_grants`, `otp_challenges`, `otp_send_windows`, `patient_identities`; `audit_events` |
 | 5 | `clinical` | Done | `facility_histories`, `encounters`, `visit_vitals`, `clinical_entries`, `addenda`, `visit_attachments`, `clinical_audit_logs` |
 | 6 | `laboratory` | Done | `lab_orders`, `lab_results` |
-| 7 | `audit` (alerts/exports), `portal` | Pending | Notifications and patient portal state |
+| 7 | `audit` (alerts/exports), `clinical` (notifications), `portal` | Done | `audit_alerts`, `audit_exports`, `clinical_notifications`, `notifications`, `patient_preferences`, `patient_devices` |
 | 8 | all | Pending | Hardening and cleanup |
 
 ## Phase 4 conventions
@@ -30,8 +30,8 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
   `identity.patient_identities`.
 - `audit.audit_events` is append-only and stores both identity/consent events emitted via
   `IAuditLogger` (`source = identity-consent`) and module-to-module ingested events.
-  `AuditService` still keeps alert/export state in memory until Phase 7; the patient
-  portal access log reads persisted identity events through `IAuditLogReader`.
+  Alerts and export metadata persist in the `audit` schema (Phase 7); the patient portal
+  access log reads persisted identity events through `IAuditLogReader`.
 - `ActorContext` treats the host's `Admin` role as `SuperAdmin` so clinical-record
   super-admin checks match JWT roles.
 
@@ -49,7 +49,8 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
 - SHA-256 chain hashes use UTC timestamps truncated to PostgreSQL microsecond precision so
   verification still passes after a restart. `AuditService` merges persisted `audit.audit_events`
   with `clinical.clinical_audit_logs` through an `IDbContextFactory<ClinicalDbContext>` and
-  verifies the clinical chain; alert/export state remains in memory until Phase 7.
+  verifies the clinical chain; alert and export state is persisted in the `audit` schema
+  (Phase 7).
 - `identity.patients` and `identity.consent_grants` are canonical. `Intake.Models.Patient`
   and `PatientConsent` are removed; clinical patient registration/reads use `IPatientStore`
   and consent checks use `IConsentChecker`. A canonical grant record for a patient/facility
@@ -74,10 +75,30 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
   FHIR `MedicationRequest` and `MedicationDispense` project persisted prescriptions and
   dispensations through `IMedicationReadService` without copying state into the
   laboratory or clinical schemas.
-- Notification delivery still uses the in-memory store until Phase 7; only notification
-  records are transient across restarts.
+- Notification delivery and clinical notification events persist in PostgreSQL from
+  Phase 7 onward; see the Phase 7 conventions below.
+
+## Phase 7 conventions
+
+- Suspicious ingested audit events and their auto-alerts are inserted in one transaction;
+  `audit_alerts.related_event_id` references `audit_events.id` with `Restrict`. Alert
+  updates persist status, assignee, resolution note, `updated_at_utc`, and `resolved_at_utc`.
+  Export requests persist metadata in `audit_exports` with a stable
+  `/api/v1/audit/exports/{exportId}/download` URL. `AuditService` creates short-lived
+  contexts through `IDbContextFactory<AuditDbContext>`.
+- Clinical notification events (doctor queue, routed visit, lab result ready) are stored in
+  `clinical.clinical_notifications` with the `NotificationType` as text and a `Restrict`
+  foreign key to `clinical.encounters`. They are added to the same write transaction as
+  the visit/lab action that raises them, so status, audit chain, and notification commit
+  atomically. `InMemoryStore` is removed.
+- `portal.notifications` stores notifications ingested by other modules plus the patient's
+  read timestamp; `portal.patient_preferences` stores per-patient language/notification/
+  timezone preferences; and `portal.patient_devices` stores registered patient devices.
+  Portal writes use `IDbContextFactory<PortalDbContext>`; preference creation retries once
+  on a concurrent insert conflict. `InMemoryPortalStore` is removed.
 
 Dev seed is idempotent: six staff users (phone numbers `0911000001`-`0911000006`) and two
 patients are inserted only when missing. Integration test runs should remove runtime rows
 from `identity` (`consent_*`, `otp_*`, `patient_identities`), `audit`, `clinical.*`,
-`laboratory.*`, and any synthetic `prescriptions.*` test data, and leave the seed.
+`laboratory.*`, `portal.*`, and any synthetic `prescriptions.*` test data, and leave the
+seed.

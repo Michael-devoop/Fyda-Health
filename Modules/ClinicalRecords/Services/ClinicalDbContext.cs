@@ -9,9 +9,9 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Services;
 /// <summary>
 /// Owns the `clinical` schema in the shared fydahealth database: per-facility intake
 /// histories, visits/encounters, vitals, append-only clinical entries and addenda,
-/// immutable attachments, and the SHA-256 hash-chained clinical audit log. The patient
-/// and consent records are canonical in the `identity` schema and are reached through
-/// IPatientStore and IConsentChecker rather than duplicated here.
+/// immutable attachments, clinical notifications, and the SHA-256 hash-chained clinical
+/// audit log. The patient and consent records are canonical in the `identity` schema and
+/// are reached through IPatientStore and IConsentChecker rather than duplicated here.
 /// </summary>
 public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : DbContext(options)
 {
@@ -24,6 +24,7 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
     public DbSet<Addendum> Addenda => Set<Addendum>();
     public DbSet<VisitAttachment> Attachments => Set<VisitAttachment>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ClinicalNotification> ClinicalNotifications => Set<ClinicalNotification>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -166,6 +167,26 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
                 .HasDatabaseName("ix_clinical_audit_logs_action_timestamp");
             entity.HasIndex(audit => new { audit.Resource, audit.Timestamp })
                 .HasDatabaseName("ix_clinical_audit_logs_resource_timestamp");
+        });
+
+        model.Entity<ClinicalNotification>(entity =>
+        {
+            entity.ToTable("clinical_notifications");
+            entity.HasKey(notification => notification.NotificationId).HasName("pk_clinical_notifications");
+            entity.Property(notification => notification.Type).HasConversion<string>();
+
+            entity.HasOne<Encounter>()
+                .WithMany()
+                .HasForeignKey(notification => notification.VisitId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_clinical_notifications_encounters_visit_id");
+
+            entity.HasIndex(notification => new { notification.RecipientId, notification.CreatedAt })
+                .HasDatabaseName("ix_clinical_notifications_recipient_id_created_at");
+            entity.HasIndex(notification => new { notification.PatientId, notification.CreatedAt })
+                .HasDatabaseName("ix_clinical_notifications_patient_id_created_at");
+            entity.HasIndex(notification => notification.VisitId)
+                .HasDatabaseName("ix_clinical_notifications_visit_id");
         });
     }
 

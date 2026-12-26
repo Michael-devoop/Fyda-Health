@@ -37,6 +37,8 @@ public sealed class ClinicalRecordsServiceTests
         var exception = await Assert.ThrowsAsync<ClinicalRecordException>(() => sut.Service.SubmitLabResult(order.OrderId, new SubmitLabResultRequest { TechnicianId = "tech-1", Value = "Changed", Unit = "x", RefRange = "Normal" }, "127.0.0.1"));
         Assert.Equal(409, exception.StatusCode);
         Assert.Equal(EncounterStatus.AwaitingDoctor, Assert.Single(await sut.Factory.AllAsync<Encounter>()).Status);
+        var notifications = await sut.Factory.AllAsync<ClinicalNotification>();
+        Assert.Contains(notifications, n => n.RecipientId == "doctor-1" && n.Type == NotificationType.LabResultReady);
     }
 
     [Fact]
@@ -83,7 +85,6 @@ public sealed class ClinicalRecordsServiceTests
             patients,
             new DevelopmentConsentChecker(grants, TimeProvider.System),
             new TestMedicationReadService(),
-            new InMemoryStore(),
             TimeProvider.System);
         var encounter = await service.CreateEncounter(new CreateEncounterRequest { PatientId = patient.Id, DoctorId = "doctor-1", FacilityId = Facility1 });
         return new Sut(service, factory, encounter);

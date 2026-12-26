@@ -7,9 +7,10 @@ public enum NotificationType
     VisitRouted
 }
 
-/// <summary>Dev 5 owns the notification API; the clinical module records that a
-/// notification event was raised (FR-418, FR-508 pattern) in the shared store so the
-/// doctor queue response and audit trail can show it until Dev 5 is merged.</summary>
+/// <summary>
+/// Dev 5 owns the notification API; the clinical module records that a notification
+/// event was raised (FR-418, FR-508 pattern) in clinical.clinical_notifications.
+/// </summary>
 public sealed record ClinicalNotification
 {
     public Guid NotificationId { get; init; } = Guid.NewGuid();

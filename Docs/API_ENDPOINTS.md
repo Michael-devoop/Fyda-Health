@@ -82,7 +82,8 @@ the whole list; a doctor asking for another doctor's queue gets `403`.
   (aliases `weight`, `height`, `temperature`, `pulse`, `oxygen`/`spo2` also work).
   Ranges are validated (e.g. SpO₂ ≤ 100, systolic > diastolic) → `400`.
 - `POST …/route` sets the chosen doctor, moves the visit to `InQueue`, stamps
-  `routedAt`/router, and records a doctor notification event (Dev 5 owns delivery).
+  `routedAt`/router, and records a doctor notification event persisted in
+  `clinical.clinical_notifications` (Dev 5 owns delivery and the portal APIs).
 
 Visit status flow: `Open` → routing → `InQueue` → all lab orders done → `AwaitingDoctor`
 → seal → `Closed`. A doctor may also be pre-chosen at intake (FR-416).
@@ -206,7 +207,23 @@ dotnet run --launch-profile http          # http://localhost:5211, Swagger in De
 dotnet test Tests/FydaHealth.Api.Tests.csproj
 ```
 
-Data is in-memory (`InMemoryStore` singleton); restarting clears patients, visits,
-consents and audit. Dev 1 consent records can be seeded as `PatientConsent` rows by
-that module once merged; Dev 5 notifications/audit endpoints can read the
-`ClinicalNotification` events and hash-chained `AuditLog` already recorded here.
+## Persistence
+
+All module state is persisted in the PostgreSQL `fydahealth` database, one schema per
+module; restarting the API preserves it. The legacy `InMemoryStore` and
+`InMemoryPortalStore` are removed.
+
+- `identity`: staff users, patients, consent requests/grants, OTP challenges/send windows,
+  and Fayda-to-patient identity mappings.
+- `core`: facilities, staff members, system policies.
+- `pharmacy` and `prescriptions`: drug catalog/versions and prescriptions, dispensations,
+  medication schedules, and the audit outbox.
+- `audit`: append-only `audit_events` plus persisted `audit_alerts` and `audit_exports`.
+- `clinical`: facility histories, encounters, vitals, append-only entries and addenda,
+  attachments, the hash-chained clinical audit log, and `clinical_notifications`.
+- `laboratory`: orders and immutable results/corrections.
+- `portal`: module notifications, patient preferences, and registered patient devices.
+
+Development startup seeds six staff users (phone `0911000001`–`0911000006`, password
+`Passw0rd!`) and two patients only when missing. Runtime verification rows can be removed
+from the module tables while leaving the seed.

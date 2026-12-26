@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using FydaHealth.Api.Modules.Audit.DTOs;
 using FydaHealth.Api.Modules.Audit.Models;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
@@ -12,9 +11,6 @@ public sealed class AuditService(
     IDbContextFactory<ClinicalDbContext> clinicalDbFactory,
     TimeProvider timeProvider) : IAuditService
 {
-    private readonly ConcurrentDictionary<Guid, AuditAlert> _alerts = new();
-    private readonly ConcurrentDictionary<Guid, AuditExportDto> _exports = new();
-
     // ---------------------------------------------------------------- ingest
 
     public async Task<AuditEventDto> IngestAsync(IngestAuditEventRequest request, CancellationToken cancellationToken = default)
@@ -49,22 +45,23 @@ public sealed class AuditService(
                 Details = evt.Detail,
                 IpAddress = evt.IpAddress
             });
-            await db.SaveChangesAsync(cancellationToken);
-        }
 
-        // Auto-alert on suspicious outcomes — stored under the alert's own AlertId
-        if (IsSuspicious(evt))
-        {
-            var alert = new AuditAlert
+            // Auto-alert on suspicious outcomes — stored under the alert's own AlertId
+            // in the same transaction as the triggering audit event.
+            if (IsSuspicious(evt))
             {
-                Severity = "High",
-                Title = $"Suspicious activity: {evt.Action}",
-                Description = evt.Detail ?? $"Action '{evt.Action}' from source '{evt.Source}'.",
-                RelatedEventId = evt.Id,
-                PatientUserId = evt.PatientUserId,
-                CreatedAtUtc = timeProvider.GetUtcNow()
-            };
-            _alerts[alert.AlertId] = alert;
+                db.AuditAlerts.Add(new AuditAlert
+                {
+                    Severity = "High",
+                    Title = $"Suspicious activity: {evt.Action}",
+                    Description = evt.Detail ?? $"Action '{evt.Action}' from source '{evt.Source}'.",
+                    RelatedEventId = evt.Id,
+                    PatientUserId = evt.PatientUserId,
+                    CreatedAtUtc = timeProvider.GetUtcNow()
+                });
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
         }
 
         return new AuditEventDto
@@ -160,26 +157,41 @@ public sealed class AuditService(
 
     // ---------------------------------------------------------------- alerts
 
-    public Task<IReadOnlyList<AuditAlertDto>> ListAlertsAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<AuditAlertDto>>(_alerts.Values
-            .OrderByDescending(a => a.CreatedAtUtc).Select(ToDto).ToList());
-
-    public Task<AuditAlertDto?> UpdateAlertAsync(Guid alertId, UpdateAlertRequest request, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AuditAlertDto>> ListAlertsAsync(CancellationToken cancellationToken = default)
     {
-        if (!_alerts.TryGetValue(alertId, out var alert)) return Task.FromResult<AuditAlertDto?>(null);
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var alerts = await db.AuditAlerts
+            .AsNoTracking()
+            .OrderByDescending(alert => alert.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+        return alerts.Select(ToDto).ToList();
+    }
+
+    public async Task<AuditAlertDto?> UpdateAlertAsync(Guid alertId, UpdateAlertRequest request, CancellationToken cancellationToken = default)
+    {
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        var alert = await db.AuditAlerts
+            .FirstOrDefaultAsync(item => item.AlertId == alertId, cancellationToken);
+        if (alert is null) return null;
+
+        var now = timeProvider.GetUtcNow();
         if (!string.IsNullOrWhiteSpace(request.Status)) alert.Status = request.Status.Trim();
         if (request.AssignedTo is not null) alert.AssignedTo = request.AssignedTo;
         if (request.ResolutionNote is not null) alert.ResolutionNote = request.ResolutionNote;
-        alert.UpdatedAtUtc = timeProvider.GetUtcNow();
+        alert.UpdatedAtUtc = now;
         if (alert.Status.Equals("Resolved", StringComparison.OrdinalIgnoreCase))
-            alert.ResolvedAtUtc ??= timeProvider.GetUtcNow();
-        return Task.FromResult<AuditAlertDto?>(ToDto(alert));
+            alert.ResolvedAtUtc ??= now;
+
+        await db.SaveChangesAsync(cancellationToken);
+        return ToDto(alert);
     }
 
-    public Task<AuditAlertDto> CreateAlertAsync(AuditAlert alert, CancellationToken cancellationToken = default)
+    public async Task<AuditAlertDto> CreateAlertAsync(AuditAlert alert, CancellationToken cancellationToken = default)
     {
-        _alerts[alert.AlertId] = alert;
-        return Task.FromResult(ToDto(alert));
+        await using var db = await auditDbFactory.CreateDbContextAsync(cancellationToken);
+        db.AuditAlerts.Add(alert);
+        await db.SaveChangesAsync(cancellationToken);
+        return ToDto(alert);
     }
 
     // ---------------------------------------------------------------- exports (stub)
@@ -190,16 +202,27 @@ public sealed class AuditService(
         var persistedCount = await db.AuditEvents.CountAsync(cancellationToken);
         await using var clinicalDb = await clinicalDbFactory.CreateDbContextAsync(cancellationToken);
         var clinicalCount = await clinicalDb.AuditLogs.CountAsync(cancellationToken);
-        var export = new AuditExportDto
+
+        var export = new AuditExportRecord
         {
             ExportId = Guid.NewGuid(),
             Status = "Completed",
-            DownloadUrl = $"/api/v1/audit/exports/{Guid.NewGuid()}/download",
             EventCount = persistedCount + clinicalCount,
             RequestedAtUtc = timeProvider.GetUtcNow()
         };
-        _exports[export.ExportId] = export;
-        return export;
+        export.DownloadUrl = $"/api/v1/audit/exports/{export.ExportId}/download";
+
+        db.AuditExports.Add(export);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return new AuditExportDto
+        {
+            ExportId = export.ExportId,
+            Status = export.Status,
+            DownloadUrl = export.DownloadUrl,
+            EventCount = export.EventCount,
+            RequestedAtUtc = export.RequestedAtUtc
+        };
     }
 
     // ---------------------------------------------------------------- helpers

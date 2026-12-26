@@ -14,10 +14,11 @@ namespace FydaHealth.Api.Modules.PatientPortal.Services;
 public sealed class PatientPortalService(
     IPatientStore patientStore,
     IOtpService otpService,
-    InMemoryPortalStore portalStore,
+    IDbContextFactory<PortalDbContext> portalDbFactory,
     IDbContextFactory<ClinicalDbContext> clinicalDbFactory,
     IAuditLogReader auditLogReader,
-    RxServices.IPrescriptionService prescriptions) : IPatientPortalService
+    RxServices.IPrescriptionService prescriptions,
+    TimeProvider timeProvider) : IPatientPortalService
 {
     public async Task<PortalProfileDto?> GetProfileAsync(Guid patientId, CancellationToken cancellationToken = default)
     {
@@ -78,28 +79,67 @@ public sealed class PatientPortalService(
         return (patient is null ? null : ToProfileDto(patient), null);
     }
 
-    public Task<PortalPreferencesDto> GetPreferencesAsync(Guid patientId, CancellationToken cancellationToken = default)
+    public async Task<PortalPreferencesDto> GetPreferencesAsync(Guid patientId, CancellationToken cancellationToken = default)
     {
-        var prefs = portalStore.GetOrCreate(patientId);
-        return Task.FromResult(ToPreferencesDto(prefs));
+        await using var db = await portalDbFactory.CreateDbContextAsync(cancellationToken);
+        for (var attempt = 0; ; attempt++)
+        {
+            var prefs = await db.PatientPreferences
+                .FirstOrDefaultAsync(item => item.PatientId == patientId, cancellationToken);
+            if (prefs is not null) return ToPreferencesDto(prefs);
+
+            prefs = new PatientPreferences
+            {
+                PatientId = patientId,
+                UpdatedAtUtc = timeProvider.GetUtcNow()
+            };
+            db.PatientPreferences.Add(prefs);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return ToPreferencesDto(prefs);
+            }
+            catch (DbUpdateException) when (attempt == 0)
+            {
+                // Another request created the row between the read and insert.
+                db.ChangeTracker.Clear();
+            }
+        }
     }
 
-    public Task<PortalPreferencesDto> UpdatePreferencesAsync(
+    public async Task<PortalPreferencesDto> UpdatePreferencesAsync(
         Guid patientId,
         UpdatePreferencesRequest request,
         CancellationToken cancellationToken = default)
     {
-        var prefs = portalStore.GetOrCreate(patientId);
-        if (request.Language is not null) prefs.Language = request.Language.Trim();
-        if (request.SmsNotifications.HasValue) prefs.SmsNotifications = request.SmsNotifications.Value;
-        if (request.EmailNotifications.HasValue) prefs.EmailNotifications = request.EmailNotifications.Value;
-        if (request.InAppNotifications.HasValue) prefs.InAppNotifications = request.InAppNotifications.Value;
-        if (request.Timezone is not null) prefs.Timezone = request.Timezone.Trim();
-        portalStore.Save(prefs);
-        return Task.FromResult(ToPreferencesDto(prefs));
+        await using var db = await portalDbFactory.CreateDbContextAsync(cancellationToken);
+        for (var attempt = 0; ; attempt++)
+        {
+            db.ChangeTracker.Clear();
+            var prefs = await db.PatientPreferences
+                .FirstOrDefaultAsync(item => item.PatientId == patientId, cancellationToken);
+            var isNew = prefs is null;
+            if (prefs is null)
+            {
+                prefs = new PatientPreferences { PatientId = patientId };
+                db.PatientPreferences.Add(prefs);
+            }
+
+            ApplyPreferenceUpdates(prefs, request);
+            prefs.UpdatedAtUtc = timeProvider.GetUtcNow();
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return ToPreferencesDto(prefs);
+            }
+            catch (DbUpdateException) when (isNew && attempt == 0)
+            {
+                // Another request created the row between the read and insert; retry against it.
+            }
+        }
     }
 
-    public Task<DeviceDto> RegisterDeviceAsync(
+    public async Task<DeviceDto> RegisterDeviceAsync(
         Guid patientId,
         RegisterDeviceRequest request,
         CancellationToken cancellationToken = default)
@@ -109,18 +149,54 @@ public sealed class PatientPortalService(
             PatientId = patientId,
             DeviceToken = request.DeviceToken.Trim(),
             Platform = string.IsNullOrWhiteSpace(request.Platform) ? "unknown" : request.Platform.Trim(),
-            Label = request.Label?.Trim()
+            Label = request.Label?.Trim(),
+            RegisteredAtUtc = timeProvider.GetUtcNow()
         };
-        portalStore.AddDevice(device);
-        return Task.FromResult(ToDeviceDto(device));
+
+        await using var db = await portalDbFactory.CreateDbContextAsync(cancellationToken);
+        db.PatientDevices.Add(device);
+        await db.SaveChangesAsync(cancellationToken);
+        return ToDeviceDto(device);
     }
 
-    public Task<IReadOnlyList<DeviceDto>> ListDevicesAsync(Guid patientId, CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<DeviceDto>>(
-            portalStore.ListDevices(patientId).Select(ToDeviceDto).ToList());
+    public async Task<IReadOnlyList<DeviceDto>> ListDevicesAsync(Guid patientId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await portalDbFactory.CreateDbContextAsync(cancellationToken);
+        var devices = await db.PatientDevices
+            .AsNoTracking()
+            .Where(device => device.PatientId == patientId)
+            .OrderByDescending(device => device.RegisteredAtUtc)
+            .ToListAsync(cancellationToken);
+        return devices.Select(ToDeviceDto).ToList();
+    }
 
-    public Task<bool> RemoveDeviceAsync(Guid patientId, Guid deviceId, CancellationToken cancellationToken = default)
-        => Task.FromResult(portalStore.RemoveDevice(patientId, deviceId));
+    public async Task<bool> RemoveDeviceAsync(Guid patientId, Guid deviceId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await portalDbFactory.CreateDbContextAsync(cancellationToken);
+        var device = await db.PatientDevices
+            .FirstOrDefaultAsync(item => item.PatientId == patientId && item.DeviceId == deviceId, cancellationToken);
+        if (device is null) return false;
+
+        db.PatientDevices.Remove(device);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return false;
+        }
+    }
+
+    private static void ApplyPreferenceUpdates(PatientPreferences prefs, UpdatePreferencesRequest request)
+    {
+        if (request.Language is not null) prefs.Language = request.Language.Trim();
+        if (request.SmsNotifications.HasValue) prefs.SmsNotifications = request.SmsNotifications.Value;
+        if (request.EmailNotifications.HasValue) prefs.EmailNotifications = request.EmailNotifications.Value;
+        if (request.InAppNotifications.HasValue) prefs.InAppNotifications = request.InAppNotifications.Value;
+        if (request.Timezone is not null) prefs.Timezone = request.Timezone.Trim();
+    }
 
     // ---------------------------------------------------------------- mapping
 

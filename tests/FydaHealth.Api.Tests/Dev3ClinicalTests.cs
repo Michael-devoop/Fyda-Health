@@ -93,7 +93,8 @@ public sealed class Dev3ClinicalTests
 
         var routed = await service.RouteVisit(visit.VisitId, new RouteVisitRequest { DoctorId = "doctor-1" }, Nurse(Facility1), Ip);
         Assert.Equal(EncounterStatus.InQueue, routed.Status);
-        Assert.Contains(sut.Store.Notifications, n => n.RecipientId == "doctor-1" && n.Type == NotificationType.DoctorQueue);
+        var notifications = await sut.Factory.AllAsync<ClinicalNotification>();
+        Assert.Contains(notifications, n => n.RecipientId == "doctor-1" && n.Type == NotificationType.DoctorQueue);
 
         var queue = await service.GetDoctorQueue("doctor-1", Doctor("doctor-1", Facility1), Ip);
         var item = Assert.Single(queue);
@@ -402,7 +403,6 @@ public sealed class Dev3ClinicalTests
         await patients.AddAsync(patient);
         var grants = new InMemoryConsentGrantStore();
         var labFactory = TestLaboratoryDbFactory.Create();
-        var store = new InMemoryStore();
         var medications = new TestMedicationReadService();
         var service = new ClinicalRecordsService(
             factory,
@@ -410,13 +410,11 @@ public sealed class Dev3ClinicalTests
             patients,
             new DevelopmentConsentChecker(grants, TimeProvider.System),
             medications,
-            store,
             TimeProvider.System);
-        return new Sut(store, factory, labFactory, medications, service, patient, grants);
+        return new Sut(factory, labFactory, medications, service, patient, grants);
     }
 
     private sealed record Sut(
-        InMemoryStore Store,
         TestClinicalDbFactory Factory,
         TestLaboratoryDbFactory LabFactory,
         TestMedicationReadService Medications,

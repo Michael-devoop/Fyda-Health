@@ -24,9 +24,11 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Services;
 /// clinical entries/addenda, per-facility history, attachments, laboratory orders/
 /// results, and FHIR read models. Clinical records and the audit hash chain are
 /// persisted in the `clinical` schema; laboratory orders/results are persisted in the
-/// `laboratory` schema under a shared PostgreSQL transaction. Patient and consent
-/// records are canonical in the `identity` schema through IPatientStore and
-/// IConsentChecker; medication FHIR reads come through the prescriptions read seam.
+/// `laboratory` schema under a shared PostgreSQL transaction, and clinical notification
+/// events are stored in `clinical.clinical_notifications` in the same transaction as the
+/// action that raised them. Patient and consent records are canonical in the `identity`
+/// schema through IPatientStore and IConsentChecker; medication FHIR reads come through
+/// the prescriptions read seam.
 /// </summary>
 public sealed class ClinicalRecordsService(
     IDbContextFactory<ClinicalDbContext> dbFactory,
@@ -34,7 +36,6 @@ public sealed class ClinicalRecordsService(
     IPatientStore patientStore,
     IConsentChecker consentChecker,
     IMedicationReadService medicationReadService,
-    InMemoryStore store,
     TimeProvider timeProvider) : IClinicalRecordsService
 {
     private static readonly Regex Icd10Pattern = new("^[A-Za-z][0-9]{2}(\\.[0-9A-Za-z]{1,4})?$", RegexOptions.Compiled);
@@ -827,8 +828,8 @@ public sealed class ClinicalRecordsService(
             visit.Status = EncounterStatus.InQueue;
             visit.RoutedAt = now;
             visit.RoutedBy = ActorId(effectiveActor, request.RoutedBy);
-            Notify(NotificationType.DoctorQueue, visit.DoctorId, visit.PatientId, visitId,
-                request.Message?.Trim() ?? $"Patient routed to your queue for visit {visitId}.");
+            Notify(db, NotificationType.DoctorQueue, visit.DoctorId, visit.PatientId, visitId,
+                request.Message?.Trim() ?? $"Patient routed to your queue for visit {visitId}.", now);
             await AppendAuditAsync(db, visit.RoutedBy, "VisitRouted", visitId.ToString(), ip, "Success", now, ct);
             await AppendAuditAsync(db, visit.DoctorId, "DoctorNotified", visitId.ToString(), ip, "Success", now, ct);
             await db.SaveChangesAsync(ct);
@@ -1294,11 +1295,11 @@ public sealed class ClinicalRecordsService(
             if (allDone && visit.Status is EncounterStatus.Open or EncounterStatus.InQueue)
                 visit.Status = EncounterStatus.AwaitingDoctor;
 
+            Notify(db, NotificationType.LabResultReady, visit.DoctorId, visit.PatientId, visit.EncounterId,
+                $"Laboratory result ready for visit {visit.EncounterId}.", result.RecordedAt);
             await AppendAuditAsync(db, result.TechnicianId, "LabResultCreated", result.LabId.ToString(), ip, "Success", result.RecordedAt, ct);
             await labDb.SaveChangesAsync(ct);
             await db.SaveChangesAsync(ct);
-            Notify(NotificationType.LabResultReady, visit.DoctorId, visit.PatientId, visit.EncounterId,
-                $"Laboratory result ready for visit {visit.EncounterId}.");
             var encounterResults = await labDb.LabResults
                 .AsNoTracking()
                 .Where(item => item.EncounterId == result.EncounterId)
@@ -1731,16 +1732,24 @@ public sealed class ClinicalRecordsService(
         return items;
     }
 
-    private void Notify(NotificationType type, string recipientId, Guid patientId, Guid visitId, string message)
+    private static void Notify(
+        ClinicalDbContext db,
+        NotificationType type,
+        string recipientId,
+        Guid patientId,
+        Guid visitId,
+        string message,
+        DateTimeOffset createdAt)
     {
         if (string.IsNullOrWhiteSpace(recipientId)) return;
-        store.Notifications.Add(new ClinicalNotification
+        db.ClinicalNotifications.Add(new ClinicalNotification
         {
             Type = type,
             RecipientId = recipientId.Trim(),
             PatientId = patientId,
             VisitId = visitId,
-            Message = message
+            Message = message,
+            CreatedAt = createdAt
         });
     }
 

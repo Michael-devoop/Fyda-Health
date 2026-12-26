@@ -23,6 +23,76 @@ namespace FydaHealth.Api.Modules.Audit.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditAlert", b =>
+                {
+                    b.Property<Guid>("AlertId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<string>("AssignedTo")
+                        .HasColumnType("text")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("PatientUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_user_id");
+
+                    b.Property<Guid?>("RelatedEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("related_event_id");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasColumnType("text")
+                        .HasColumnName("resolution_note");
+
+                    b.Property<DateTimeOffset?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at_utc");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("severity");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("AlertId")
+                        .HasName("pk_audit_alerts");
+
+                    b.HasIndex("CreatedAtUtc")
+                        .HasDatabaseName("ix_audit_alerts_created_at_utc");
+
+                    b.HasIndex("RelatedEventId")
+                        .HasDatabaseName("ix_audit_alerts_related_event_id");
+
+                    b.HasIndex("Status", "CreatedAtUtc")
+                        .HasDatabaseName("ix_audit_alerts_status_created_at_utc");
+
+                    b.ToTable("audit_alerts", "audit");
+                });
+
             modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditEventRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -104,6 +174,48 @@ namespace FydaHealth.Api.Modules.Audit.Migrations
                         .HasDatabaseName("ix_audit_events_source_occurred_at_utc");
 
                     b.ToTable("audit_events", "audit");
+                });
+
+            modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditExportRecord", b =>
+                {
+                    b.Property<Guid>("ExportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("export_id");
+
+                    b.Property<string>("DownloadUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("download_url");
+
+                    b.Property<int>("EventCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("event_count");
+
+                    b.Property<DateTimeOffset>("RequestedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("ExportId")
+                        .HasName("pk_audit_exports");
+
+                    b.HasIndex("RequestedAtUtc")
+                        .HasDatabaseName("ix_audit_exports_requested_at_utc");
+
+                    b.ToTable("audit_exports", "audit");
+                });
+
+            modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditAlert", b =>
+                {
+                    b.HasOne("FydaHealth.Api.Modules.Audit.Models.AuditEventRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_audit_alerts_audit_events_related_event_id");
                 });
 #pragma warning restore 612, 618
         }
