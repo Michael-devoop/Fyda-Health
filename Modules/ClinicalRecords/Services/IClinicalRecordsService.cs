@@ -52,11 +52,11 @@ public interface IClinicalRecordsService
     Task<LabResultDto> SubmitLabResult(Guid orderId, SubmitLabResultRequest request, ActorContext actor, string ip, CancellationToken cancellationToken = default);
     Task<LabResultDto> CreateLabResultCorrection(Guid resultId, CreateLabResultCorrectionRequest request, ActorContext actor, string ip, CancellationToken cancellationToken = default);
 
-    // FHIR R4 read models (later stage). Medication data lives with Dev 4, so those
-    // two return an empty (but consent-checked) read model for now.
+    // FHIR R4 read models: observations combine persisted vitals and laboratory
+    // results; medication reads project persisted prescriptions/dispensations.
     Task<PatientDto> FhirGetPatient(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<VisitDto>> FhirGetEncounters(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<FhirObservationDto>> FhirGetObservations(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<FhirObservationDto>> FhirGetMedicationRequests(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<FhirObservationDto>> FhirGetMedicationDispenses(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<FhirMedicationRequestDto>> FhirGetMedicationRequests(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<FhirMedicationDispenseDto>> FhirGetMedicationDispenses(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default);
 }

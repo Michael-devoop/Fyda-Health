@@ -150,8 +150,8 @@ Resource ids are internal Guids; `?patient=` takes an internal patient id, never
 | GET | `/fhir/R4/Patient/{id}` | System integration, Super admin | Yes | patient record (Fayda ID only inside the body's `identifier`) |
 | GET | `/fhir/R4/Encounter?patient=` | System integration, Super admin | Yes | visits (`Open`/`InQueue`→`arrived`/`in-progress`, `Closed`→`finished`) |
 | GET | `/fhir/R4/Observation?patient=` | System integration, Super admin | Yes | vitals as LOINC Observations + lab results as laboratory Observations |
-| GET | `/fhir/R4/MedicationRequest?patient=` | System integration, Super admin | Yes | empty Bundle until Dev 4 prescriptions are merged |
-| GET | `/fhir/R4/MedicationDispense?patient=` | System integration, Super admin | Yes | empty Bundle until Dev 4 dispenses are merged |
+| GET | `/fhir/R4/MedicationRequest?patient=` | System integration, Super admin | Yes | persisted prescriptions/items as `MedicationRequest` resources |
+| GET | `/fhir/R4/MedicationDispense?patient=` | System integration, Super admin | Yes | persisted dispensation items as `MedicationDispense` resources |
 
 Searches return a `Bundle` (`total`, self `link`, `entry[].resource`).
 

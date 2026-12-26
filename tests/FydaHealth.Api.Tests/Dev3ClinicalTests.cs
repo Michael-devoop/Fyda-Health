@@ -5,6 +5,7 @@ using FydaHealth.Api.Modules.ClinicalRecords.Models;
 using FydaHealth.Api.Modules.Intake.Models;
 using FydaHealth.Api.Modules.Laboratory.Models;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
+using FaydaHealth.Prescriptions.Services;
 using FaydHealth.Api.Modules.IdentityConsent.Models;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
 using FaydHealth.Api.Shared.Authorization.Consent;
@@ -182,7 +183,7 @@ public sealed class Dev3ClinicalTests
             Value = "13.4", Unit = "g/dL", RefRange = "12-16", Reason = "hemolyzed sample re-run"
         }, LabTech(Facility1), Ip);
         Assert.Equal(result.LabId, correction.CorrectionOfResultId);
-        Assert.Equal("13.1", sut.Store.LabResults.Single(r => r.LabId == result.LabId).Value);
+        Assert.Equal("13.1", (await sut.LabFactory.AllAsync<LabResult>()).Single(r => r.LabId == result.LabId).Value);
         var results = await service.GetVisitLabResults(visit.VisitId, LabTech(Facility1), Ip);
         Assert.Equal(2, results.Count);
         Assert.True(results.Single(r => r.LabId == result.LabId).IsSuperseded);
@@ -193,6 +194,52 @@ public sealed class Dev3ClinicalTests
 
         var worklist = await service.GetLabOrders(LabOrderStatus.Completed, LabTech(Facility1), Ip);
         Assert.Single(worklist);
+
+        var secondOrder = await service.CreateLabOrder(visit.VisitId,
+            new CreateLabOrderRequest { DoctorId = "doctor-1", Test = "Urinalysis" }, Doctor("doctor-1", Facility1), Ip);
+        var cancelled = await service.CancelLabOrder(secondOrder.OrderId, "doctor-1", Ip);
+        Assert.Equal(LabOrderStatus.Cancelled, cancelled.Status);
+        Assert.Equal(2, (await sut.LabFactory.AllAsync<LabOrder>()).Count);
+        Assert.Equal(409, (await Assert.ThrowsAsync<ClinicalRecordException>(() => service.SubmitLabResult(secondOrder.OrderId,
+            new SubmitLabResultRequest { Value = "n/a", Unit = "x", RefRange = "x" }, LabTech(Facility1), Ip))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Fhir_MedicationRequestsAndDispenses_ProjectPersistedPrescriptions()
+    {
+        var sut = await CreateSut();
+        var patient = sut.Patient;
+        var visit = await OpenRoutedVisit(sut, "doctor-1");
+        var prescriptionId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var dispensationId = Guid.NewGuid();
+        var doctorId = Guid.NewGuid();
+        var pharmacistId = Guid.NewGuid();
+        var issuedAt = DateTime.UtcNow.AddMinutes(-30);
+        var dispensedAt = DateTime.UtcNow.AddMinutes(-10);
+        sut.Medications.Requests.Add(new MedicationRequestSnapshot(
+            prescriptionId, itemId, patient.Id, visit.VisitId, doctorId,
+            "Amoxicillin", "500 mg", "1 capsule", "Three times daily", 7, 21,
+            "Take with food", "PartiallyDispensed", issuedAt));
+        sut.Medications.Dispenses.Add(new MedicationDispenseSnapshot(
+            dispensationId, prescriptionId, itemId, patient.Id, visit.VisitId,
+            "Amoxicillin", "500 mg", 10, "BATCH-1", false, pharmacistId,
+            dispensedAt, "PartiallyDispensed"));
+
+        var system = new ActorContext("hie-1", "SystemIntegration", "", ConsentState.Granted, null);
+        var request = Assert.Single(await sut.Service.FhirGetMedicationRequests(patient.Id, system, Ip));
+        Assert.Equal(itemId, request.ItemId);
+        Assert.Equal("Amoxicillin", request.DrugName);
+        Assert.Equal(21, request.Quantity);
+        Assert.Equal("PartiallyDispensed", request.Status);
+
+        var dispense = Assert.Single(await sut.Service.FhirGetMedicationDispenses(patient.Id, system, Ip));
+        Assert.Equal(dispensationId, dispense.DispensationItemId);
+        Assert.Equal(itemId, dispense.PrescriptionItemId);
+        Assert.Equal(10, dispense.Quantity);
+        Assert.Equal(pharmacistId, dispense.PharmacistId);
+        Assert.Contains(await sut.Factory.AllAsync<AuditLog>(), log => log.Action == "MedicationRequestRead");
+        Assert.Contains(await sut.Factory.AllAsync<AuditLog>(), log => log.Action == "MedicationDispenseRead");
     }
 
     [Fact]
@@ -354,19 +401,25 @@ public sealed class Dev3ClinicalTests
         };
         await patients.AddAsync(patient);
         var grants = new InMemoryConsentGrantStore();
+        var labFactory = TestLaboratoryDbFactory.Create();
         var store = new InMemoryStore();
+        var medications = new TestMedicationReadService();
         var service = new ClinicalRecordsService(
             factory,
+            labFactory,
             patients,
             new DevelopmentConsentChecker(grants, TimeProvider.System),
+            medications,
             store,
             TimeProvider.System);
-        return new Sut(store, factory, service, patient, grants);
+        return new Sut(store, factory, labFactory, medications, service, patient, grants);
     }
 
     private sealed record Sut(
         InMemoryStore Store,
         TestClinicalDbFactory Factory,
+        TestLaboratoryDbFactory LabFactory,
+        TestMedicationReadService Medications,
         IClinicalRecordsService Service,
         Patient Patient,
         InMemoryConsentGrantStore Grants);

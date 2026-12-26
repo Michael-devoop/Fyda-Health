@@ -4,6 +4,7 @@ using FydaHealth.Api.Data;
 using FydaHealth.Api.Modules.Administration.Models;
 using FydaHealth.Api.Modules.Administration.Services;
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
+using FydaHealth.Api.Modules.Laboratory.Services;
 using FydaHealth.Api.Modules.Facilities.Services;
 using FydaHealth.Api.Modules.Staff.Services;
 using PharmServices = FaydaHealth.Pharmacy.Services;
@@ -178,15 +179,19 @@ builder.Services.AddScoped<IFacilityService, FacilityService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
-// Clinical core (PostgreSQL schema `clinical`); laboratory orders/results and
-// notifications remain in memory until Phases 6/7.
+// Clinical core (PostgreSQL schema `clinical`) + laboratory orders/results
+// (PostgreSQL schema `laboratory`); notifications remain in memory until Phase 7.
 builder.Services.AddDbContextFactory<ClinicalDbContext>(options =>
     options.UseModuleDb(appDbConnectionString, ClinicalDbContext.Schema));
+builder.Services.AddDbContextFactory<LaboratoryDbContext>(options =>
+    options.UseModuleDb(appDbConnectionString, LaboratoryDbContext.Schema));
 builder.Services.AddSingleton<InMemoryStore>();
 builder.Services.AddScoped<IClinicalRecordsService>(sp => new ClinicalRecordsService(
     sp.GetRequiredService<IDbContextFactory<ClinicalDbContext>>(),
+    sp.GetRequiredService<IDbContextFactory<LaboratoryDbContext>>(),
     sp.GetRequiredService<IPatientStore>(),
     sp.GetRequiredService<IConsentChecker>(),
+    sp.GetRequiredService<RxServices.IMedicationReadService>(),
     sp.GetRequiredService<InMemoryStore>(),
     sp.GetRequiredService<TimeProvider>())
 {
@@ -229,6 +234,7 @@ builder.Services.AddScoped<RxServices.INotificationApiClient, RxServices.StubNot
 builder.Services.AddScoped<RxServices.IDrugApiClient, RxServices.InProcessDrugApiClient>();
 builder.Services.AddScoped<RxServices.IDrugInteractionChecker, RxServices.DrugInteractionChecker>();
 builder.Services.AddScoped<RxServices.IPrescriptionService, RxServices.PrescriptionService>();
+builder.Services.AddScoped<RxServices.IMedicationReadService, RxServices.MedicationReadService>();
 builder.Services.AddScoped<RxServices.IDispensingService, RxServices.DispensingService>();
 builder.Services.AddScoped<RxServices.IMedicationScheduleService, RxServices.MedicationScheduleService>();
 builder.Services.AddHostedService<RxServices.PrescriptionExpiryService>();

@@ -1,7 +1,27 @@
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
+using FydaHealth.Api.Modules.Laboratory.Services;
+using FaydaHealth.Prescriptions.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace FydaHealth.Api.Tests;
+
+internal sealed class TestMedicationReadService : IMedicationReadService
+{
+    public List<MedicationRequestSnapshot> Requests { get; } = [];
+    public List<MedicationDispenseSnapshot> Dispenses { get; } = [];
+
+    public Task<IReadOnlyList<MedicationRequestSnapshot>> GetRequestsAsync(
+        Guid patientId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<MedicationRequestSnapshot>>(
+            Requests.Where(item => item.PatientId == patientId).ToList());
+
+    public Task<IReadOnlyList<MedicationDispenseSnapshot>> GetDispensesAsync(
+        Guid patientId,
+        CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<MedicationDispenseSnapshot>>(
+            Dispenses.Where(item => item.PatientId == patientId).ToList());
+}
 
 internal sealed class TestClinicalDbFactory(DbContextOptions<ClinicalDbContext> options)
     : IDbContextFactory<ClinicalDbContext>
@@ -17,9 +37,30 @@ internal sealed class TestClinicalDbFactory(DbContextOptions<ClinicalDbContext> 
             .Options);
 }
 
+internal sealed class TestLaboratoryDbFactory(DbContextOptions<LaboratoryDbContext> options)
+    : IDbContextFactory<LaboratoryDbContext>
+{
+    public LaboratoryDbContext CreateDbContext() => new(options);
+
+    public Task<LaboratoryDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(CreateDbContext());
+
+    public static TestLaboratoryDbFactory Create() =>
+        new(new DbContextOptionsBuilder<LaboratoryDbContext>()
+            .UseInMemoryDatabase($"laboratory-tests-{Guid.NewGuid()}")
+            .Options);
+}
+
 internal static class ClinicalTestDbExtensions
 {
     public static async Task<List<TEntity>> AllAsync<TEntity>(this TestClinicalDbFactory factory)
+        where TEntity : class
+    {
+        await using var db = factory.CreateDbContext();
+        return await db.Set<TEntity>().AsNoTracking().ToListAsync();
+    }
+
+    public static async Task<List<TEntity>> AllAsync<TEntity>(this TestLaboratoryDbFactory factory)
         where TEntity : class
     {
         await using var db = factory.CreateDbContext();

@@ -9,6 +9,8 @@ using FydaHealth.Api.Modules.Intake.DTOs;
 using FydaHealth.Api.Modules.ClinicalRecords.Models;
 using FydaHealth.Api.Modules.Intake.Models;
 using FydaHealth.Api.Modules.Laboratory.Models;
+using FydaHealth.Api.Modules.Laboratory.Services;
+using FaydaHealth.Prescriptions.Services;
 using FaydHealth.Api.Modules.IdentityConsent.Models;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
 using FaydHealth.Api.Shared.Authorization.Consent;
@@ -19,15 +21,19 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Services;
 
 /// <summary>
 /// Clinical core module: intake visits + vitals + doctor routing, append-only
-/// clinical entries/addenda, per-facility history, attachments, and the remaining
-/// laboratory/FHIR read models. Core clinical records and the audit hash chain are
-/// persisted in the `clinical` schema; patient and consent records are canonical in
-/// the `identity` schema through IPatientStore and IConsentChecker.
+/// clinical entries/addenda, per-facility history, attachments, laboratory orders/
+/// results, and FHIR read models. Clinical records and the audit hash chain are
+/// persisted in the `clinical` schema; laboratory orders/results are persisted in the
+/// `laboratory` schema under a shared PostgreSQL transaction. Patient and consent
+/// records are canonical in the `identity` schema through IPatientStore and
+/// IConsentChecker; medication FHIR reads come through the prescriptions read seam.
 /// </summary>
 public sealed class ClinicalRecordsService(
     IDbContextFactory<ClinicalDbContext> dbFactory,
+    IDbContextFactory<LaboratoryDbContext> labDbFactory,
     IPatientStore patientStore,
     IConsentChecker consentChecker,
+    IMedicationReadService medicationReadService,
     InMemoryStore store,
     TimeProvider timeProvider) : IClinicalRecordsService
 {
@@ -58,6 +64,55 @@ public sealed class ClinicalRecordsService(
             try
             {
                 var result = await body(db, cancellationToken);
+                if (transaction is not null)
+                {
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                return result;
+            }
+            finally
+            {
+                if (transaction is not null)
+                {
+                    await transaction.DisposeAsync();
+                }
+            }
+        }
+        finally
+        {
+            WriteGate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Runs a clinical write together with laboratory changes in one PostgreSQL
+    /// transaction. The two module contexts stay separate (each owns its schema and
+    /// migrations history) but share the same Npgsql connection/transaction when the
+    /// provider is relational, so visit/audit writes and lab order/result writes commit
+    /// or roll back together. In-memory tests keep independent contexts guarded by WriteGate.
+    /// </summary>
+    private async Task<T> WriteWithLabAsync<T>(
+        Func<ClinicalDbContext, LaboratoryDbContext, CancellationToken, Task<T>> body,
+        CancellationToken cancellationToken)
+    {
+        await WriteGate.WaitAsync(cancellationToken);
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+            await using var labDb = await labDbFactory.CreateDbContextAsync(cancellationToken);
+            IDbContextTransaction? transaction = null;
+            try
+            {
+                if (db.Database.IsRelational() && labDb.Database.IsRelational())
+                {
+                    await db.Database.OpenConnectionAsync(cancellationToken);
+                    var connection = db.Database.GetDbConnection();
+                    labDb.Database.SetDbConnection(connection, contextOwnsConnection: false);
+                    transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+                    await labDb.Database.UseTransactionAsync(transaction.GetDbTransaction(), cancellationToken);
+                }
+
+                var result = await body(db, labDb, cancellationToken);
                 if (transaction is not null)
                 {
                     await transaction.CommitAsync(cancellationToken);
@@ -111,6 +166,42 @@ public sealed class ClinicalRecordsService(
         return await db.Encounters
             .FromSqlInterpolated(
                 $"SELECT * FROM clinical.encounters WHERE encounter_id = {encounterId} FOR UPDATE")
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private static async Task<LabOrder?> LockLabOrderAsync(
+        LaboratoryDbContext db,
+        Guid orderId,
+        CancellationToken cancellationToken)
+    {
+        if (!db.Database.IsNpgsql())
+        {
+            return await db.LabOrders.FirstOrDefaultAsync(
+                order => order.OrderId == orderId,
+                cancellationToken);
+        }
+
+        return await db.LabOrders
+            .FromSqlInterpolated(
+                $"SELECT * FROM laboratory.lab_orders WHERE order_id = {orderId} FOR UPDATE")
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private static async Task<LabResult?> LockLabResultAsync(
+        LaboratoryDbContext db,
+        Guid resultId,
+        CancellationToken cancellationToken)
+    {
+        if (!db.Database.IsNpgsql())
+        {
+            return await db.LabResults.FirstOrDefaultAsync(
+                result => result.LabId == resultId,
+                cancellationToken);
+        }
+
+        return await db.LabResults
+            .FromSqlInterpolated(
+                $"SELECT * FROM laboratory.lab_results WHERE lab_id = {resultId} FOR UPDATE")
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -237,21 +328,32 @@ public sealed class ClinicalRecordsService(
     public Task<LabOrderDto> CancelLabOrder(Guid orderId, string actor, string ip, CancellationToken cancellationToken = default)
     {
         ValidateText(actor, "Actor");
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
-            var order = store.LabOrders.FirstOrDefault(item => item.OrderId == orderId)
+            var orderRef = await labDb.LabOrders
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.OrderId == orderId, ct)
+                ?? throw new ClinicalRecordException(404, "Lab order not found.");
+            var encounter = await LockEncounterAsync(db, orderRef.EncounterId, ct)
+                ?? throw new ClinicalRecordException(404, "Visit not found.");
+            var order = await LockLabOrderAsync(labDb, orderId, ct)
                 ?? throw new ClinicalRecordException(404, "Lab order not found.");
             if (order.Status != LabOrderStatus.Ordered)
                 throw new ClinicalRecordException(409, "Only ordered lab tests can be cancelled.");
 
             order.Status = LabOrderStatus.Cancelled;
-            var encounter = await RequireEncounterAsync(db, order.EncounterId, ct);
-            if (store.LabOrders.Where(item => item.EncounterId == order.EncounterId)
-                    .All(item => item.Status is LabOrderStatus.Completed or LabOrderStatus.Cancelled)
-                && encounter.Status == EncounterStatus.Open)
+            var orders = await labDb.LabOrders
+                .AsNoTracking()
+                .Where(item => item.EncounterId == order.EncounterId)
+                .ToListAsync(ct);
+            var allDone = orders.All(item => item.OrderId == order.OrderId
+                ? true
+                : item.Status is LabOrderStatus.Completed or LabOrderStatus.Cancelled);
+            if (allDone && encounter.Status == EncounterStatus.Open)
                 encounter.Status = EncounterStatus.AwaitingDoctor;
 
             await AppendAuditAsync(db, actor.Trim(), "LabOrderCancelled", orderId.ToString(), ip, "Success", Now(), ct);
+            await labDb.SaveChangesAsync(ct);
             await db.SaveChangesAsync(ct);
             return ToDto(order);
         }, cancellationToken);
@@ -343,7 +445,7 @@ public sealed class ClinicalRecordsService(
     {
         ValidateDates(from, to);
         (page, pageSize) = NormalizePage(page, pageSize);
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
             Patient? patient = null;
             if (!string.IsNullOrWhiteSpace(faydaId))
@@ -374,6 +476,12 @@ public sealed class ClinicalRecordsService(
                 : await db.Addenda
                     .AsNoTracking()
                     .Where(addendum => entryIds.Contains(addendum.TargetEntryId))
+                    .ToListAsync(ct);
+            var labResults = encounterIds.Count == 0 || !(recordType is null or "LabResult")
+                ? []
+                : await labDb.LabResults
+                    .AsNoTracking()
+                    .Where(result => encounterIds.Contains(result.EncounterId))
                     .ToListAsync(ct);
 
             var results = new List<RecordSearchResultDto>();
@@ -421,7 +529,7 @@ public sealed class ClinicalRecordsService(
 
             if (recordType is null or "LabResult")
             {
-                results.AddRange(store.LabResults
+                results.AddRange(labResults
                     .Where(item => encounterIds.Contains(item.EncounterId)
                         && encounterMap.TryGetValue(item.EncounterId, out var encounter)
                         && Match(encounter.FacilityId, facilityId)
@@ -438,7 +546,7 @@ public sealed class ClinicalRecordsService(
                             FacilityId = encounter.FacilityId,
                             AuthorId = item.DoctorId,
                             CreatedAt = item.RecordedAt,
-                            Record = ToLabResultDto(item, store.LabResults)
+                            Record = ToLabResultDto(item, labResults)
                         };
                     }));
             }
@@ -593,7 +701,7 @@ public sealed class ClinicalRecordsService(
     }
 
     public Task<FacilityHistoryDto> GetFacilityHistory(Guid patientId, string? facilityId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
-        => WriteAsync(async (db, ct) =>
+        => WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(actor, "Nurse", "Doctor");
             var patient = await RequirePatientAsync(patientId, ct);
@@ -623,7 +731,7 @@ public sealed class ClinicalRecordsService(
                 .ToListAsync(ct);
             visits = visits.OrderByDescending(visit => visit.CreatedAt).ToList();
             var visitIds = visits.Select(visit => visit.EncounterId).ToHashSet();
-            var historyItems = await BuildHistoryItemsAsync(db, visitIds, visits, facility, null, null, null, null, ct);
+            var historyItems = await BuildHistoryItemsAsync(db, labDb, visitIds, visits, facility, null, null, null, null, ct);
             await AppendAuditAsync(db, ActorId(actor, "system"), "FacilityHistoryRead", patientId.ToString(), ip, "Success", Now(), ct);
             await db.SaveChangesAsync(ct);
 
@@ -787,7 +895,7 @@ public sealed class ClinicalRecordsService(
     }
 
     public Task<VisitDetailDto> GetVisit(Guid visitId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
-        => WriteAsync(async (db, ct) =>
+        => WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(actor, "Nurse", "Doctor", "LabTechnician");
             var visit = await RequireEncounterAsync(db, visitId, ct);
@@ -797,6 +905,8 @@ public sealed class ClinicalRecordsService(
             var vitals = await db.Vitals.AsNoTracking().Where(item => item.VisitId == visitId).OrderBy(item => item.RecordedAt).ToListAsync(ct);
             var entries = await db.ClinicalEntries.AsNoTracking().Where(item => item.EncounterId == visitId).OrderBy(item => item.CreatedAt).ThenBy(item => item.Sequence).ToListAsync(ct);
             var attachments = await db.Attachments.AsNoTracking().Where(item => item.VisitId == visitId).OrderBy(item => item.UploadedAt).ToListAsync(ct);
+            var labOrders = await labDb.LabOrders.AsNoTracking().Where(item => item.EncounterId == visitId).OrderBy(item => item.OrderedAt).ToListAsync(ct);
+            var labResults = await labDb.LabResults.AsNoTracking().Where(item => item.EncounterId == visitId).OrderBy(item => item.RecordedAt).ToListAsync(ct);
             await AppendAuditAsync(db, ActorId(actor, "system"), "VisitRead", visitId.ToString(), ip, "Success", Now(), ct);
             await db.SaveChangesAsync(ct);
 
@@ -805,8 +915,8 @@ public sealed class ClinicalRecordsService(
                 Visit = ToVisitDto(visit, false),
                 Vitals = vitals.Select(ToDto).ToList(),
                 Entries = entries.Select(ToDto).ToList(),
-                LabOrders = store.LabOrders.Where(item => item.EncounterId == visitId).OrderBy(item => item.OrderedAt).Select(ToDto).ToList(),
-                LabResults = store.LabResults.Where(item => item.EncounterId == visitId).OrderBy(item => item.RecordedAt).Select(item => ToLabResultDto(item, store.LabResults)).ToList(),
+                LabOrders = labOrders.Select(ToDto).ToList(),
+                LabResults = labResults.Select(item => ToLabResultDto(item, labResults)).ToList(),
                 Attachments = attachments.Select(ToDto).ToList()
             };
         }, cancellationToken);
@@ -945,7 +1055,7 @@ public sealed class ClinicalRecordsService(
     {
         ValidateDates(from, to);
         (page, pageSize) = NormalizePage(page, pageSize);
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(actor, "Nurse", "Doctor", "LabTechnician", "SuperAdmin");
             await RequirePatientAsync(patientId, ct);
@@ -977,7 +1087,7 @@ public sealed class ClinicalRecordsService(
 
             var visits = await db.Encounters.AsNoTracking().Where(visit => visit.PatientId == patientId).ToListAsync(ct);
             var visitIds = visits.Select(visit => visit.EncounterId).ToHashSet();
-            var items = await BuildHistoryItemsAsync(db, visitIds, visits, facility, type, author, from, to, ct);
+            var items = await BuildHistoryItemsAsync(db, labDb, visitIds, visits, facility, type, author, from, to, ct);
             items = items
                 .Where(item => allowedFacilities is null || allowedFacilities.Contains(item.FacilityId))
                 .OrderByDescending(item => item.CreatedAt)
@@ -1050,13 +1160,13 @@ public sealed class ClinicalRecordsService(
             return attachment;
         }, cancellationToken);
 
-    // ---------------------------------------------------------------- laboratory (in-memory until Phase 6)
+    // ---------------------------------------------------------------- laboratory (PostgreSQL `laboratory` schema)
 
     public Task<LabOrderDto> CreateLabOrder(Guid visitId, CreateLabOrderRequest request, ActorContext actor, string ip, CancellationToken cancellationToken = default)
     {
         ValidateText(request.Test, "Test");
         var effectiveActor = actor.WithConsent(request.ConsentGranted);
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(effectiveActor, "Doctor");
             var visit = await LockEncounterAsync(db, visitId, ct) ?? throw new ClinicalRecordException(404, "Visit not found.");
@@ -1079,21 +1189,23 @@ public sealed class ClinicalRecordsService(
                 Priority = string.IsNullOrWhiteSpace(request.Priority) ? "Routine" : request.Priority.Trim(),
                 OrderedAt = Now()
             };
-            store.LabOrders.Add(order);
+            labDb.LabOrders.Add(order);
             await AppendAuditAsync(db, order.DoctorId, "LabOrderCreated", order.OrderId.ToString(), ip, "Success", order.OrderedAt, ct);
+            await labDb.SaveChangesAsync(ct);
             await db.SaveChangesAsync(ct);
             return ToDto(order);
         }, cancellationToken);
     }
 
     public Task<IReadOnlyList<LabOrderDto>> GetLabOrders(LabOrderStatus? status, ActorContext actor, string ip, CancellationToken cancellationToken = default)
-        => WriteAsync(async (db, ct) =>
+        => WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(actor, "LabTechnician");
-            var orders = store.LabOrders
-                .Where(order => status is null || order.Status == status)
+            var orders = await labDb.LabOrders
+                .AsNoTracking()
+                .Where(order => status == null || order.Status == status)
                 .OrderBy(order => order.OrderedAt)
-                .ToList();
+                .ToListAsync(ct);
             var visits = await db.Encounters.AsNoTracking().ToListAsync(ct);
             var visitMap = visits.ToDictionary(visit => visit.EncounterId);
             var result = new List<LabOrderDto>();
@@ -1110,18 +1222,21 @@ public sealed class ClinicalRecordsService(
         }, cancellationToken);
 
     public Task<IReadOnlyList<LabResultDto>> GetVisitLabResults(Guid visitId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
-        => WriteAsync(async (db, ct) =>
+        => WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(actor, "Doctor", "LabTechnician");
             var visit = await RequireEncounterAsync(db, visitId, ct);
             EnsureFacilityScope(actor, visit.FacilityId);
             await EnsureConsentAsync(visit.PatientId, visit.FacilityId, actor, ct);
-            await AppendAuditAsync(db, ActorId(actor, "system"), "LabResultsRead", visitId.ToString(), ip, "Success", Now(), ct);
-            await db.SaveChangesAsync(ct);
-            return (IReadOnlyList<LabResultDto>)store.LabResults
+            var results = await labDb.LabResults
+                .AsNoTracking()
                 .Where(result => result.EncounterId == visitId)
                 .OrderBy(result => result.RecordedAt)
-                .Select(result => ToLabResultDto(result, store.LabResults))
+                .ToListAsync(ct);
+            await AppendAuditAsync(db, ActorId(actor, "system"), "LabResultsRead", visitId.ToString(), ip, "Success", Now(), ct);
+            await db.SaveChangesAsync(ct);
+            return (IReadOnlyList<LabResultDto>)results
+                .Select(result => ToLabResultDto(result, results))
                 .ToList();
         }, cancellationToken);
 
@@ -1129,18 +1244,23 @@ public sealed class ClinicalRecordsService(
     {
         ValidateText(request.Value, "Value");
         var effectiveActor = actor.WithConsent(request.ConsentGranted);
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(effectiveActor, "LabTechnician");
-            var order = store.LabOrders.FirstOrDefault(item => item.OrderId == orderId)
+            var orderRef = await labDb.LabOrders
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.OrderId == orderId, ct)
                 ?? throw new ClinicalRecordException(404, "Lab order not found.");
-            var visit = await LockEncounterAsync(db, order.EncounterId, ct) ?? throw new ClinicalRecordException(404, "Visit not found.");
+            var visit = await LockEncounterAsync(db, orderRef.EncounterId, ct)
+                ?? throw new ClinicalRecordException(404, "Visit not found.");
+            var order = await LockLabOrderAsync(labDb, orderId, ct)
+                ?? throw new ClinicalRecordException(404, "Lab order not found.");
             EnsureNotSealed(visit, "attach a laboratory result to");
             EnsureFacilityScope(effectiveActor, visit.FacilityId);
             await EnsureConsentAsync(visit.PatientId, visit.FacilityId, effectiveActor, ct);
             if (order.Status == LabOrderStatus.Cancelled)
                 throw new ClinicalRecordException(409, "Cancelled lab orders cannot receive results.");
-            if (store.LabResults.Any(result => result.OrderId == orderId && result.CorrectionOfResultId is null))
+            if (await labDb.LabResults.AnyAsync(result => result.OrderId == orderId && result.CorrectionOfResultId == null, ct))
                 throw new ClinicalRecordException(409, "A result has already been submitted for this order. Use a correction instead.");
             var technicianId = ActorId(effectiveActor, request.TechnicianId);
             ValidateText(technicianId, "Technician ID");
@@ -1161,17 +1281,29 @@ public sealed class ClinicalRecordsService(
                 RecordedAt = Now()
             };
             result = result with { Hash = Hash(JsonSerializer.Serialize(result)) };
-            store.LabResults.Add(result);
+            labDb.LabResults.Add(result);
             order.Status = LabOrderStatus.Completed;
-            if (store.LabOrders.Where(item => item.EncounterId == order.EncounterId)
-                    .All(item => item.Status is LabOrderStatus.Completed or LabOrderStatus.Cancelled)
-                && visit.Status is EncounterStatus.Open or EncounterStatus.InQueue)
+
+            var orders = await labDb.LabOrders
+                .AsNoTracking()
+                .Where(item => item.EncounterId == order.EncounterId)
+                .ToListAsync(ct);
+            var allDone = orders.All(item => item.OrderId == order.OrderId
+                ? true
+                : item.Status is LabOrderStatus.Completed or LabOrderStatus.Cancelled);
+            if (allDone && visit.Status is EncounterStatus.Open or EncounterStatus.InQueue)
                 visit.Status = EncounterStatus.AwaitingDoctor;
+
+            await AppendAuditAsync(db, result.TechnicianId, "LabResultCreated", result.LabId.ToString(), ip, "Success", result.RecordedAt, ct);
+            await labDb.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(ct);
             Notify(NotificationType.LabResultReady, visit.DoctorId, visit.PatientId, visit.EncounterId,
                 $"Laboratory result ready for visit {visit.EncounterId}.");
-            await AppendAuditAsync(db, result.TechnicianId, "LabResultCreated", result.LabId.ToString(), ip, "Success", result.RecordedAt, ct);
-            await db.SaveChangesAsync(ct);
-            return ToLabResultDto(result, store.LabResults);
+            var encounterResults = await labDb.LabResults
+                .AsNoTracking()
+                .Where(item => item.EncounterId == result.EncounterId)
+                .ToListAsync(ct);
+            return ToLabResultDto(result, encounterResults);
         }, cancellationToken);
     }
 
@@ -1181,14 +1313,19 @@ public sealed class ClinicalRecordsService(
         ValidateText(request.Unit, "Unit");
         ValidateText(request.RefRange, "Reference range");
         var effectiveActor = actor.WithConsent(request.ConsentGranted);
-        return WriteAsync(async (db, ct) =>
+        return WriteWithLabAsync(async (db, labDb, ct) =>
         {
             EnsureRole(effectiveActor, "LabTechnician");
-            var original = store.LabResults.FirstOrDefault(item => item.LabId == resultId)
+            var originalRef = await labDb.LabResults
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.LabId == resultId, ct)
                 ?? throw new ClinicalRecordException(404, "Lab result not found.");
-            if (store.LabResults.Any(item => item.CorrectionOfResultId == resultId))
+            var visit = await LockEncounterAsync(db, originalRef.EncounterId, ct)
+                ?? throw new ClinicalRecordException(404, "Visit not found.");
+            var original = await LockLabResultAsync(labDb, resultId, ct)
+                ?? throw new ClinicalRecordException(404, "Lab result not found.");
+            if (await labDb.LabResults.AnyAsync(item => item.CorrectionOfResultId == resultId, ct))
                 throw new ClinicalRecordException(409, "This result has already been corrected. Correct the latest result instead.");
-            var visit = await LockEncounterAsync(db, original.EncounterId, ct) ?? throw new ClinicalRecordException(404, "Visit not found.");
             EnsureFacilityScope(effectiveActor, visit.FacilityId);
             await EnsureConsentAsync(visit.PatientId, visit.FacilityId, effectiveActor, ct);
             var technicianId = ActorId(effectiveActor, request.TechnicianId);
@@ -1210,10 +1347,15 @@ public sealed class ClinicalRecordsService(
                 RecordedAt = Now()
             };
             correction = correction with { Hash = Hash(JsonSerializer.Serialize(correction)) };
-            store.LabResults.Add(correction);
+            labDb.LabResults.Add(correction);
             await AppendAuditAsync(db, correction.TechnicianId, "LabResultCorrected", correction.LabId.ToString(), ip, "Success", correction.RecordedAt, ct);
+            await labDb.SaveChangesAsync(ct);
             await db.SaveChangesAsync(ct);
-            return ToLabResultDto(correction, store.LabResults);
+            var encounterResults = await labDb.LabResults
+                .AsNoTracking()
+                .Where(item => item.EncounterId == correction.EncounterId)
+                .ToListAsync(ct);
+            return ToLabResultDto(correction, encounterResults);
         }, cancellationToken);
     }
 
@@ -1241,7 +1383,7 @@ public sealed class ClinicalRecordsService(
         }, cancellationToken);
 
     public Task<IReadOnlyList<FhirObservationDto>> FhirGetObservations(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
-        => WriteAsync(async (db, ct) =>
+        => WriteWithLabAsync(async (db, labDb, ct) =>
         {
             await FhirPatientCheckedAsync(db, patientId, actor, ip, "ObservationRead", ct);
             var visitIds = await db.Encounters
@@ -1252,6 +1394,9 @@ public sealed class ClinicalRecordsService(
             var vitals = visitIds.Count == 0
                 ? []
                 : await db.Vitals.AsNoTracking().Where(item => visitIds.Contains(item.VisitId)).ToListAsync(ct);
+            var labResults = visitIds.Count == 0
+                ? []
+                : await labDb.LabResults.AsNoTracking().Where(item => visitIds.Contains(item.EncounterId)).ToListAsync(ct);
             var observations = new List<FhirObservationDto>();
             foreach (var item in vitals)
             {
@@ -1279,8 +1424,7 @@ public sealed class ClinicalRecordsService(
                 Add("8867-4", "Heart rate", item.PulseBpm, "/min");
                 Add("59408-5", "Oxygen saturation", item.OxygenSaturationPct, "%");
             }
-            observations.AddRange(store.LabResults
-                .Where(result => visitIds.Contains(result.EncounterId))
+            observations.AddRange(labResults
                 .Select(result => new FhirObservationDto
                 {
                     Kind = "LabResult",
@@ -1296,20 +1440,53 @@ public sealed class ClinicalRecordsService(
             return (IReadOnlyList<FhirObservationDto>)observations.OrderByDescending(item => item.EffectiveAt).ToList();
         }, cancellationToken);
 
-    public Task<IReadOnlyList<FhirObservationDto>> FhirGetMedicationRequests(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<FhirMedicationRequestDto>> FhirGetMedicationRequests(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
         => WriteAsync(async (db, ct) =>
         {
             await FhirPatientCheckedAsync(db, patientId, actor, ip, "MedicationRequestRead", ct);
+            var requests = await medicationReadService.GetRequestsAsync(patientId, ct);
             await db.SaveChangesAsync(ct);
-            return (IReadOnlyList<FhirObservationDto>)[];
+            return (IReadOnlyList<FhirMedicationRequestDto>)requests.Select(item => new FhirMedicationRequestDto
+            {
+                PrescriptionId = item.PrescriptionId,
+                ItemId = item.ItemId,
+                PatientId = item.PatientId,
+                VisitId = item.VisitId,
+                DoctorId = item.DoctorId,
+                DrugName = item.DrugName,
+                Strength = item.Strength,
+                Dose = item.Dose,
+                Frequency = item.Frequency,
+                DurationDays = item.DurationDays,
+                Quantity = item.Quantity,
+                Instructions = item.Instructions,
+                Status = item.Status,
+                IssuedAt = item.IssuedAtUtc
+            }).ToList();
         }, cancellationToken);
 
-    public Task<IReadOnlyList<FhirObservationDto>> FhirGetMedicationDispenses(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<FhirMedicationDispenseDto>> FhirGetMedicationDispenses(Guid patientId, ActorContext actor, string ip, CancellationToken cancellationToken = default)
         => WriteAsync(async (db, ct) =>
         {
             await FhirPatientCheckedAsync(db, patientId, actor, ip, "MedicationDispenseRead", ct);
+            var dispenses = await medicationReadService.GetDispensesAsync(patientId, ct);
             await db.SaveChangesAsync(ct);
-            return (IReadOnlyList<FhirObservationDto>)[];
+            return (IReadOnlyList<FhirMedicationDispenseDto>)dispenses.Select(item => new FhirMedicationDispenseDto
+            {
+                DispensationItemId = item.DispensationItemId,
+                PrescriptionId = item.PrescriptionId,
+                PrescriptionItemId = item.PrescriptionItemId,
+                PatientId = item.PatientId,
+                VisitId = item.VisitId,
+                DrugName = item.DrugName,
+                Strength = item.Strength,
+                Quantity = item.Quantity,
+                BatchNumber = item.BatchNumber,
+                IsSubstitution = item.IsSubstitution,
+                PharmacistId = item.PharmacistId,
+                DispensedAt = item.DispensedAtUtc,
+                PrescriptionStatus = item.PrescriptionStatus
+            }).ToList();
         }, cancellationToken);
 
     // ---------------------------------------------------------------- helpers
@@ -1410,6 +1587,7 @@ public sealed class ClinicalRecordsService(
 
     private async Task<List<PatientHistoryItemDto>> BuildHistoryItemsAsync(
         ClinicalDbContext db,
+        LaboratoryDbContext labDb,
         HashSet<Guid> visitIds,
         IReadOnlyCollection<Encounter> visits,
         string? facility,
@@ -1435,7 +1613,11 @@ public sealed class ClinicalRecordsService(
             .AsNoTracking()
             .Where(item => visitIds.Contains(item.VisitId))
             .ToListAsync(cancellationToken);
-        return HistoryItems(visitIds, entries, addenda, vitals, visits, store.LabResults, facility, type, author, from, to);
+        var labResults = await labDb.LabResults
+            .AsNoTracking()
+            .Where(result => visitIds.Contains(result.EncounterId))
+            .ToListAsync(cancellationToken);
+        return HistoryItems(visitIds, entries, addenda, vitals, visits, labResults, facility, type, author, from, to);
     }
 
     private List<PatientHistoryItemDto> HistoryItems(

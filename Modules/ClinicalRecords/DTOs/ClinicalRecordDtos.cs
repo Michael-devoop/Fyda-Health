@@ -189,6 +189,41 @@ public sealed class FhirObservationDto
     public DateTimeOffset EffectiveAt { get; init; }
 }
 
+public sealed class FhirMedicationRequestDto
+{
+    public Guid PrescriptionId { get; init; }
+    public Guid ItemId { get; init; }
+    public Guid PatientId { get; init; }
+    public Guid VisitId { get; init; }
+    public Guid DoctorId { get; init; }
+    public string DrugName { get; init; } = string.Empty;
+    public string Strength { get; init; } = string.Empty;
+    public string Dose { get; init; } = string.Empty;
+    public string Frequency { get; init; } = string.Empty;
+    public int DurationDays { get; init; }
+    public int Quantity { get; init; }
+    public string? Instructions { get; init; }
+    public string Status { get; init; } = string.Empty;
+    public DateTime IssuedAt { get; init; }
+}
+
+public sealed class FhirMedicationDispenseDto
+{
+    public Guid DispensationItemId { get; init; }
+    public Guid PrescriptionId { get; init; }
+    public Guid PrescriptionItemId { get; init; }
+    public Guid PatientId { get; init; }
+    public Guid VisitId { get; init; }
+    public string DrugName { get; init; } = string.Empty;
+    public string Strength { get; init; } = string.Empty;
+    public int Quantity { get; init; }
+    public string BatchNumber { get; init; } = string.Empty;
+    public bool IsSubstitution { get; init; }
+    public Guid PharmacistId { get; init; }
+    public DateTime DispensedAt { get; init; }
+    public string PrescriptionStatus { get; init; } = string.Empty;
+}
+
 public sealed class RecordSearchResultDto
 {
     public string RecordType { get; init; } = string.Empty;

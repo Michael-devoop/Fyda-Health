@@ -79,8 +79,10 @@ public sealed class ClinicalRecordsServiceTests
         var grants = new InMemoryConsentGrantStore();
         var service = new ClinicalRecordsService(
             factory,
+            TestLaboratoryDbFactory.Create(),
             patients,
             new DevelopmentConsentChecker(grants, TimeProvider.System),
+            new TestMedicationReadService(),
             new InMemoryStore(),
             TimeProvider.System);
         var encounter = await service.CreateEncounter(new CreateEncounterRequest { PatientId = patient.Id, DoctorId = "doctor-1", FacilityId = Facility1 });
