@@ -24,7 +24,10 @@ public class AuditDbContext(DbContextOptions<AuditDbContext> options) : DbContex
 
         model.Entity<AuditEventRecord>(entity =>
         {
-            entity.ToTable("audit_events");
+            entity.ToTable("audit_events", table =>
+            {
+                table.HasCheckConstraint("ck_audit_events_action_not_blank", "btrim(action) <> ''");
+            });
             entity.HasKey(e => e.Id).HasName("pk_audit_events");
 
             entity.HasIndex(e => e.OccurredAtUtc)
@@ -41,7 +44,12 @@ public class AuditDbContext(DbContextOptions<AuditDbContext> options) : DbContex
 
         model.Entity<AuditAlert>(entity =>
         {
-            entity.ToTable("audit_alerts");
+            entity.ToTable("audit_alerts", table =>
+            {
+                table.HasCheckConstraint("ck_audit_alerts_severity_valid", "severity IN ('Low', 'Medium', 'High')");
+                table.HasCheckConstraint("ck_audit_alerts_status_valid", "status IN ('Open', 'Acknowledged', 'Resolved')");
+                table.HasCheckConstraint("ck_audit_alerts_title_not_blank", "btrim(title) <> ''");
+            });
             entity.HasKey(alert => alert.AlertId).HasName("pk_audit_alerts");
 
             entity.HasOne<AuditEventRecord>()
@@ -60,7 +68,11 @@ public class AuditDbContext(DbContextOptions<AuditDbContext> options) : DbContex
 
         model.Entity<AuditExportRecord>(entity =>
         {
-            entity.ToTable("audit_exports");
+            entity.ToTable("audit_exports", table =>
+            {
+                table.HasCheckConstraint("ck_audit_exports_status_valid", "status IN ('Pending', 'Completed', 'Failed')");
+                table.HasCheckConstraint("ck_audit_exports_event_count_non_negative", "event_count >= 0");
+            });
             entity.HasKey(export => export.ExportId).HasName("pk_audit_exports");
 
             entity.HasIndex(export => export.RequestedAtUtc)

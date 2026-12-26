@@ -10,6 +10,8 @@ namespace FydaHealth.Api.Modules.Audit.Controllers;
 [Route("api/v1/audit")]
 public sealed class AuditController(IAuditService audit) : ControllerBase
 {
+    private static readonly string[] AlertStatuses = ["Open", "Acknowledged", "Resolved"];
+
     private string Ip => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
     /// <summary>
@@ -21,6 +23,9 @@ public sealed class AuditController(IAuditService audit) : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<AuditEventDto>> Ingest([FromBody] IngestAuditEventRequest request, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(request.Action))
+            return BadRequest(new { message = "Action is required." });
+
         var evt = await audit.IngestAsync(request, cancellationToken);
         return Accepted(evt);
     }
@@ -59,6 +64,9 @@ public sealed class AuditController(IAuditService audit) : ControllerBase
     [Authorize(Roles = AuthorizationRoles.Admin)]
     public async Task<ActionResult<AuditAlertDto>> UpdateAlert(Guid alertId, [FromBody] UpdateAlertRequest request, CancellationToken cancellationToken)
     {
+        if (!string.IsNullOrWhiteSpace(request.Status) && !AlertStatuses.Contains(request.Status.Trim(), StringComparer.Ordinal))
+            return BadRequest(new { message = "Status must be Open, Acknowledged, or Resolved." });
+
         var result = await audit.UpdateAlertAsync(alertId, request, cancellationToken);
         return result is null ? NotFound(new { message = "Alert not found." }) : Ok(result);
     }

@@ -34,7 +34,8 @@ public sealed record OtpIssueResult(
 public sealed record OtpVerificationResult(
     OtpVerificationStatus Status,
     OtpPurpose Purpose = default,
-    Guid? SubjectId = null);
+    Guid? SubjectId = null,
+    string? PhoneNumber = null);
 
 public interface IOtpService
 {

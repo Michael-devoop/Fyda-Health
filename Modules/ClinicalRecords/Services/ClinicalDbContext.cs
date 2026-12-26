@@ -33,7 +33,11 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<FacilityHistory>(entity =>
         {
-            entity.ToTable("facility_histories");
+            entity.ToTable("facility_histories", table =>
+            {
+                table.HasCheckConstraint("ck_facility_histories_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+                table.HasCheckConstraint("ck_facility_histories_facility_not_blank", "btrim(facility_id) <> '' AND btrim(normalized_facility_id) <> ''");
+            });
             entity.HasKey(history => history.HistoryId).HasName("pk_facility_histories");
             entity.Property(history => history.FacilityId).IsRequired();
             entity.Property(history => history.NormalizedFacilityId).IsRequired();
@@ -47,7 +51,12 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<Encounter>(entity =>
         {
-            entity.ToTable("encounters");
+            entity.ToTable("encounters", table =>
+            {
+                table.HasCheckConstraint("ck_encounters_status_valid", "status IN ('Open', 'InQueue', 'AwaitingDoctor', 'Closed')");
+                table.HasCheckConstraint("ck_encounters_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+                table.HasCheckConstraint("ck_encounters_facility_not_blank", "btrim(facility_id) <> ''");
+            });
             entity.HasKey(encounter => encounter.EncounterId).HasName("pk_encounters");
             entity.Ignore(encounter => encounter.VisitId);
             entity.Property(encounter => encounter.Status).HasConversion<string>();
@@ -70,7 +79,17 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<VisitVitals>(entity =>
         {
-            entity.ToTable("visit_vitals");
+            entity.ToTable("visit_vitals", table =>
+            {
+                table.HasCheckConstraint("ck_visit_vitals_weight_range", "weight_kg IS NULL OR (weight_kg >= 0.1 AND weight_kg <= 500)");
+                table.HasCheckConstraint("ck_visit_vitals_height_range", "height_cm IS NULL OR (height_cm >= 10 AND height_cm <= 300)");
+                table.HasCheckConstraint("ck_visit_vitals_systolic_range", "systolic_mm_hg IS NULL OR (systolic_mm_hg >= 50 AND systolic_mm_hg <= 300)");
+                table.HasCheckConstraint("ck_visit_vitals_diastolic_range", "diastolic_mm_hg IS NULL OR (diastolic_mm_hg >= 30 AND diastolic_mm_hg <= 200)");
+                table.HasCheckConstraint("ck_visit_vitals_bp_relationship", "systolic_mm_hg IS NULL OR diastolic_mm_hg IS NULL OR systolic_mm_hg > diastolic_mm_hg");
+                table.HasCheckConstraint("ck_visit_vitals_temperature_range", "temperature_c IS NULL OR (temperature_c >= 25 AND temperature_c <= 45)");
+                table.HasCheckConstraint("ck_visit_vitals_pulse_range", "pulse_bpm IS NULL OR (pulse_bpm >= 20 AND pulse_bpm <= 250)");
+                table.HasCheckConstraint("ck_visit_vitals_oxygen_range", "oxygen_saturation_pct IS NULL OR (oxygen_saturation_pct >= 50 AND oxygen_saturation_pct <= 100)");
+            });
             entity.HasKey(vitals => vitals.VitalsId).HasName("pk_visit_vitals");
             entity.Ignore(vitals => vitals.EncounterId);
 
@@ -91,7 +110,11 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<ClinicalEntry>(entity =>
         {
-            entity.ToTable("clinical_entries");
+            entity.ToTable("clinical_entries", table =>
+            {
+                table.HasCheckConstraint("ck_clinical_entries_sequence_positive", "sequence >= 1");
+                table.HasCheckConstraint("ck_clinical_entries_required_text_not_blank", "btrim(type) <> '' AND btrim(author_id) <> '' AND btrim(facility_id) <> '' AND btrim(hash) <> ''");
+            });
             entity.HasKey(entry => entry.EntryId).HasName("pk_clinical_entries");
             entity.Ignore(entry => entry.VisitId);
 
@@ -120,7 +143,10 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<Addendum>(entity =>
         {
-            entity.ToTable("addenda");
+            entity.ToTable("addenda", table =>
+            {
+                table.HasCheckConstraint("ck_addenda_required_text_not_blank", "btrim(content) <> '' AND btrim(author_id) <> '' AND btrim(facility_id) <> ''");
+            });
             entity.HasKey(addendum => addendum.AddendumId).HasName("pk_addenda");
 
             entity.HasOne<ClinicalEntry>()
@@ -135,7 +161,12 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<VisitAttachment>(entity =>
         {
-            entity.ToTable("visit_attachments");
+            entity.ToTable("visit_attachments", table =>
+            {
+                table.HasCheckConstraint("ck_visit_attachments_file_not_blank", "btrim(file_name) <> '' AND btrim(sha256) <> '' AND btrim(uploaded_by) <> '' AND btrim(facility_id) <> ''");
+                table.HasCheckConstraint("ck_visit_attachments_size_range", "size_bytes > 0 AND size_bytes <= 10485760");
+                table.HasCheckConstraint("ck_visit_attachments_content_size_matches", "octet_length(content) = size_bytes");
+            });
             entity.HasKey(attachment => attachment.AttachmentId).HasName("pk_visit_attachments");
             entity.Ignore(attachment => attachment.EncounterId);
             entity.Property(attachment => attachment.Content).HasColumnType("bytea");
@@ -152,7 +183,11 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<AuditLog>(entity =>
         {
-            entity.ToTable("clinical_audit_logs");
+            entity.ToTable("clinical_audit_logs", table =>
+            {
+                table.HasCheckConstraint("ck_clinical_audit_logs_sequence_positive", "sequence >= 1");
+                table.HasCheckConstraint("ck_clinical_audit_logs_required_text_not_blank", "btrim(action) <> '' AND btrim(resource) <> '' AND btrim(result) <> '' AND btrim(hash) <> ''");
+            });
             entity.HasKey(audit => audit.AuditId).HasName("pk_clinical_audit_logs");
             entity.Property(audit => audit.Sequence).ValueGeneratedNever();
 
@@ -171,7 +206,11 @@ public class ClinicalDbContext(DbContextOptions<ClinicalDbContext> options) : Db
 
         model.Entity<ClinicalNotification>(entity =>
         {
-            entity.ToTable("clinical_notifications");
+            entity.ToTable("clinical_notifications", table =>
+            {
+                table.HasCheckConstraint("ck_clinical_notifications_type_valid", "type IN ('DoctorQueue', 'LabResultReady', 'VisitRouted')");
+                table.HasCheckConstraint("ck_clinical_notifications_recipient_and_message_not_blank", "btrim(recipient_id) <> '' AND btrim(message) <> ''");
+            });
             entity.HasKey(notification => notification.NotificationId).HasName("pk_clinical_notifications");
             entity.Property(notification => notification.Type).HasConversion<string>();
 

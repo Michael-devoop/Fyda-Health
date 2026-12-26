@@ -64,7 +64,10 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("TargetEntryId", "CreatedAt")
                         .HasDatabaseName("ix_addenda_target_entry_id_created_at");
 
-                    b.ToTable("addenda", "clinical");
+                    b.ToTable("addenda", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_addenda_required_text_not_blank", "btrim(content) <> '' AND btrim(author_id) <> '' AND btrim(facility_id) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.AuditLog", b =>
@@ -136,7 +139,12 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("Resource", "Timestamp")
                         .HasDatabaseName("ix_clinical_audit_logs_resource_timestamp");
 
-                    b.ToTable("clinical_audit_logs", "clinical");
+                    b.ToTable("clinical_audit_logs", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_clinical_audit_logs_required_text_not_blank", "btrim(action) <> '' AND btrim(resource) <> '' AND btrim(result) <> '' AND btrim(hash) <> ''");
+
+                            t.HasCheckConstraint("ck_clinical_audit_logs_sequence_positive", "sequence >= 1");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.ClinicalEntry", b =>
@@ -221,7 +229,12 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("FacilityId", "CreatedAt")
                         .HasDatabaseName("ix_clinical_entries_facility_id_created_at");
 
-                    b.ToTable("clinical_entries", "clinical");
+                    b.ToTable("clinical_entries", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_clinical_entries_required_text_not_blank", "btrim(type) <> '' AND btrim(author_id) <> '' AND btrim(facility_id) <> '' AND btrim(hash) <> ''");
+
+                            t.HasCheckConstraint("ck_clinical_entries_sequence_positive", "sequence >= 1");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.ClinicalNotification", b =>
@@ -270,7 +283,12 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("RecipientId", "CreatedAt")
                         .HasDatabaseName("ix_clinical_notifications_recipient_id_created_at");
 
-                    b.ToTable("clinical_notifications", "clinical");
+                    b.ToTable("clinical_notifications", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_clinical_notifications_recipient_and_message_not_blank", "btrim(recipient_id) <> '' AND btrim(message) <> ''");
+
+                            t.HasCheckConstraint("ck_clinical_notifications_type_valid", "type IN ('DoctorQueue', 'LabResultReady', 'VisitRouted')");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.Encounter", b =>
@@ -362,7 +380,14 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("PatientId", "FacilityId")
                         .HasDatabaseName("ix_encounters_patient_id_facility_id");
 
-                    b.ToTable("encounters", "clinical");
+                    b.ToTable("encounters", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_encounters_facility_not_blank", "btrim(facility_id) <> ''");
+
+                            t.HasCheckConstraint("ck_encounters_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("ck_encounters_status_valid", "status IN ('Open', 'InQueue', 'AwaitingDoctor', 'Closed')");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.VisitAttachment", b =>
@@ -420,7 +445,14 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("VisitId", "UploadedAt")
                         .HasDatabaseName("ix_visit_attachments_visit_id_uploaded_at");
 
-                    b.ToTable("visit_attachments", "clinical");
+                    b.ToTable("visit_attachments", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_visit_attachments_content_size_matches", "octet_length(content) = size_bytes");
+
+                            t.HasCheckConstraint("ck_visit_attachments_file_not_blank", "btrim(file_name) <> '' AND btrim(sha256) <> '' AND btrim(uploaded_by) <> '' AND btrim(facility_id) <> ''");
+
+                            t.HasCheckConstraint("ck_visit_attachments_size_range", "size_bytes > 0 AND size_bytes <= 10485760");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Intake.Models.FacilityHistory", b =>
@@ -462,7 +494,12 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_facility_histories_patient_id_normalized_facility_id");
 
-                    b.ToTable("facility_histories", "clinical");
+                    b.ToTable("facility_histories", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_facility_histories_facility_not_blank", "btrim(facility_id) <> '' AND btrim(normalized_facility_id) <> ''");
+
+                            t.HasCheckConstraint("ck_facility_histories_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Intake.Models.VisitVitals", b =>
@@ -533,7 +570,24 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Migrations
                     b.HasIndex("VisitId", "RecordedAt")
                         .HasDatabaseName("ix_visit_vitals_visit_id_recorded_at");
 
-                    b.ToTable("visit_vitals", "clinical");
+                    b.ToTable("visit_vitals", "clinical", t =>
+                        {
+                            t.HasCheckConstraint("ck_visit_vitals_bp_relationship", "systolic_mm_hg IS NULL OR diastolic_mm_hg IS NULL OR systolic_mm_hg > diastolic_mm_hg");
+
+                            t.HasCheckConstraint("ck_visit_vitals_diastolic_range", "diastolic_mm_hg IS NULL OR (diastolic_mm_hg >= 30 AND diastolic_mm_hg <= 200)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_height_range", "height_cm IS NULL OR (height_cm >= 10 AND height_cm <= 300)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_oxygen_range", "oxygen_saturation_pct IS NULL OR (oxygen_saturation_pct >= 50 AND oxygen_saturation_pct <= 100)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_pulse_range", "pulse_bpm IS NULL OR (pulse_bpm >= 20 AND pulse_bpm <= 250)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_systolic_range", "systolic_mm_hg IS NULL OR (systolic_mm_hg >= 50 AND systolic_mm_hg <= 300)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_temperature_range", "temperature_c IS NULL OR (temperature_c >= 25 AND temperature_c <= 45)");
+
+                            t.HasCheckConstraint("ck_visit_vitals_weight_range", "weight_kg IS NULL OR (weight_kg >= 0.1 AND weight_kg <= 500)");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.ClinicalRecords.Models.Addendum", b =>

@@ -31,7 +31,12 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<Prescription>(entity =>
         {
-            entity.ToTable("prescriptions");
+            entity.ToTable("prescriptions", table =>
+            {
+                table.HasCheckConstraint("ck_prescriptions_status_valid", "status IN ('Open', 'PartiallyDispensed', 'Completed', 'Cancelled')");
+                table.HasCheckConstraint("ck_prescriptions_dates_valid", "expires_at_utc > issued_at_utc");
+                table.HasCheckConstraint("ck_prescriptions_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+            });
             entity.HasKey(p => p.Id).HasName("pk_prescriptions");
 
             // Intra-module relationships only.
@@ -71,7 +76,14 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<PrescriptionItem>(entity =>
         {
-            entity.ToTable("prescription_items");
+            entity.ToTable("prescription_items", table =>
+            {
+                table.HasCheckConstraint("ck_prescription_items_duration_range", "duration_days >= 1 AND duration_days <= 365");
+                table.HasCheckConstraint("ck_prescription_items_quantity_range", "quantity >= 1 AND quantity <= 500");
+                table.HasCheckConstraint("ck_prescription_items_dispensed_range", "dispensed_quantity >= 0 AND dispensed_quantity <= quantity");
+                table.HasCheckConstraint("ck_prescription_items_refills_range", "max_refills >= 0 AND max_refills <= 12");
+                table.HasCheckConstraint("ck_prescription_items_refills_used_range", "refills_used >= 0 AND refills_used <= max_refills");
+            });
             entity.HasKey(i => i.Id).HasName("pk_prescription_items");
 
             entity.HasIndex(i => i.PrescriptionId)
@@ -80,7 +92,10 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<Dispensation>(entity =>
         {
-            entity.ToTable("dispensations");
+            entity.ToTable("dispensations", table =>
+            {
+                table.HasCheckConstraint("ck_dispensations_batch_not_blank", "batch_number IS NULL OR btrim(batch_number) <> ''");
+            });
             entity.HasKey(d => d.Id).HasName("pk_dispensations");
 
             entity.HasIndex(d => d.PrescriptionId)
@@ -89,7 +104,12 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<DispensationItem>(entity =>
         {
-            entity.ToTable("dispensation_items");
+            entity.ToTable("dispensation_items", table =>
+            {
+                table.HasCheckConstraint("ck_dispensation_items_quantity_range", "quantity >= 1 AND quantity <= 500");
+                table.HasCheckConstraint("ck_dispensation_items_batch_not_blank", "btrim(batch_number) <> ''");
+                table.HasCheckConstraint("ck_dispensation_items_substitution_reason", "is_substitution = false OR (substitution_reason IS NOT NULL AND btrim(substitution_reason) <> '')");
+            });
             entity.HasKey(di => di.Id).HasName("pk_dispensation_items");
 
             entity.HasOne(di => di.Dispensation).WithMany(d => d.DispensationItems)
@@ -110,7 +130,13 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<MedicationSchedule>(entity =>
         {
-            entity.ToTable("medication_schedules");
+            entity.ToTable("medication_schedules", table =>
+            {
+                table.HasCheckConstraint("ck_medication_schedules_times_per_day_range", "times_per_day >= 1 AND times_per_day <= 24");
+                table.HasCheckConstraint("ck_medication_schedules_gap_hours_range", "gap_hours >= 1 AND gap_hours <= 72");
+                table.HasCheckConstraint("ck_medication_schedules_duration_range", "duration_days >= 1 AND duration_days <= 365");
+                table.HasCheckConstraint("ck_medication_schedules_dates_valid", "end_date_utc > start_date_utc");
+            });
             entity.HasKey(s => s.Id).HasName("pk_medication_schedules");
 
             entity.HasOne(s => s.PrescriptionItem).WithMany(pi => pi.Schedules)
@@ -128,7 +154,11 @@ public class PrescriptionDbContext(DbContextOptions<PrescriptionDbContext> optio
 
         model.Entity<AuditOutboxEntry>(entity =>
         {
-            entity.ToTable("audit_outbox");
+            entity.ToTable("audit_outbox", table =>
+            {
+                table.HasCheckConstraint("ck_audit_outbox_attempt_count_non_negative", "attempt_count >= 0");
+                table.HasCheckConstraint("ck_audit_outbox_action_not_blank", "btrim(action) <> ''");
+            });
             entity.HasKey(e => e.Id).HasName("pk_audit_outbox");
 
             entity.HasIndex(e => e.OccurredAtUtc)

@@ -68,7 +68,12 @@ namespace FydaHealth.Api.Modules.PatientPortal.Migrations
                     b.HasIndex("RecipientId", "CreatedAtUtc")
                         .HasDatabaseName("ix_notifications_recipient_id_created_at_utc");
 
-                    b.ToTable("notifications", "portal");
+                    b.ToTable("notifications", "portal", t =>
+                        {
+                            t.HasCheckConstraint("ck_notifications_channel_valid", "channel IN ('InApp', 'Email', 'Sms')");
+
+                            t.HasCheckConstraint("ck_notifications_required_text_not_blank", "btrim(channel) <> '' AND btrim(title) <> '' AND btrim(body) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.PatientPortal.Models.PatientDevice", b =>
@@ -106,7 +111,10 @@ namespace FydaHealth.Api.Modules.PatientPortal.Migrations
                     b.HasIndex("PatientId", "RegisteredAtUtc")
                         .HasDatabaseName("ix_patient_devices_patient_id_registered_at_utc");
 
-                    b.ToTable("patient_devices", "portal");
+                    b.ToTable("patient_devices", "portal", t =>
+                        {
+                            t.HasCheckConstraint("ck_patient_devices_required_text_not_blank", "btrim(device_token) <> '' AND btrim(platform) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.PatientPortal.Models.PatientPreferences", b =>
@@ -144,7 +152,12 @@ namespace FydaHealth.Api.Modules.PatientPortal.Migrations
                     b.HasKey("PatientId")
                         .HasName("pk_patient_preferences");
 
-                    b.ToTable("patient_preferences", "portal");
+                    b.ToTable("patient_preferences", "portal", t =>
+                        {
+                            t.HasCheckConstraint("ck_patient_preferences_language_not_blank", "btrim(language) <> ''");
+
+                            t.HasCheckConstraint("ck_patient_preferences_timezone_not_blank", "timezone IS NULL OR btrim(timezone) <> ''");
+                        });
                 });
 #pragma warning restore 612, 618
         }

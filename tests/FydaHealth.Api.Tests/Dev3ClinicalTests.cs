@@ -408,7 +408,7 @@ public sealed class Dev3ClinicalTests
             factory,
             labFactory,
             patients,
-            new DevelopmentConsentChecker(grants, TimeProvider.System),
+            new ConsentGrantChecker(grants, TimeProvider.System),
             medications,
             TimeProvider.System);
         return new Sut(factory, labFactory, medications, service, patient, grants);

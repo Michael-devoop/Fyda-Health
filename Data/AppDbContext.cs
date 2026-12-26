@@ -24,6 +24,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         // Facility configuration
         modelBuilder.Entity<Facility>(entity =>
         {
+            entity.ToTable("facilities", table =>
+            {
+                table.HasCheckConstraint("ck_facilities_status_valid", "status IN ('Pending', 'Verified', 'Rejected', 'Suspended')");
+                table.HasCheckConstraint("ck_facilities_license_number_not_blank", "btrim(license_number) <> ''");
+            });
             entity.HasKey(f => f.FacilityId).HasName("pk_facilities");
             entity.HasIndex(f => f.LicenseNumber)
                 .IsUnique()
@@ -33,6 +38,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         // Staff configuration
         modelBuilder.Entity<Staff>(entity =>
         {
+            entity.ToTable("staff_members", table =>
+            {
+                table.HasCheckConstraint("ck_staff_members_status_valid", "status IN ('Inactive', 'Active', 'Suspended', 'Rejected')");
+                table.HasCheckConstraint("ck_staff_members_license_number_not_blank", "btrim(license_number) <> ''");
+            });
             entity.HasKey(s => s.StaffId).HasName("pk_staff_members");
             entity.HasIndex(s => s.LicenseNumber)
                 .IsUnique()
@@ -43,6 +53,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<SystemPolicy>(entity =>
         {
+            entity.ToTable("system_policies", table =>
+            {
+                table.HasCheckConstraint("ck_system_policies_policy_name_not_blank", "btrim(policy_name) <> ''");
+                table.HasCheckConstraint("ck_system_policies_policy_value_not_blank", "btrim(policy_value) <> ''");
+            });
             entity.HasKey(p => p.PolicyId).HasName("pk_system_policies");
             entity.HasIndex(p => p.PolicyName)
                 .IsUnique()

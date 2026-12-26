@@ -72,6 +72,11 @@ public sealed class PatientPortalController(IPatientPortalService portal) : Cont
         var userId = User.GetUserId();
         if (userId is null) return Forbid();
 
+        if (request.Language is not null && string.IsNullOrWhiteSpace(request.Language))
+            return BadRequest(new { message = "Language cannot be blank." });
+        if (request.Timezone is not null && string.IsNullOrWhiteSpace(request.Timezone))
+            return BadRequest(new { message = "Timezone cannot be blank." });
+
         return Ok(await portal.UpdatePreferencesAsync(userId.Value, request, cancellationToken));
     }
 

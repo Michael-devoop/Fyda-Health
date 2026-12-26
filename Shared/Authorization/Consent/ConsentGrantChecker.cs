@@ -3,7 +3,7 @@ using FaydHealth.Api.Modules.IdentityConsent.Services;
 
 namespace FaydHealth.Api.Shared.Authorization.Consent;
 
-public sealed class DevelopmentConsentChecker(
+public sealed class ConsentGrantChecker(
     IConsentGrantStore grantStore,
     TimeProvider timeProvider) : IConsentChecker
 {

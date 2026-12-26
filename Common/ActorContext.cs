@@ -17,8 +17,8 @@ public enum ConsentState
 /// supplying no role/consent information at all is treated as the legacy dev mode and
 /// is audited; an explicitly wrong role, explicit consent refusal, or a consent record
 /// in the store that is not active for the target facility always fails closed (403).
-/// Set Authorization:FailClosed=true in appsettings once Dev 1/Dev 2 JWT + consent
-/// checks are wired in, and Unknown becomes a denial too.
+/// Authorization:FailClosed defaults to true in appsettings.json; Development overrides
+/// it to false for local fake-header development. Unknown role/consent/OTP is then a denial.
 /// </summary>
 public sealed record ActorContext(string ActorId, string Role, string FacilityId, ConsentState Consent, bool? OtpVerified)
 {

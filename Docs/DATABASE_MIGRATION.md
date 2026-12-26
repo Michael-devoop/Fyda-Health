@@ -2,8 +2,8 @@
 
 One database (`fydahealth`), one schema per module. Each module DbContext keeps its own
 migrations history table at `<schema>.__ef_migrations_history`, and the app connects as
-the dedicated role `fyda_app`. Connection strings stay in user secrets or the
-`ConnectionStrings__FydaHealth` environment variable.
+the dedicated role `fyda_app`. Connection strings and the JWT signing key stay in user
+secrets or environment variables (`ConnectionStrings__FydaHealth`, `Jwt__SigningKey`).
 
 | Phase | Schema | Status | Tables |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
 | 5 | `clinical` | Done | `facility_histories`, `encounters`, `visit_vitals`, `clinical_entries`, `addenda`, `visit_attachments`, `clinical_audit_logs` |
 | 6 | `laboratory` | Done | `lab_orders`, `lab_results` |
 | 7 | `audit` (alerts/exports), `clinical` (notifications), `portal` | Done | `audit_alerts`, `audit_exports`, `clinical_notifications`, `notifications`, `patient_preferences`, `patient_devices` |
-| 8 | all | Pending | Hardening and cleanup |
+| 8 | all | Done | `HardenSchemaConstraints` in each module history plus cleanup/config hardening |
 
 ## Phase 4 conventions
 
@@ -96,6 +96,37 @@ the dedicated role `fyda_app`. Connection strings stay in user secrets or the
   timezone preferences; and `portal.patient_devices` stores registered patient devices.
   Portal writes use `IDbContextFactory<PortalDbContext>`; preference creation retries once
   on a concurrent insert conflict. `InMemoryPortalStore` is removed.
+
+## Phase 8 conventions
+
+- Production contains no in-memory persistence or test doubles. The test-only fakes
+  (`InMemoryOtpService`, in-memory patient/consent stores and audit logger) moved to
+  `tests/FydaHealth.Api.Tests/Fakes`; `InMemoryStaffUserStore` was removed and the API
+  project no longer references `Microsoft.EntityFrameworkCore.InMemory`.
+- No JWT signing key is committed. `JwtOptions` and `ConsentOptions` are bound and
+  DataAnnotations-validated at startup; provide `Jwt:SigningKey` (32+ bytes) through user
+  secrets or the `Jwt__SigningKey` environment variable. `Authorization:FailClosed` defaults
+  to `true` in `appsettings.json`/`Program.cs`; `appsettings.Development.json` overrides it
+  to `false` for local fake-header development. Swagger is Development-only.
+- Each `HardenSchemaConstraints` migration adds PostgreSQL `ck_*` check constraints as a
+  defense-in-depth backstop to service/API validation: canonical status/enum values,
+  positive/range numeric invariants, non-blank required text, valid Fayda/phone digit
+  normalization, OTP send-window counts, consent/OTP date ordering, prescription quantity
+  and refill relationships, medication schedule date ordering, vitals ranges and blood
+  pressure ordering, attachment byte-size/content-length agreement, and portal
+  preference/device/notification required fields. Controllers reject corresponding invalid
+  notification channels/blank titles or bodies, blank preferences, invalid alert statuses,
+  and blank audit actions with `400` before they reach the database.
+- `OtpVerificationResult` carries the challenge's normalized `PhoneNumber`.
+  `PatientPortalService.ConfirmPhoneChangeAsync` requires it to match the normalized
+  `NewPhone` in the confirmation request, so an OTP issued for one number cannot change a
+  patient's phone to another number. Normalization/validation happens before creating or
+  consuming the OTP challenge.
+- Development seeding checks each default system policy independently, so startup is
+  idempotent per row. Attachment uploads declare an 11 MiB request/form ceiling and reject
+  files over 10 MB before copying the stream into memory; service and database checks
+  enforce the same 10 MiB limit. The clinical attachment's persisted `size_bytes` must equal
+  PostgreSQL `octet_length(content)`.
 
 Dev seed is idempotent: six staff users (phone numbers `0911000001`-`0911000006`) and two
 patients are inserted only when missing. Integration test runs should remove runtime rows

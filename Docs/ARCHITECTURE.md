@@ -65,8 +65,10 @@ Key schemas:
 
 Writes that maintain chains or workflow state run in PostgreSQL transactions with row
 locks or advisory transaction locks. Restarting the process preserves all persisted state;
-development startup only ensures seed rows exist. Mobile/notification transport details
-and remaining in-memory test doubles for isolated unit tests are not production storage.
+development startup only ensures seed rows exist. Production contains no in-memory stores
+or test doubles; isolated unit-test fakes live in `tests/FydaHealth.Api.Tests/Fakes`, and
+the API project no longer references `Microsoft.EntityFrameworkCore.InMemory`. Mobile and
+notification transport details are outside production storage.
 
 ## Immutability Rules
 
@@ -131,6 +133,14 @@ Validation includes:
 - Duplicate laboratory results
 - Valid state transitions
 
+Phase 8 adds PostgreSQL `ck_*` check constraints in every module as a defense-in-depth
+backstop for canonical enum/status values, numeric/range invariants, required text,
+normalized ID/phone shape, consent/OTP date ordering, prescription/refill relationships,
+medication schedule ordering, vitals ranges, and attachment size/content agreement.
+Controllers reject invalid notification channels or blank titles/bodies, blank preference
+values, invalid alert statuses, and blank audit actions with `400` before persistence, so
+user input does not surface as a database constraint error.
+
 ## Authorization Integration Points
 
 The project contains permission and role constants, including:
@@ -152,6 +162,16 @@ role, facility scope, consent and OTP checks and records the actor in the audit 
 Legacy routes call the same service methods without an actor context for backward
 compatibility.
 
+## Configuration and Secrets
+
+No JWT signing key is committed. `JwtOptions` and `ConsentOptions` are bound from
+configuration and validated with DataAnnotations at startup (`ValidateOnStart`).
+Development/local runs supply a signing key of at least 32 bytes through user secrets;
+deployed environments supply `Jwt__SigningKey` (and connection strings) through environment
+variables or a secret store. `Authorization:FailClosed` defaults to `true` in
+`appsettings.json` and `Program.cs`; `appsettings.Development.json` overrides it to `false`
+for fake-header development.
+
 ## Swagger Configuration
 
 Swagger is configured in `Configuration/SwaggerConfiguration.cs`.
@@ -163,7 +183,7 @@ The configuration includes:
 - JWT Bearer security definition
 - Global Bearer security requirement
 
-Swagger middleware is enabled in `Program.cs` without a Development-only condition, so it is available in all configured environments. Production deployments should protect or disable Swagger according to the deployment security policy.
+Swagger middleware and UI are enabled only when `app.Environment.IsDevelopment()`.
 
 ## Testing Strategy
 
@@ -177,6 +197,7 @@ Current tests cover:
 - Concurrent writes and audit-chain verification
 - Identity, consent, OTP and patient-store behavior
 - Phase 7 alert/export, notification, portal preference/device persistence
+- Phase 8 phone-change OTP phone binding, schema constraint migrations, and cleanup
 
 Run tests with:
 

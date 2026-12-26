@@ -61,7 +61,12 @@ namespace FydaHealth.Api.Data.Migrations.Core
                         .IsUnique()
                         .HasDatabaseName("ux_system_policies_policy_name");
 
-                    b.ToTable("system_policies", "core");
+                    b.ToTable("system_policies", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_system_policies_policy_name_not_blank", "btrim(policy_name) <> ''");
+
+                            t.HasCheckConstraint("ck_system_policies_policy_value_not_blank", "btrim(policy_value) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Facilities.Models.Facility", b =>
@@ -130,7 +135,12 @@ namespace FydaHealth.Api.Data.Migrations.Core
                         .IsUnique()
                         .HasDatabaseName("ux_facilities_license_number");
 
-                    b.ToTable("facilities", "core");
+                    b.ToTable("facilities", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_facilities_license_number_not_blank", "btrim(license_number) <> ''");
+
+                            t.HasCheckConstraint("ck_facilities_status_valid", "status IN ('Pending', 'Verified', 'Rejected', 'Suspended')");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Staff.Models.Staff", b =>
@@ -200,7 +210,12 @@ namespace FydaHealth.Api.Data.Migrations.Core
                     b.HasIndex("FacilityId", "Status")
                         .HasDatabaseName("ix_staff_members_facility_id_status");
 
-                    b.ToTable("staff_members", "core");
+                    b.ToTable("staff_members", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_staff_members_license_number_not_blank", "btrim(license_number) <> ''");
+
+                            t.HasCheckConstraint("ck_staff_members_status_valid", "status IN ('Inactive', 'Active', 'Suspended', 'Rejected')");
+                        });
                 });
 #pragma warning restore 612, 618
         }

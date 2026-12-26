@@ -83,7 +83,7 @@ public sealed class ClinicalRecordsServiceTests
             factory,
             TestLaboratoryDbFactory.Create(),
             patients,
-            new DevelopmentConsentChecker(grants, TimeProvider.System),
+            new ConsentGrantChecker(grants, TimeProvider.System),
             new TestMedicationReadService(),
             TimeProvider.System);
         var encounter = await service.CreateEncounter(new CreateEncounterRequest { PatientId = patient.Id, DoctorId = "doctor-1", FacilityId = Facility1 });

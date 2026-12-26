@@ -80,7 +80,14 @@ namespace FydaHealth.Api.Modules.Laboratory.Migrations
                     b.HasIndex("Status", "OrderedAt")
                         .HasDatabaseName("ix_lab_orders_status_ordered_at");
 
-                    b.ToTable("lab_orders", "laboratory");
+                    b.ToTable("lab_orders", "laboratory", t =>
+                        {
+                            t.HasCheckConstraint("ck_lab_orders_encounter_not_empty", "encounter_id <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("ck_lab_orders_required_text_not_blank", "btrim(doctor_id) <> '' AND btrim(facility_id) <> '' AND btrim(test) <> '' AND btrim(priority) <> ''");
+
+                            t.HasCheckConstraint("ck_lab_orders_status_valid", "status IN ('Ordered', 'Completed', 'Cancelled')");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Laboratory.Models.LabResult", b =>
@@ -174,6 +181,10 @@ namespace FydaHealth.Api.Modules.Laboratory.Migrations
                     b.ToTable("lab_results", "laboratory", t =>
                         {
                             t.HasCheckConstraint("ck_lab_results_correction_not_self", "correction_of_result_id IS NULL OR correction_of_result_id <> lab_id");
+
+                            t.HasCheckConstraint("ck_lab_results_encounter_not_empty", "encounter_id <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("ck_lab_results_required_text_not_blank", "btrim(technician_id) <> '' AND btrim(test) <> '' AND btrim(value) <> '' AND btrim(unit) <> '' AND btrim(ref_range) <> '' AND btrim(status) <> ''");
                         });
                 });
 

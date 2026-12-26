@@ -6,6 +6,7 @@ using FydaHealth.Api.Modules.Notifications.Services;
 using FydaHealth.Api.Modules.PatientPortal.DTOs;
 using FydaHealth.Api.Modules.PatientPortal.Models;
 using FydaHealth.Api.Modules.PatientPortal.Services;
+using FaydHealth.Api.Modules.IdentityConsent.Models;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
 using FaydHealth.Api.Shared.Auditing;
 using FaydHealth.Api.Shared.Notifications;
@@ -160,6 +161,62 @@ public sealed class Phase7PersistenceTests
         Assert.Equal(secondDevice.DeviceId, remaining.DeviceId);
         Assert.Single(await portalFactory.AllAsync<PatientPreferences>());
         Assert.Single(await portalFactory.AllAsync<PatientDevice>());
+    }
+
+    [Fact]
+    public async Task Portal_PhoneChangeOtpIsBoundToRequestedPhone()
+    {
+        var portalFactory = TestPortalDbFactory.Create();
+        var patients = new InMemoryPatientStore();
+        var patientId = Guid.NewGuid();
+        await patients.AddAsync(new Patient
+        {
+            Id = patientId,
+            FaydaId = "3078213602903794",
+            FullName = "Portal Patient",
+            DateOfBirth = new DateOnly(1990, 1, 1),
+            Sex = "F",
+            Phone = "0911000000",
+            Region = "Addis Ababa"
+        });
+        var otpService = new InMemoryOtpService(new NoopNotificationSender(), TimeProvider.System, () => "123456");
+        var service = new PatientPortalService(
+            patients,
+            otpService,
+            portalFactory,
+            TestClinicalDbFactory.Create(),
+            new EmptyAuditLogReader(),
+            new UnusedPrescriptionService(),
+            TimeProvider.System);
+
+        var issued = await service.RequestPhoneChangeAsync(patientId, new RequestContactVerifyRequest
+        {
+            NewPhone = "0911223344"
+        });
+        Assert.NotNull(issued);
+
+        var mismatch = await service.ConfirmPhoneChangeAsync(patientId, new ConfirmContactVerifyRequest
+        {
+            ChallengeId = issued!.ChallengeId,
+            Code = "123456",
+            NewPhone = "0919999999"
+        });
+        Assert.Null(mismatch.Profile);
+        Assert.Equal("INVALID_CODE", mismatch.Error);
+        Assert.Equal("0911000000", (await patients.GetAsync(patientId))!.Phone);
+
+        var reissued = await service.RequestPhoneChangeAsync(patientId, new RequestContactVerifyRequest
+        {
+            NewPhone = "0911223344"
+        });
+        var confirmed = await service.ConfirmPhoneChangeAsync(patientId, new ConfirmContactVerifyRequest
+        {
+            ChallengeId = reissued!.ChallengeId,
+            Code = "123456",
+            NewPhone = "0911223344"
+        });
+        Assert.Null(confirmed.Error);
+        Assert.Equal("0911223344", confirmed.Profile!.Phone);
     }
 
     private static PatientPortalService CreatePortalService(TestPortalDbFactory portalFactory) =>

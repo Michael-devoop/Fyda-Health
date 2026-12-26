@@ -24,7 +24,11 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options) : DbCont
 
         model.Entity<PortalNotification>(entity =>
         {
-            entity.ToTable("notifications");
+            entity.ToTable("notifications", table =>
+            {
+                table.HasCheckConstraint("ck_notifications_required_text_not_blank", "btrim(channel) <> '' AND btrim(title) <> '' AND btrim(body) <> ''");
+                table.HasCheckConstraint("ck_notifications_channel_valid", "channel IN ('InApp', 'Email', 'Sms')");
+            });
             entity.HasKey(notification => notification.NotificationId).HasName("pk_notifications");
 
             entity.HasIndex(notification => new { notification.RecipientId, notification.CreatedAtUtc })
@@ -33,13 +37,20 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options) : DbCont
 
         model.Entity<PatientPreferences>(entity =>
         {
-            entity.ToTable("patient_preferences");
+            entity.ToTable("patient_preferences", table =>
+            {
+                table.HasCheckConstraint("ck_patient_preferences_language_not_blank", "btrim(language) <> ''");
+                table.HasCheckConstraint("ck_patient_preferences_timezone_not_blank", "timezone IS NULL OR btrim(timezone) <> ''");
+            });
             entity.HasKey(preferences => preferences.PatientId).HasName("pk_patient_preferences");
         });
 
         model.Entity<PatientDevice>(entity =>
         {
-            entity.ToTable("patient_devices");
+            entity.ToTable("patient_devices", table =>
+            {
+                table.HasCheckConstraint("ck_patient_devices_required_text_not_blank", "btrim(device_token) <> '' AND btrim(platform) <> ''");
+            });
             entity.HasKey(device => device.DeviceId).HasName("pk_patient_devices");
 
             entity.HasIndex(device => new { device.PatientId, device.RegisteredAtUtc })

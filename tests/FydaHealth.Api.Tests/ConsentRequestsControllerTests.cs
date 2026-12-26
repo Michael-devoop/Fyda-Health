@@ -161,7 +161,7 @@ public sealed class ConsentRequestsControllerTests
     {
         var timeProvider = new MutableTimeProvider(Now);
         var store = new InMemoryConsentGrantStore();
-        var checker = new DevelopmentConsentChecker(store, timeProvider);
+        var checker = new ConsentGrantChecker(store, timeProvider);
         var patientId = Guid.NewGuid();
         var grant = new ConsentGrant
         {

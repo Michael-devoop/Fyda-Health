@@ -90,7 +90,14 @@ namespace FydaHealth.Api.Modules.Audit.Migrations
                     b.HasIndex("Status", "CreatedAtUtc")
                         .HasDatabaseName("ix_audit_alerts_status_created_at_utc");
 
-                    b.ToTable("audit_alerts", "audit");
+                    b.ToTable("audit_alerts", "audit", t =>
+                        {
+                            t.HasCheckConstraint("ck_audit_alerts_severity_valid", "severity IN ('Low', 'Medium', 'High')");
+
+                            t.HasCheckConstraint("ck_audit_alerts_status_valid", "status IN ('Open', 'Acknowledged', 'Resolved')");
+
+                            t.HasCheckConstraint("ck_audit_alerts_title_not_blank", "btrim(title) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditEventRecord", b =>
@@ -173,7 +180,10 @@ namespace FydaHealth.Api.Modules.Audit.Migrations
                     b.HasIndex("Source", "OccurredAtUtc")
                         .HasDatabaseName("ix_audit_events_source_occurred_at_utc");
 
-                    b.ToTable("audit_events", "audit");
+                    b.ToTable("audit_events", "audit", t =>
+                        {
+                            t.HasCheckConstraint("ck_audit_events_action_not_blank", "btrim(action) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditExportRecord", b =>
@@ -206,7 +216,12 @@ namespace FydaHealth.Api.Modules.Audit.Migrations
                     b.HasIndex("RequestedAtUtc")
                         .HasDatabaseName("ix_audit_exports_requested_at_utc");
 
-                    b.ToTable("audit_exports", "audit");
+                    b.ToTable("audit_exports", "audit", t =>
+                        {
+                            t.HasCheckConstraint("ck_audit_exports_event_count_non_negative", "event_count >= 0");
+
+                            t.HasCheckConstraint("ck_audit_exports_status_valid", "status IN ('Pending', 'Completed', 'Failed')");
+                        });
                 });
 
             modelBuilder.Entity("FydaHealth.Api.Modules.Audit.Models.AuditAlert", b =>

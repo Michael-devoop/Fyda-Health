@@ -98,7 +98,22 @@ namespace FydaHealth.Api.Modules.Pharmacy.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_drugs_name_strength_form");
 
-                    b.ToTable("drugs", "pharmacy");
+                    b.ToTable("drugs", "pharmacy", t =>
+                        {
+                            t.HasCheckConstraint("ck_drugs_low_stock_threshold_range", "low_stock_threshold >= 0 AND low_stock_threshold <= 100000");
+
+                            t.HasCheckConstraint("ck_drugs_max_quantity_per_line_range", "max_quantity_per_line >= 1 AND max_quantity_per_line <= 10000");
+
+                            t.HasCheckConstraint("ck_drugs_price_range", "price_etb >= 0 AND price_etb <= 1000000");
+
+                            t.HasCheckConstraint("ck_drugs_refill_limit_range", "refill_limit >= 0 AND refill_limit <= 12");
+
+                            t.HasCheckConstraint("ck_drugs_status_valid", "status IN ('Active', 'Expired', 'Recalled')");
+
+                            t.HasCheckConstraint("ck_drugs_stock_range", "stock_quantity >= 0 AND stock_quantity <= 1000000");
+
+                            t.HasCheckConstraint("ck_drugs_version_positive", "version >= 1");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Pharmacy.Models.DrugVersion", b =>
@@ -174,7 +189,22 @@ namespace FydaHealth.Api.Modules.Pharmacy.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_drug_versions_drug_id_version_number");
 
-                    b.ToTable("drug_versions", "pharmacy");
+                    b.ToTable("drug_versions", "pharmacy", t =>
+                        {
+                            t.HasCheckConstraint("ck_drug_versions_change_reason_not_blank", "btrim(change_reason) <> ''");
+
+                            t.HasCheckConstraint("ck_drug_versions_identity_not_blank", "btrim(name) <> '' AND btrim(strength) <> '' AND btrim(form) <> ''");
+
+                            t.HasCheckConstraint("ck_drug_versions_max_quantity_per_line_range", "max_quantity_per_line >= 1 AND max_quantity_per_line <= 10000");
+
+                            t.HasCheckConstraint("ck_drug_versions_price_range", "price_etb >= 0 AND price_etb <= 1000000");
+
+                            t.HasCheckConstraint("ck_drug_versions_refill_limit_range", "refill_limit >= 0 AND refill_limit <= 12");
+
+                            t.HasCheckConstraint("ck_drug_versions_status_valid", "status IN ('Active', 'Expired', 'Recalled')");
+
+                            t.HasCheckConstraint("ck_drug_versions_version_number_positive", "version_number >= 1");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Pharmacy.Models.DrugVersion", b =>

@@ -45,9 +45,10 @@ Rules enforced in `ClinicalRecordsService` on every Consent = Yes endpoint:
   2. Otherwise the caller's assertion (header or `consentGranted` body field) applies;
      an explicit `false` beats a header `true` (fail closed on conflict).
   3. No information at all → legacy dev mode (allowed, still audited) so the module can
-     run before Dev 1 merges. Set `"Authorization": { "FailClosed": true }` in
-     `appsettings.json` in integrated deployments and unknown role/consent/OTP becomes
-     a `403` — this is the switch to flip when Dev 1's consent check is wired in.
+     run before Dev 1 merges. `"Authorization": { "FailClosed": true }` is the default in
+     `appsettings.json`/`Program.cs`; `appsettings.Development.json` overrides it to `false`
+     for local fake-header development. With fail-closed enabled, unknown role/consent/OTP
+     becomes a `403`.
 - **OTP/Fayda at intake (FR-414)**: `faydaId` in the body must match the patient's stored
   Fayda ID (`403` on mismatch); `otpVerified:false` / `X-Otp-Verified:false` without an
   `otpCode` → `403`. The visit stamps `faydaVerified`, `otpVerified`, `consentVerified`.
@@ -121,6 +122,8 @@ Visit status flow: `Open` → routing → `InQueue` → all lab orders done → 
   and history-item shapes above.
 - Attachments: `multipart/form-data` with field `file` (optional `uploadedBy`), max
   10 MB, stored once with its SHA-256; download returns the exact bytes. No update/delete.
+  The upload endpoint enforces an 11 MiB request/form ceiling and rejects files over
+  10 MB with `400` before buffering the file; PostgreSQL also checks stored size/content.
 
 ## Laboratory
 
@@ -203,15 +206,22 @@ explicit consent refusal → `403`, entry after sealing → `409`,
 ## Run and test
 
 ```powershell
-dotnet run --launch-profile http          # http://localhost:5211, Swagger in Development
-dotnet test Tests/FydaHealth.Api.Tests.csproj
+dotnet user-secrets set "Jwt:SigningKey" "<development-or-local-secret-of-at-least-32-bytes>" --project FydaHealth.Api.csproj
+dotnet run --launch-profile http          # http://localhost:5211, Swagger in Development only
+dotnet test tests/FydaHealth.Api.Tests/FydaHealth.Api.Tests.csproj
 ```
+
+No JWT signing key is checked in; production must supply `Jwt:SigningKey` through user
+secrets or environment variables. `Authorization:FailClosed` defaults to `true`; the
+Development settings override it to `false` for local fake-header development.
 
 ## Persistence
 
 All module state is persisted in the PostgreSQL `fydahealth` database, one schema per
 module; restarting the API preserves it. The legacy `InMemoryStore` and
-`InMemoryPortalStore` are removed.
+`InMemoryPortalStore` are removed, production contains no in-memory persistence or test
+doubles, and the API project no longer references EF Core InMemory. Test fakes live under
+`tests/FydaHealth.Api.Tests/Fakes`.
 
 - `identity`: staff users, patients, consent requests/grants, OTP challenges/send windows,
   and Fayda-to-patient identity mappings.
@@ -223,6 +233,13 @@ module; restarting the API preserves it. The legacy `InMemoryStore` and
   attachments, the hash-chained clinical audit log, and `clinical_notifications`.
 - `laboratory`: orders and immutable results/corrections.
 - `portal`: module notifications, patient preferences, and registered patient devices.
+
+Phase 8 hardening adds PostgreSQL check constraints in every module (`HardenSchemaConstraints`)
+for status/range/text/date invariants, validates notification channels and required payload
+fields before persistence, validates `JwtOptions`/`ConsentOptions` at startup, and binds a
+patient's phone-change confirmation to the phone number the OTP was issued for. The
+confirmation endpoint returns `400` when the submitted `newPhone` does not match the OTP's
+normalized recipient phone.
 
 Development startup seeds six staff users (phone `0911000001`–`0911000006`, password
 `Passw0rd!`) and two patients only when missing. Runtime verification rows can be removed

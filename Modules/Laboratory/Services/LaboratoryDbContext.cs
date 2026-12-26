@@ -25,7 +25,12 @@ public class LaboratoryDbContext(DbContextOptions<LaboratoryDbContext> options) 
 
         model.Entity<LabOrder>(entity =>
         {
-            entity.ToTable("lab_orders");
+            entity.ToTable("lab_orders", table =>
+            {
+                table.HasCheckConstraint("ck_lab_orders_status_valid", "status IN ('Ordered', 'Completed', 'Cancelled')");
+                table.HasCheckConstraint("ck_lab_orders_required_text_not_blank", "btrim(doctor_id) <> '' AND btrim(facility_id) <> '' AND btrim(test) <> '' AND btrim(priority) <> ''");
+                table.HasCheckConstraint("ck_lab_orders_encounter_not_empty", "encounter_id <> '00000000-0000-0000-0000-000000000000'");
+            });
             entity.HasKey(order => order.OrderId).HasName("pk_lab_orders");
             entity.Ignore(order => order.VisitId);
             entity.Property(order => order.Status).HasConversion<string>();
@@ -41,9 +46,17 @@ public class LaboratoryDbContext(DbContextOptions<LaboratoryDbContext> options) 
         model.Entity<LabResult>(entity =>
         {
             entity.ToTable("lab_results", table =>
+            {
                 table.HasCheckConstraint(
                     "ck_lab_results_correction_not_self",
-                    "correction_of_result_id IS NULL OR correction_of_result_id <> lab_id"));
+                    "correction_of_result_id IS NULL OR correction_of_result_id <> lab_id");
+                table.HasCheckConstraint(
+                    "ck_lab_results_required_text_not_blank",
+                    "btrim(technician_id) <> '' AND btrim(test) <> '' AND btrim(value) <> '' AND btrim(unit) <> '' AND btrim(ref_range) <> '' AND btrim(status) <> ''");
+                table.HasCheckConstraint(
+                    "ck_lab_results_encounter_not_empty",
+                    "encounter_id <> '00000000-0000-0000-0000-000000000000'");
+            });
             entity.HasKey(result => result.LabId).HasName("pk_lab_results");
 
             entity.HasOne<LabOrder>()

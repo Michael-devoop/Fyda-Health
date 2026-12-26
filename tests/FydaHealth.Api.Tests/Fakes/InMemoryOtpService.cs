@@ -102,17 +102,17 @@ public sealed class InMemoryOtpService : IOtpService
 
             if (challenge.Consumed)
             {
-                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.AlreadyUsed, challenge.Purpose, challenge.SubjectId));
+                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.AlreadyUsed, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber));
             }
 
             if (challenge.ExpiresAt <= now)
             {
-                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.Expired, challenge.Purpose, challenge.SubjectId));
+                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.Expired, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber));
             }
 
             if (challenge.LockedUntil is not null && challenge.LockedUntil > now)
             {
-                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.TooManyAttempts, challenge.Purpose, challenge.SubjectId));
+                return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.TooManyAttempts, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber));
             }
 
             if (string.IsNullOrWhiteSpace(code) || !FixedTimeEquals(challenge.CodeHash, HashCode(code)))
@@ -124,11 +124,11 @@ public sealed class InMemoryOtpService : IOtpService
                 var status = lockedUntil is null
                     ? OtpVerificationStatus.InvalidCode
                     : OtpVerificationStatus.TooManyAttempts;
-                return Task.FromResult(new OtpVerificationResult(status, challenge.Purpose, challenge.SubjectId));
+                return Task.FromResult(new OtpVerificationResult(status, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber));
             }
 
             _challenges[challengeId] = challenge with { Consumed = true };
-            return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.Success, challenge.Purpose, challenge.SubjectId));
+            return Task.FromResult(new OtpVerificationResult(OtpVerificationStatus.Success, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber));
         }
     }
 

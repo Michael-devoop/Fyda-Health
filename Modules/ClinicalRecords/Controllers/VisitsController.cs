@@ -13,6 +13,9 @@ namespace FydaHealth.Api.Modules.ClinicalRecords.Controllers;
 [Route("api/v1")]
 public sealed class VisitsController(IClinicalRecordsService service) : ControllerBase
 {
+    private const long MaxAttachmentBytes = 10 * 1024 * 1024;
+    private const long MultipartBodyLimitBytes = 11 * 1024 * 1024;
+
     private string Ip() => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
     [HttpGet("visits/{visitId:guid}")]
@@ -68,6 +71,8 @@ public sealed class VisitsController(IClinicalRecordsService service) : Controll
     /// <summary>FR-409: store a lab/image attachment for a visit (multipart, max 10 MB, immutable).</summary>
     [HttpPost("visits/{visitId:guid}/attachments")]
     [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MultipartBodyLimitBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MultipartBodyLimitBytes)]
     [ProducesResponseType(typeof(ApiResponse<AttachmentDto>), StatusCodes.Status201Created)]
     public async Task<ActionResult<ApiResponse<AttachmentDto>>> AddAttachment(Guid visitId)
     {
@@ -76,6 +81,8 @@ public sealed class VisitsController(IClinicalRecordsService service) : Controll
         var file = form.Files["file"] ?? form.Files.FirstOrDefault();
         if (file is null || file.Length == 0)
             throw new FydaHealth.Api.Modules.ClinicalRecords.Services.ClinicalRecordException(400, "A file upload named 'file' is required.");
+        if (file.Length > MaxAttachmentBytes)
+            throw new FydaHealth.Api.Modules.ClinicalRecords.Services.ClinicalRecordException(400, "Attachment exceeds the 10 MB limit.");
         using var stream = new MemoryStream();
         await file.CopyToAsync(stream, cancellationToken);
         var uploadedBy = form["uploadedBy"].FirstOrDefault();

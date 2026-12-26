@@ -21,6 +21,7 @@ using FydaHealth.Api.Modules.Notifications.Services;
 using FydaHealth.Api.Modules.PatientPortal.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -41,8 +42,14 @@ builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
-builder.Services.Configure<ConsentOptions>(builder.Configuration.GetSection(ConsentOptions.SectionName));
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddOptions<ConsentOptions>()
+    .Bind(builder.Configuration.GetSection(ConsentOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -163,7 +170,7 @@ builder.Services.AddScoped<IPatientStore, PostgresPatientStore>();
 builder.Services.AddScoped<IConsentRequestStore, PostgresConsentRequestStore>();
 builder.Services.AddScoped<IConsentGrantStore, PostgresConsentGrantStore>();
 builder.Services.AddScoped<IPatientIdentityResolver, PostgresPatientIdentityResolver>();
-builder.Services.AddScoped<IConsentChecker, DevelopmentConsentChecker>();
+builder.Services.AddScoped<IConsentChecker, ConsentGrantChecker>();
 builder.Services.AddScoped<IOtpService, PostgresOtpService>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 
@@ -193,7 +200,7 @@ builder.Services.AddScoped<IClinicalRecordsService>(sp => new ClinicalRecordsSer
     sp.GetRequiredService<RxServices.IMedicationReadService>(),
     sp.GetRequiredService<TimeProvider>())
 {
-    FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", false)
+    FailClosed = builder.Configuration.GetValue("Authorization:FailClosed", true)
 });
 builder.Services.AddSingleton<IAuditService, AuditService>();
 
@@ -248,14 +255,17 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (!db.SystemPolicies.Any())
+    var defaultPolicies = new[]
     {
-        db.SystemPolicies.AddRange(
-            new SystemPolicy { PolicyName = "OtpExpiryMinutes", PolicyValue = "5", Description = "How long an OTP is valid" },
-            new SystemPolicy { PolicyName = "ConsentDurationMinutes", PolicyValue = "15", Description = "Default consent window duration" }
-        );
-        db.SaveChanges();
+        new SystemPolicy { PolicyName = "OtpExpiryMinutes", PolicyValue = "5", Description = "How long an OTP is valid" },
+        new SystemPolicy { PolicyName = "ConsentDurationMinutes", PolicyValue = "15", Description = "Default consent window duration" }
+    };
+    foreach (var policy in defaultPolicies)
+    {
+        if (!db.SystemPolicies.Any(existing => existing.PolicyName == policy.PolicyName))
+            db.SystemPolicies.Add(policy);
     }
+    db.SaveChanges();
 }
 
 if (app.Environment.IsDevelopment())

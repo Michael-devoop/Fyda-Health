@@ -82,7 +82,12 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("OccurredAtUtc")
                         .HasDatabaseName("ix_audit_outbox_occurred_at_utc");
 
-                    b.ToTable("audit_outbox", "prescriptions");
+                    b.ToTable("audit_outbox", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_audit_outbox_action_not_blank", "btrim(action) <> ''");
+
+                            t.HasCheckConstraint("ck_audit_outbox_attempt_count_non_negative", "attempt_count >= 0");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.Dispensation", b =>
@@ -131,7 +136,10 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("PrescriptionId")
                         .HasDatabaseName("ix_dispensations_prescription_id");
 
-                    b.ToTable("dispensations", "prescriptions");
+                    b.ToTable("dispensations", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_dispensations_batch_not_blank", "batch_number IS NULL OR btrim(batch_number) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.DispensationItem", b =>
@@ -193,7 +201,14 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("PrescriptionItemId")
                         .HasDatabaseName("ix_dispensation_items_prescription_item_id");
 
-                    b.ToTable("dispensation_items", "prescriptions");
+                    b.ToTable("dispensation_items", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_dispensation_items_batch_not_blank", "btrim(batch_number) <> ''");
+
+                            t.HasCheckConstraint("ck_dispensation_items_quantity_range", "quantity >= 1 AND quantity <= 500");
+
+                            t.HasCheckConstraint("ck_dispensation_items_substitution_reason", "is_substitution = false OR (substitution_reason IS NOT NULL AND btrim(substitution_reason) <> '')");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.MedicationSchedule", b =>
@@ -272,7 +287,16 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("PatientId", "SupersededAtUtc")
                         .HasDatabaseName("ix_medication_schedules_patient_id_superseded_at_utc");
 
-                    b.ToTable("medication_schedules", "prescriptions");
+                    b.ToTable("medication_schedules", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_medication_schedules_dates_valid", "end_date_utc > start_date_utc");
+
+                            t.HasCheckConstraint("ck_medication_schedules_duration_range", "duration_days >= 1 AND duration_days <= 365");
+
+                            t.HasCheckConstraint("ck_medication_schedules_gap_hours_range", "gap_hours >= 1 AND gap_hours <= 72");
+
+                            t.HasCheckConstraint("ck_medication_schedules_times_per_day_range", "times_per_day >= 1 AND times_per_day <= 24");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.Prescription", b =>
@@ -353,7 +377,14 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("Status", "ExpiresAtUtc")
                         .HasDatabaseName("ix_prescriptions_status_expires_at_utc");
 
-                    b.ToTable("prescriptions", "prescriptions");
+                    b.ToTable("prescriptions", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_prescriptions_dates_valid", "expires_at_utc > issued_at_utc");
+
+                            t.HasCheckConstraint("ck_prescriptions_patient_not_empty", "patient_id <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("ck_prescriptions_status_valid", "status IN ('Open', 'PartiallyDispensed', 'Completed', 'Cancelled')");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.PrescriptionItem", b =>
@@ -431,7 +462,18 @@ namespace FydaHealth.Api.Modules.Prescriptions.Migrations
                     b.HasIndex("PrescriptionId")
                         .HasDatabaseName("ix_prescription_items_prescription_id");
 
-                    b.ToTable("prescription_items", "prescriptions");
+                    b.ToTable("prescription_items", "prescriptions", t =>
+                        {
+                            t.HasCheckConstraint("ck_prescription_items_dispensed_range", "dispensed_quantity >= 0 AND dispensed_quantity <= quantity");
+
+                            t.HasCheckConstraint("ck_prescription_items_duration_range", "duration_days >= 1 AND duration_days <= 365");
+
+                            t.HasCheckConstraint("ck_prescription_items_quantity_range", "quantity >= 1 AND quantity <= 500");
+
+                            t.HasCheckConstraint("ck_prescription_items_refills_range", "max_refills >= 0 AND max_refills <= 12");
+
+                            t.HasCheckConstraint("ck_prescription_items_refills_used_range", "refills_used >= 0 AND refills_used <= max_refills");
+                        });
                 });
 
             modelBuilder.Entity("FaydaHealth.Prescriptions.Models.Dispensation", b =>

@@ -20,11 +20,11 @@ public sealed class AuditService(
         {
             ActorId = request.ActorId,
             ActorRole = request.ActorRole,
-            Action = request.Action ?? string.Empty,
+            Action = request.Action?.Trim() ?? string.Empty,
             PatientUserId = request.PatientUserId,
             Detail = request.Detail,
             IpAddress = request.IpAddress,
-            Source = request.Source ?? "unknown",
+            Source = string.IsNullOrWhiteSpace(request.Source) ? "unknown" : request.Source.Trim(),
             OccurredAtUtc = request.OccurredAtUtc ?? now,
             ReceivedAtUtc = now
         };

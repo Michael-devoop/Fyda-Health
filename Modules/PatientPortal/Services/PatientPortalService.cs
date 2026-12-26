@@ -31,7 +31,11 @@ public sealed class PatientPortalService(
         RequestContactVerifyRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(request.NewPhone) || request.NewPhone.Trim().Length < 7)
+        if (string.IsNullOrWhiteSpace(request.NewPhone))
+            return null;
+
+        var normalizedPhone = IdentityNormalization.NormalizePhone(request.NewPhone);
+        if (normalizedPhone.Length < 7)
             return null;
 
         var patient = await patientStore.GetAsync(patientId, cancellationToken);
@@ -59,15 +63,24 @@ public sealed class PatientPortalService(
         ConfirmContactVerifyRequest request,
         CancellationToken cancellationToken = default)
     {
-        // Verify the OTP — must be a successful PatientLogin-purpose challenge for THIS patient.
+        if (string.IsNullOrWhiteSpace(request.NewPhone))
+            return (null, "INVALID_CODE");
+
+        var normalizedPhone = IdentityNormalization.NormalizePhone(request.NewPhone);
+        if (normalizedPhone.Length < 7)
+            return (null, "INVALID_CODE");
+
+        // Verify the OTP — must be a successful PatientLogin-purpose challenge for THIS patient
+        // AND the phone number the challenge was issued to.
         var verify = await otpService.VerifyAsync(request.ChallengeId, request.Code, cancellationToken);
 
         if (verify.Status != OtpVerificationStatus.Success
             || verify.Purpose != OtpPurpose.PatientLogin
-            || verify.SubjectId != patientId)
+            || verify.SubjectId != patientId
+            || !string.Equals(verify.PhoneNumber, normalizedPhone, StringComparison.Ordinal))
             return (null, "INVALID_CODE");
 
-        // The client sent the same NewPhone they requested the OTP for — trust comes from the OTP.
+        // The verified OTP binds this patient to the requested phone number.
         var updated = await patientStore.UpdatePhoneAfterVerificationAsync(
             patientId,
             request.NewPhone.Trim(),

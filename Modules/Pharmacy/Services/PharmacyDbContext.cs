@@ -24,7 +24,16 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
 
         model.Entity<Drug>(entity =>
         {
-            entity.ToTable("drugs");
+            entity.ToTable("drugs", table =>
+            {
+                table.HasCheckConstraint("ck_drugs_status_valid", "status IN ('Active', 'Expired', 'Recalled')");
+                table.HasCheckConstraint("ck_drugs_price_range", "price_etb >= 0 AND price_etb <= 1000000");
+                table.HasCheckConstraint("ck_drugs_stock_range", "stock_quantity >= 0 AND stock_quantity <= 1000000");
+                table.HasCheckConstraint("ck_drugs_low_stock_threshold_range", "low_stock_threshold >= 0 AND low_stock_threshold <= 100000");
+                table.HasCheckConstraint("ck_drugs_refill_limit_range", "refill_limit >= 0 AND refill_limit <= 12");
+                table.HasCheckConstraint("ck_drugs_max_quantity_per_line_range", "max_quantity_per_line >= 1 AND max_quantity_per_line <= 10000");
+                table.HasCheckConstraint("ck_drugs_version_positive", "version >= 1");
+            });
             entity.HasKey(d => d.Id).HasName("pk_drugs");
 
             entity.Property(d => d.PriceEtb).HasPrecision(10, 2);
@@ -40,7 +49,16 @@ public class PharmacyDbContext(DbContextOptions<PharmacyDbContext> options) : Db
 
         model.Entity<DrugVersion>(entity =>
         {
-            entity.ToTable("drug_versions");
+            entity.ToTable("drug_versions", table =>
+            {
+                table.HasCheckConstraint("ck_drug_versions_status_valid", "status IN ('Active', 'Expired', 'Recalled')");
+                table.HasCheckConstraint("ck_drug_versions_version_number_positive", "version_number >= 1");
+                table.HasCheckConstraint("ck_drug_versions_price_range", "price_etb >= 0 AND price_etb <= 1000000");
+                table.HasCheckConstraint("ck_drug_versions_refill_limit_range", "refill_limit >= 0 AND refill_limit <= 12");
+                table.HasCheckConstraint("ck_drug_versions_max_quantity_per_line_range", "max_quantity_per_line >= 1 AND max_quantity_per_line <= 10000");
+                table.HasCheckConstraint("ck_drug_versions_identity_not_blank", "btrim(name) <> '' AND btrim(strength) <> '' AND btrim(form) <> ''");
+                table.HasCheckConstraint("ck_drug_versions_change_reason_not_blank", "btrim(change_reason) <> ''");
+            });
             entity.HasKey(v => v.Id).HasName("pk_drug_versions");
 
             entity.Property(v => v.PriceEtb).HasPrecision(10, 2);

@@ -115,17 +115,17 @@ public sealed class PostgresOtpService(
 
         if (challenge.Consumed)
         {
-            return new OtpVerificationResult(OtpVerificationStatus.AlreadyUsed, challenge.Purpose, challenge.SubjectId);
+            return new OtpVerificationResult(OtpVerificationStatus.AlreadyUsed, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber);
         }
 
         if (challenge.ExpiresAt <= now)
         {
-            return new OtpVerificationResult(OtpVerificationStatus.Expired, challenge.Purpose, challenge.SubjectId);
+            return new OtpVerificationResult(OtpVerificationStatus.Expired, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber);
         }
 
         if (challenge.LockedUntil is not null && challenge.LockedUntil > now)
         {
-            return new OtpVerificationResult(OtpVerificationStatus.TooManyAttempts, challenge.Purpose, challenge.SubjectId);
+            return new OtpVerificationResult(OtpVerificationStatus.TooManyAttempts, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber);
         }
 
         if (string.IsNullOrWhiteSpace(code) || !FixedTimeEquals(challenge.CodeHash, HashCode(code)))
@@ -138,13 +138,13 @@ public sealed class PostgresOtpService(
             var status = challenge.LockedUntil is null
                 ? OtpVerificationStatus.InvalidCode
                 : OtpVerificationStatus.TooManyAttempts;
-            return new OtpVerificationResult(status, challenge.Purpose, challenge.SubjectId);
+            return new OtpVerificationResult(status, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber);
         }
 
         challenge.Consumed = true;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return new OtpVerificationResult(OtpVerificationStatus.Success, challenge.Purpose, challenge.SubjectId);
+        return new OtpVerificationResult(OtpVerificationStatus.Success, challenge.Purpose, challenge.SubjectId, challenge.PhoneNumber);
     }
 
     private static string HashCode(string code) =>

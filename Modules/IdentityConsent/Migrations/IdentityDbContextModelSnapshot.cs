@@ -95,7 +95,16 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                     b.HasIndex("PatientId", "FacilityId", "Status", "ExpiresAt")
                         .HasDatabaseName("ix_consent_grants_patient_facility_status_expires_at");
 
-                    b.ToTable("consent_grants", "identity");
+                    b.ToTable("consent_grants", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_consent_grants_expires_after_created", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_consent_grants_purpose_not_blank", "btrim(purpose) <> ''");
+
+                            t.HasCheckConstraint("ck_consent_grants_scope_valid", "scope IN ('FullHistory', 'Prescriptions', 'Encounter')");
+
+                            t.HasCheckConstraint("ck_consent_grants_status_valid", "status IN ('Pending', 'Active', 'Expired', 'Revoked')");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.ConsentRequest", b =>
@@ -187,7 +196,16 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                     b.HasIndex("Status", "ExpiresAt")
                         .HasDatabaseName("ix_consent_requests_status_expires_at");
 
-                    b.ToTable("consent_requests", "identity");
+                    b.ToTable("consent_requests", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_consent_requests_expires_after_created", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_consent_requests_purpose_not_blank", "btrim(purpose) <> ''");
+
+                            t.HasCheckConstraint("ck_consent_requests_scope_valid", "scope IN ('FullHistory', 'Prescriptions', 'Encounter')");
+
+                            t.HasCheckConstraint("ck_consent_requests_status_valid", "status IN ('PendingFayda', 'Completing', 'AwaitingPatientApproval', 'Approving', 'PendingOtp', 'VerifyingOtp', 'Approved', 'Declined', 'Failed')");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.OtpChallenge", b =>
@@ -245,7 +263,18 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                     b.HasIndex("PhoneNumber", "CreatedAt")
                         .HasDatabaseName("ix_otp_challenges_phone_number_created_at");
 
-                    b.ToTable("otp_challenges", "identity");
+                    b.ToTable("otp_challenges", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_otp_challenges_attempts_non_negative", "attempts >= 0");
+
+                            t.HasCheckConstraint("ck_otp_challenges_code_hash_not_blank", "btrim(code_hash) <> ''");
+
+                            t.HasCheckConstraint("ck_otp_challenges_expires_after_created", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_otp_challenges_phone_digits", "phone_number ~ '^[0-9]{7,}$'");
+
+                            t.HasCheckConstraint("ck_otp_challenges_purpose_valid", "purpose IN ('StaffMfa', 'PasswordReset', 'Consent', 'PatientLogin')");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.OtpSendWindow", b =>
@@ -265,7 +294,12 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                     b.HasKey("PhoneNumber")
                         .HasName("pk_otp_send_windows");
 
-                    b.ToTable("otp_send_windows", "identity");
+                    b.ToTable("otp_send_windows", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_otp_send_windows_phone_digits", "phone_number ~ '^[0-9]{7,}$'");
+
+                            t.HasCheckConstraint("ck_otp_send_windows_send_count_range", "send_count >= 0 AND send_count <= 5");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.Patient", b =>
@@ -320,7 +354,10 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_patients_normalized_fayda_id");
 
-                    b.ToTable("patients", "identity");
+                    b.ToTable("patients", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_patients_normalized_fayda_id_digits", "normalized_fayda_id ~ '^[0-9]+$'");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.PatientIdentity", b =>
@@ -343,7 +380,10 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                     b.HasIndex("PatientId")
                         .HasDatabaseName("ix_patient_identities_patient_id");
 
-                    b.ToTable("patient_identities", "identity");
+                    b.ToTable("patient_identities", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_patient_identities_subject_not_blank", "btrim(subject) <> ''");
+                        });
                 });
 
             modelBuilder.Entity("FaydHealth.Api.Modules.IdentityConsent.Models.StaffUser", b =>
@@ -396,7 +436,12 @@ namespace FydaHealth.Api.Modules.IdentityConsent.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_staff_users_normalized_phone");
 
-                    b.ToTable("staff_users", "identity");
+                    b.ToTable("staff_users", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_staff_users_normalized_phone_digits", "normalized_phone ~ '^[0-9]{7,}$'");
+
+                            t.HasCheckConstraint("ck_staff_users_role_not_blank", "btrim(role) <> ''");
+                        });
                 });
 #pragma warning restore 612, 618
         }
