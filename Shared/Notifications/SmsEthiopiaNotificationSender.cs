@@ -1,0 +1,75 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.Options;
+
+namespace FaydHealth.Api.Shared.Notifications;
+
+/// <summary>Texts one-time codes through SMSEthiopia. Notices without a code are only logged.</summary>
+public sealed class SmsEthiopiaNotificationSender(
+    HttpClient http,
+    IOptions<SmsEthiopiaOptions> options,
+    ILogger<SmsEthiopiaNotificationSender> logger,
+    ILogger<LoggingNotificationSender> noticeLogger) : INotificationSender
+{
+    private readonly SmsEthiopiaOptions _options = options.Value;
+    private readonly LoggingNotificationSender _notices = new(noticeLogger);
+
+    public Task SendOtpAsync(string phoneNumber, string code, string purpose, CancellationToken cancellationToken = default) =>
+        SendAsync(phoneNumber, $"Your Fyda Health code is {code}", cancellationToken);
+
+    public Task SendStaffInviteAsync(
+        string phoneNumber,
+        string inviteCode,
+        DateTimeOffset expiresAt,
+        CancellationToken cancellationToken = default) =>
+        SendAsync(phoneNumber, $"Your Fyda Health invitation code is {inviteCode}", cancellationToken);
+
+    public Task SendConsentReceiptAsync(
+        Guid patientId,
+        Guid facilityId,
+        string purpose,
+        DateTimeOffset expiresAt,
+        bool revoked,
+        CancellationToken cancellationToken = default) =>
+        _notices.SendConsentReceiptAsync(patientId, facilityId, purpose, expiresAt, revoked, cancellationToken);
+
+    public Task SendEmergencyAccessNoticeAsync(
+        Guid patientId,
+        Guid facilityId,
+        string reason,
+        CancellationToken cancellationToken = default) =>
+        _notices.SendEmergencyAccessNoticeAsync(patientId, facilityId, reason, cancellationToken);
+
+    /// <summary>Turns 09.., 07.. or +251.. into the 251XXXXXXXXX form.</summary>
+    public static string ToMsisdn(string phoneNumber)
+    {
+        var digits = new string(phoneNumber.Where(char.IsAsciiDigit).ToArray());
+        if (digits.StartsWith('0'))
+        {
+            return "251" + digits[1..];
+        }
+
+        return digits.Length == 9 ? "251" + digits : digits;
+    }
+
+    private async Task SendAsync(string phoneNumber, string text, CancellationToken cancellationToken)
+    {
+        var to = string.IsNullOrWhiteSpace(_options.OverrideTo) ? phoneNumber : _options.OverrideTo;
+        using var request = new HttpRequestMessage(HttpMethod.Post, _options.Endpoint)
+        {
+            Content = JsonContent.Create(new { msisdn = ToMsisdn(to), text }),
+        };
+        request.Headers.Add("KEY", _options.ApiKey);
+
+        using var response = await http.SendAsync(request, cancellationToken);
+        var accepted = response.IsSuccessStatusCode &&
+            (await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken))
+                .TryGetProperty("sent", out var sent) && sent.ValueKind == JsonValueKind.True;
+        if (!accepted)
+        {
+            // Never log the message: it contains the code.
+            logger.LogError("SMSEthiopia rejected a message with status {Status}.", (int)response.StatusCode);
+            throw new HttpRequestException("The code could not be sent.");
+        }
+    }
+}

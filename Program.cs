@@ -62,20 +62,6 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
-// A Resend API key switches one-time codes from the log to email.
-var resendSection = builder.Configuration.GetSection(ResendOptions.SectionName);
-if (!string.IsNullOrWhiteSpace(resendSection["ApiKey"]))
-{
-    builder.Services.AddOptions<ResendOptions>()
-        .Bind(resendSection)
-        .Validate(o => !string.IsNullOrWhiteSpace(o.To), "Configure Resend:To.")
-        .ValidateOnStart();
-    builder.Services.AddHttpClient<INotificationSender, ResendNotificationSender>(http => http.Timeout = TimeSpan.FromSeconds(15));
-}
-else
-{
-    builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
-}
 builder.Services.AddHttpContextAccessor();
 
 // Demo mode hosts the app with fake identity checks and fake seed data. Never use it with real patients.
@@ -83,6 +69,22 @@ var demo = builder.Configuration.GetValue("Demo:Enabled", false);
 if (demo && !builder.Environment.IsDevelopment() && (builder.Configuration["Demo:SeedPassword"]?.Length ?? 0) < 12)
 {
     throw new InvalidOperationException("Demo mode needs Demo:SeedPassword of at least 12 characters.");
+}
+
+// An SMSEthiopia API key switches one-time codes from the log to SMS.
+var smsSection = builder.Configuration.GetSection(SmsEthiopiaOptions.SectionName);
+// Demo mode also needs OverrideTo, so that made-up seed numbers are never texted.
+if (!string.IsNullOrWhiteSpace(smsSection["ApiKey"]) &&
+    (!demo || !string.IsNullOrWhiteSpace(smsSection["OverrideTo"])))
+{
+    builder.Services.AddOptions<SmsEthiopiaOptions>()
+        .Bind(smsSection)
+        .ValidateOnStart();
+    builder.Services.AddHttpClient<INotificationSender, SmsEthiopiaNotificationSender>(http => http.Timeout = TimeSpan.FromSeconds(15));
+}
+else
+{
+    builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
 }
 
 // A configured client id selects the real Fayda client; the fake one is for Development and demo mode.
