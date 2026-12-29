@@ -67,11 +67,12 @@ public sealed class ConsentRequestsController(
         var purpose = dto.Purpose.Trim();
         var requestExpiresAt = now.AddMinutes(_options.RequestLifetimeMinutes);
 
-        var state = NewToken();
+        var requestId = Guid.NewGuid();
+        var state = $"{requestId:N}.{NewToken()}";
         var nonce = NewToken();
         var request = new ConsentRequest
         {
-            Id = Guid.NewGuid(),
+            Id = requestId,
             StaffId = staffId.Value,
             FacilityId = facilityId.Value,
             Scope = dto.Scope,

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccessDeniedRouteImport } from './routes/access-denied'
+import { Route as CallbackRouteImport } from './routes/callback'
 import { Route as ClinicalRouteImport } from './routes/clinical'
 import { Route as ForbiddenRouteImport } from './routes/forbidden'
 import { Route as FrontDeskRouteImport } from './routes/front-desk'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccessDeniedRoute = AccessDeniedRouteImport.update({
   id: '/access-denied',
   path: '/access-denied',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CallbackRoute = CallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClinicalRoute = ClinicalRouteImport.update({
@@ -118,6 +124,7 @@ const ConsentRequestsRequestIdWaitingRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
+  '/callback': typeof CallbackRoute
   '/clinical': typeof ClinicalRoute
   '/forbidden': typeof ForbiddenRoute
   '/front-desk': typeof FrontDeskRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
+  '/callback': typeof CallbackRoute
   '/clinical': typeof ClinicalRoute
   '/forbidden': typeof ForbiddenRoute
   '/front-desk': typeof FrontDeskRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/access-denied': typeof AccessDeniedRoute
+  '/callback': typeof CallbackRoute
   '/clinical': typeof ClinicalRoute
   '/forbidden': typeof ForbiddenRoute
   '/front-desk': typeof FrontDeskRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/access-denied'
+    | '/callback'
     | '/clinical'
     | '/forbidden'
     | '/front-desk'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/access-denied'
+    | '/callback'
     | '/clinical'
     | '/forbidden'
     | '/front-desk'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/access-denied'
+    | '/callback'
     | '/clinical'
     | '/forbidden'
     | '/front-desk'
@@ -236,6 +248,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccessDeniedRoute: typeof AccessDeniedRoute
+  CallbackRoute: typeof CallbackRoute
   ClinicalRoute: typeof ClinicalRoute
   ForbiddenRoute: typeof ForbiddenRoute
   FrontDeskRoute: typeof FrontDeskRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/access-denied'
       fullPath: '/access-denied'
       preLoaderRoute: typeof AccessDeniedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/callback': {
+      id: '/callback'
+      path: '/callback'
+      fullPath: '/callback'
+      preLoaderRoute: typeof CallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clinical': {
@@ -380,6 +400,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccessDeniedRoute: AccessDeniedRoute,
+  CallbackRoute: CallbackRoute,
   ClinicalRoute: ClinicalRoute,
   ForbiddenRoute: ForbiddenRoute,
   FrontDeskRoute: FrontDeskRoute,

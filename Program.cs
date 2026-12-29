@@ -65,13 +65,23 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
 builder.Services.AddHttpContextAccessor();
 
-if (builder.Environment.IsDevelopment())
+// A configured client id selects the real Fayda client; the fake one is Development only.
+var faydaSection = builder.Configuration.GetSection(FaydaOptions.SectionName);
+if (!string.IsNullOrWhiteSpace(faydaSection["ClientId"]))
+{
+    builder.Services.AddOptions<FaydaOptions>()
+        .Bind(faydaSection)
+        .Validate(o => !string.IsNullOrWhiteSpace(o.PrivateKey), "Configure Fayda:PrivateKey.")
+        .ValidateOnStart();
+    builder.Services.AddHttpClient<IFaydaClient, EsignetFaydaClient>(http => http.Timeout = TimeSpan.FromSeconds(20));
+}
+else if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<IFaydaClient, FakeFaydaClient>();
 }
 else
 {
-    throw new InvalidOperationException("Production Fayda client is not configured; the identity stores use PostgreSQL.");
+    throw new InvalidOperationException("Production Fayda client is not configured; set Fayda:ClientId and Fayda:PrivateKey.");
 }
 
 var appDbConnectionString = builder.Configuration.GetConnectionString("FydaHealth");

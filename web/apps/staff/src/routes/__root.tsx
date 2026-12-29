@@ -50,6 +50,7 @@ function isPublicPath(pathname: string) {
   return (
     pathname === '/login' ||
     pathname === '/consent/fayda/callback' ||
+    pathname === '/callback' ||
     pathname.startsWith('/consent/approval/')
   )
 }
