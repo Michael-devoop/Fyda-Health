@@ -33,14 +33,14 @@ public sealed class SmsEthiopiaNotificationSenderTests
     [Fact]
     public async Task RejectedMessageThrows()
     {
-        await Assert.ThrowsAsync<HttpRequestException>(
+        await Assert.ThrowsAsync<SmsDeliveryException>(
             () => Create(new Handler(HttpStatusCode.Unauthorized), "").SendOtpAsync("0911000001", "123987", "StaffMfa"));
     }
 
     [Fact]
     public async Task UnsentReplyThrows()
     {
-        await Assert.ThrowsAsync<HttpRequestException>(
+        await Assert.ThrowsAsync<SmsDeliveryException>(
             () => Create(new Handler(HttpStatusCode.OK, """{"sent":false}"""), "").SendOtpAsync("0911000001", "123987", "StaffMfa"));
     }
 
