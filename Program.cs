@@ -62,7 +62,20 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
-builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
+// A Resend API key switches one-time codes from the log to email.
+var resendSection = builder.Configuration.GetSection(ResendOptions.SectionName);
+if (!string.IsNullOrWhiteSpace(resendSection["ApiKey"]))
+{
+    builder.Services.AddOptions<ResendOptions>()
+        .Bind(resendSection)
+        .Validate(o => !string.IsNullOrWhiteSpace(o.To), "Configure Resend:To.")
+        .ValidateOnStart();
+    builder.Services.AddHttpClient<INotificationSender, ResendNotificationSender>(http => http.Timeout = TimeSpan.FromSeconds(15));
+}
+else
+{
+    builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
+}
 builder.Services.AddHttpContextAccessor();
 
 // Demo mode hosts the app with fake identity checks and fake seed data. Never use it with real patients.
