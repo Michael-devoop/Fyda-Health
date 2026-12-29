@@ -10,7 +10,8 @@ public sealed class DevelopmentDataSeeder(
     IStaffUserStore staffUserStore,
     IPatientStore patientStore,
     IPasswordHasher passwordHasher,
-    AppDbContext appDb)
+    AppDbContext appDb,
+    IConfiguration? configuration = null)
 {
     public static readonly Guid FacilityId = Guid.Parse("6a1f7c1e-5b3a-4f9e-9c25-0f0a5d8b1a11");
     public static readonly Guid PharmacyFacilityId = Guid.Parse("6a1f7c1e-5b3a-4f9e-9c25-0f0a5d8b1a22");
@@ -53,7 +54,7 @@ public sealed class DevelopmentDataSeeder(
 
         // Seed missing accounts/memberships individually so a partially seeded database
         // converges without duplicating staff accounts on restart.
-        var passwordHash = passwordHasher.Hash("Passw0rd!");
+        var passwordHash = passwordHasher.Hash(configuration?["Demo:SeedPassword"] ?? "Passw0rd!");
         foreach (var person in staff)
         {
             var existing = await staffUserStore.FindByPhoneAsync(person.Phone, cancellationToken);

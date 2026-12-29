@@ -41,3 +41,12 @@ services:
         fromDatabase:
           name: fydahealth-db
           property: password
+      # Demo mode: fake identity checks and fake data. Never use it with real patients.
+      - key: Demo__Enabled
+        value: "true"
+      - key: Demo__SeedPassword
+        generateValue: true
+      - key: Consent__DevFaydaLoginUrl
+        value: https://fydahealth-staff.vercel.app/callback
+      - key: Consent__DevFaydaCallbackUrl
+        value: https://fydahealth-staff.vercel.app/consent/fayda/callback

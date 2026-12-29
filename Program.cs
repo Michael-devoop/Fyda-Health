@@ -65,7 +65,14 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<INotificationSender, LoggingNotificationSender>();
 builder.Services.AddHttpContextAccessor();
 
-// A configured client id selects the real Fayda client; the fake one is Development only.
+// Demo mode hosts the app with fake identity checks and fake seed data. Never use it with real patients.
+var demo = builder.Configuration.GetValue("Demo:Enabled", false);
+if (demo && !builder.Environment.IsDevelopment() && (builder.Configuration["Demo:SeedPassword"]?.Length ?? 0) < 12)
+{
+    throw new InvalidOperationException("Demo mode needs Demo:SeedPassword of at least 12 characters.");
+}
+
+// A configured client id selects the real Fayda client; the fake one is for Development and demo mode.
 var faydaSection = builder.Configuration.GetSection(FaydaOptions.SectionName);
 if (!string.IsNullOrWhiteSpace(faydaSection["ClientId"]))
 {
@@ -75,7 +82,7 @@ if (!string.IsNullOrWhiteSpace(faydaSection["ClientId"]))
         .ValidateOnStart();
     builder.Services.AddHttpClient<IFaydaClient, EsignetFaydaClient>(http => http.Timeout = TimeSpan.FromSeconds(20));
 }
-else if (builder.Environment.IsDevelopment())
+else if (builder.Environment.IsDevelopment() || demo)
 {
     builder.Services.AddSingleton<IFaydaClient, FakeFaydaClient>();
 }
@@ -222,7 +229,10 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
 
+if (app.Environment.IsDevelopment() || demo)
+{
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>().SeedAsync();
     var pharmacyDb = scope.ServiceProvider.GetRequiredService<PharmServices.PharmacyDbContext>();
