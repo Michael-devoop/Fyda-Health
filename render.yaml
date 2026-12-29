@@ -1,3 +1,11 @@
+databases:
+  - name: fydahealth-db
+    plan: free
+    region: frankfurt
+    databaseName: fydahealth
+    user: fyda_app
+    ipAllowList: []
+
 services:
   - type: web
     name: fyda-health-api
@@ -5,7 +13,31 @@ services:
     plan: free
     region: frankfurt
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /healthz
+    healthCheckPath: /health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: PGHOST
+        fromDatabase:
+          name: fydahealth-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: fydahealth-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: fydahealth-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: fydahealth-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: fydahealth-db
+          property: password

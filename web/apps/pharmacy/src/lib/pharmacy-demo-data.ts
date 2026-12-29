@@ -1,0 +1,85 @@
+import type { DashboardCounts, TodayDispense } from '../api/pharmacy-api'
+
+export const DASHBOARD_COUNTS: DashboardCounts = {
+  dispensedToday: 24,
+  partlyDispensed: 5,
+  consentRequestsWaiting: 2,
+  substitutionsToday: 3,
+}
+
+export const TODAY_DISPENSES: TodayDispense[] = [
+  {
+    id: 'disp-001',
+    time: '09:42',
+    patientFirstName: 'Hanna',
+    medicineName: 'Amoxicillin',
+    medicineStrength: '500 mg',
+    quantity: 9,
+    unit: 'tablet',
+    pharmacistName: 'Dawit Bekele',
+    status: 'Dispensed',
+  },
+  {
+    id: 'disp-002',
+    time: '09:25',
+    patientFirstName: 'Tesfaye',
+    medicineName: 'Metformin',
+    medicineStrength: '500 mg',
+    quantity: 30,
+    unit: 'tablet',
+    pharmacistName: 'Selamawit Girma',
+    status: 'Dispensed',
+  },
+  {
+    id: 'disp-003',
+    time: '09:10',
+    patientFirstName: 'Meron',
+    medicineName: 'Salbutamol',
+    medicineStrength: '100 mcg',
+    quantity: 1,
+    unit: 'inhaler',
+    pharmacistName: 'Dawit Bekele',
+    status: 'Partly dispensed',
+  },
+  {
+    id: 'disp-004',
+    time: '08:54',
+    patientFirstName: 'Bereket',
+    medicineName: 'Omeprazole',
+    medicineStrength: '20 mg',
+    quantity: 14,
+    unit: 'capsule',
+    pharmacistName: 'Selamawit Girma',
+    status: 'Dispensed',
+  },
+  {
+    id: 'disp-005',
+    time: '08:31',
+    patientFirstName: 'Rahel',
+    medicineName: 'Paracetamol',
+    medicineStrength: '500 mg',
+    quantity: 10,
+    unit: 'tablet',
+    pharmacistName: 'Dawit Bekele',
+    status: 'Dispensed',
+  },
+  {
+    id: 'disp-006',
+    time: '08:12',
+    patientFirstName: 'Yonas',
+    medicineName: 'Ceftriaxone',
+    medicineStrength: '1 g',
+    quantity: 1,
+    unit: 'vial',
+    pharmacistName: 'Selamawit Girma',
+    status: 'Dispensed',
+  },
+]
+
+export const GENERIC_ALTERNATIVES: { id: string; label: string }[] = [
+  { id: 'generic-amoxicillin', label: 'Amoxicillin (generic) 250 mg' },
+  { id: 'generic-ibuprofen', label: 'Ibuprofen (generic) 200 mg' },
+  { id: 'generic-metformin', label: 'Metformin (generic) 500 mg' },
+  { id: 'generic-paracetamol', label: 'Paracetamol (generic) 500 mg' },
+  { id: 'generic-warfarin', label: 'Warfarin (generic) 5 mg' },
+]

@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -12,11 +12,27 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fyda_app
+          POSTGRES_PASSWORD: fydahealth_ci_test_password
+          POSTGRES_DB: fydahealth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fyda_app -d fydahealth_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ConnectionStrings__FydaHealthTest: "Host=localhost;Port=5432;Database=fydahealth_test;Username=fyda_app;Password=fydahealth_ci_test_password"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore
-      - run: dotnet build --no-restore -c Release
-      - run: dotnet test --no-build -c Release
+      - run: dotnet restore FydaHealth.sln
+      - run: dotnet build FydaHealth.sln --no-restore -c Release
+      - run: dotnet test FydaHealth.sln --no-build -c Release
