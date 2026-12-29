@@ -109,15 +109,14 @@ describe('auth session', () => {
     expect(getAuthSession()?.facilityType).toBeNull()
   })
 
-  it('keeps tokens in memory only and never writes browser storage', () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+  it('stores only the refresh token, and only for this tab', () => {
+    const next = makeSession()
 
-    saveAuthSession(makeSession())
+    saveAuthSession(next)
 
-    expect(getAuthSession()?.refreshToken).toBe('refresh-token')
-    expect(sessionStorage.length).toBe(0)
+    expect(sessionStorage.getItem('fyda.staff.refresh')).toBe('refresh-token')
+    expect(JSON.stringify(sessionStorage)).not.toContain(next.accessToken)
     expect(localStorage.length).toBe(0)
-    expect(setItem).not.toHaveBeenCalled()
   })
 
   it('notifies listeners and clears memory on sign out', () => {
@@ -135,7 +134,7 @@ describe('auth session', () => {
     unsubscribe()
   })
 
-  it('refreshes using the in-memory refresh token', async () => {
+  it('refreshes using the current refresh token', async () => {
     saveAuthSession(makeSession())
     const refreshed = makeSession({
       accessToken: makeToken({
@@ -158,7 +157,7 @@ describe('auth session', () => {
       '/api/v1/auth/staff/refresh',
       expect.objectContaining({ method: 'POST' }),
     )
-    expect(sessionStorage.length).toBe(0)
+    expect(sessionStorage.getItem('fyda.staff.refresh')).toBe('refresh-token-2')
   })
 
   it('clears the session when the refresh token is rejected', async () => {
@@ -360,5 +359,41 @@ describe('auth session', () => {
     expect(await restoreAuthSession()).toBeNull()
     expect(getAuthSession()).toBeNull()
     expect(getSignOutReason()).toBe('expired')
+  })
+})
+
+describe('session restore after a reload', () => {
+  afterEach(() => {
+    clearAuthSession()
+    sessionStorage.clear()
+    vi.unstubAllGlobals()
+  })
+
+  async function reload() {
+    vi.resetModules()
+    return import('./session')
+  }
+
+  it('signs back in with the stored refresh token', async () => {
+    saveAuthSession(makeSession())
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(makeSession())))
+
+    const fresh = await reload()
+
+    expect((await fresh.restoreAuthSession())?.refreshToken).toBe('refresh-token')
+    fresh.clearAuthSession()
+  })
+
+  it('asks to sign in again after a long idle period', async () => {
+    saveAuthSession(makeSession())
+    sessionStorage.setItem('fyda.staff.active', String(Date.now() - 16 * 60_000))
+    const fetchMock = vi.fn(async () => jsonResponse(null, 204))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const fresh = await reload()
+
+    expect(await fresh.restoreAuthSession()).toBeNull()
+    expect(fresh.getSignOutReason()).toBe('idle')
+    expect(sessionStorage.getItem('fyda.staff.refresh')).toBeNull()
   })
 })

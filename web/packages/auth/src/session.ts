@@ -46,10 +46,22 @@ export interface AuthSessionInput extends AuthTokenResponse {
   accessToken: string | null
 }
 
-export type SignOutReason = 'required' | 'expired' | 'idle' | 'manual'
+export type SignOutReason =
+  | 'required'
+  | 'expired'
+  | 'idle'
+  | 'manual'
+  | 'locked'
 export type AuthClearedListener = (reason: SignOutReason) => void
 
 export const REFRESH_LOCK_NAME = 'fydahealth.auth.refresh'
+
+// Only the refresh token is stored, and only for this tab. The access token stays in memory.
+const REFRESH_TOKEN_KEY = 'fyda.staff.refresh'
+const LAST_ACTIVE_KEY = 'fyda.staff.active'
+/** A stored session is not restored after this long without activity. */
+export const RESTORE_IDLE_LIMIT_MS = 15 * 60_000
+const RENEW_BEFORE_EXPIRY_MS = 60_000
 
 interface LockManagerLike {
   request<T>(
@@ -127,9 +139,55 @@ export function onAuthSessionCleared(listener: AuthClearedListener) {
   }
 }
 
+function storage(): Storage | null {
+  try {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage
+  } catch {
+    return null
+  }
+}
+
+function isPatient(value: AuthSession) {
+  return value.roles.length === 1 && value.roles[0] === ROLES.Patient
+}
+
+function recordActivity() {
+  if (session) storage()?.setItem(LAST_ACTIVE_KEY, String(Date.now()))
+}
+
+function recentlyActive() {
+  const last = Number(storage()?.getItem(LAST_ACTIVE_KEY))
+  return Date.now() - last < RESTORE_IDLE_LIMIT_MS
+}
+
+if (typeof window !== 'undefined') {
+  for (const event of ['pointerdown', 'keydown', 'scroll'] as const) {
+    window.addEventListener(event, recordActivity, { passive: true })
+  }
+}
+
+let renewTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Renews the access token shortly before it expires, while the user is active. */
+function scheduleRenewal(current: AuthSession) {
+  clearTimeout(renewTimer)
+  const delay = Date.parse(current.expiresAt) - Date.now() - RENEW_BEFORE_EXPIRY_MS
+  // setTimeout cannot hold longer delays than a signed 32-bit number.
+  if (!current.refreshToken || !(delay > 0 && delay < 2 ** 31)) return
+  renewTimer = setTimeout(() => {
+    if (recentlyActive()) void refreshAuthSession().catch(() => {})
+  }, delay)
+}
+
 export function saveAuthSession(next: AuthSessionInput) {
+  const firstSave = !session
   session = normalizeAuthSession(next)
   signOutReason = 'expired'
+  if (session.refreshToken && !isPatient(session)) {
+    storage()?.setItem(REFRESH_TOKEN_KEY, session.refreshToken)
+    if (firstSave) recordActivity()
+    scheduleRenewal(session)
+  }
   emit()
   return session
 }
@@ -137,6 +195,9 @@ export function saveAuthSession(next: AuthSessionInput) {
 export function clearAuthSession(reason: SignOutReason = 'expired') {
   session = null
   signOutReason = reason
+  clearTimeout(renewTimer)
+  storage()?.removeItem(REFRESH_TOKEN_KEY)
+  storage()?.removeItem(LAST_ACTIVE_KEY)
   emit()
   for (const listener of clearedListeners) listener(reason)
 }
@@ -204,8 +265,35 @@ export async function signOut(reason: SignOutReason = 'manual'): Promise<void> {
   }
 }
 
+let restorePromise: Promise<AuthSession | null> | null = null
+
+/** After a page reload, signs back in with the stored refresh token. */
+function restoreStoredSession(): Promise<AuthSession | null> {
+  const refreshToken = storage()?.getItem(REFRESH_TOKEN_KEY)
+  if (!refreshToken) return Promise.resolve(null)
+  if (!recentlyActive()) {
+    clearAuthSession('idle')
+    void logoutStaffSession(refreshToken).catch(() => {})
+    return Promise.resolve(null)
+  }
+
+  restorePromise ??= withRefreshLock(async () => {
+    try {
+      return saveAuthSession(await refreshTokens(refreshToken))
+    } catch (cause) {
+      if (cause instanceof AuthRequestError && cause.status === 401) {
+        clearAuthSession('expired')
+      }
+      return null
+    }
+  }).finally(() => {
+    restorePromise = null
+  })
+  return restorePromise
+}
+
 export async function restoreAuthSession(): Promise<AuthSession | null> {
-  if (!session) return null
+  if (!session) return restoreStoredSession()
   if (isSessionExpired(session)) {
     clearAuthSession('expired')
     return null

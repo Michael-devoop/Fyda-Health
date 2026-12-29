@@ -54,7 +54,7 @@ public sealed class DevelopmentDataSeeder(
             ("Pharmacist Meron Bekele", "0911000004", [Shared.Authorization.AuthorizationRoles.Pharmacist], FacilityId),
             ("Pharmacist Rahel Tadesse", "0911000007", [Shared.Authorization.AuthorizationRoles.Pharmacist], FacilityId),
             ("Admin Dawit Haile", FacilityAdminPhone(), [Shared.Authorization.AuthorizationRoles.FacilityAdmin], FacilityId),
-            ("Super Admin", "0911000006", [Shared.Authorization.AuthorizationRoles.Admin], FacilityId),
+            ("Super Admin", SuperAdminPhone(), [Shared.Authorization.AuthorizationRoles.Admin], FacilityId),
             ("Receptionist Selamawit Kassa", "0911000008", [Shared.Authorization.AuthorizationRoles.Receptionist], FacilityId),
             ("Pharmacy Admin Liya Bekele", "0911000009", [Shared.Authorization.AuthorizationRoles.FacilityAdmin], PharmacyFacilityId)
         };
@@ -106,6 +106,8 @@ public sealed class DevelopmentDataSeeder(
             }
         }
 
+        await MoveSuperAdminAsync(cancellationToken);
+
         await SeedPatientIfMissingAsync(new Patient
         {
             FaydaId = "3078213602903794",
@@ -129,6 +131,40 @@ public sealed class DevelopmentDataSeeder(
 
     private string FacilityAdminPhone() =>
         configuration?["Demo:FacilityAdminPhone"] is { Length: > 0 } phone ? phone : "0911000005";
+
+    private const string PlaceholderSuperAdminPhone = "0911000006";
+
+    private string SuperAdminPhone() =>
+        configuration?["Demo:SuperAdminPhone"] is { Length: > 0 } phone ? phone : PlaceholderSuperAdminPhone;
+
+    /// <summary>
+    /// With a configured super admin number: gives that account the role even if it already
+    /// existed, and deactivates the made-up super admin.
+    /// </summary>
+    private async Task MoveSuperAdminAsync(CancellationToken cancellationToken)
+    {
+        if (SuperAdminPhone() == PlaceholderSuperAdminPhone)
+        {
+            return;
+        }
+
+        var account = await staffUserStore.FindByPhoneAsync(SuperAdminPhone(), cancellationToken);
+        var membership = account?.FindMembership(FacilityId);
+        if (account is not null && membership is not null &&
+            !membership.Roles.Contains(Shared.Authorization.AuthorizationRoles.Admin))
+        {
+            membership.Roles = [.. membership.Roles, Shared.Authorization.AuthorizationRoles.Admin];
+            membership.Status = StaffMembershipStatuses.Active;
+            await staffUserStore.UpdateAsync(account, cancellationToken);
+        }
+
+        var placeholder = await staffUserStore.FindByPhoneAsync(PlaceholderSuperAdminPhone, cancellationToken);
+        if (placeholder is { IsActive: true })
+        {
+            placeholder.IsActive = false;
+            await staffUserStore.UpdateAsync(placeholder, cancellationToken);
+        }
+    }
 
     private async Task EnsureFacilityAsync(
         Guid facilityId,

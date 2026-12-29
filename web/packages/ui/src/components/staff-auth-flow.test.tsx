@@ -128,7 +128,7 @@ describe('StaffAuthFlow', () => {
       facilityType: 'Clinic',
       refreshToken: 'refresh-1',
     })
-    expect(sessionStorage.length).toBe(0)
+    expect(sessionStorage.getItem('fyda.staff.refresh')).toBe('refresh-1')
     expect(localStorage.length).toBe(0)
   })
 

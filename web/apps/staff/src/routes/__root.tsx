@@ -311,6 +311,9 @@ function RootLayout() {
           session.facilityName ?? 'Signed in'
         }`,
       }}
+      onLock={() => {
+        void signOutSession('locked')
+      }}
       onSignOut={() => {
         void signOutSession('manual')
       }}

@@ -42,7 +42,7 @@ describe('staff session', () => {
     clearSession('expired')
   })
 
-  it('keeps tokens in memory only and reads role from the access token', () => {
+  it('never stores the access token and reads the role from it', () => {
     saveSession(session)
 
     expect(getStaffSession()).toMatchObject({
@@ -52,7 +52,7 @@ describe('staff session', () => {
       fullName: 'Dr. Selam Tesfaye',
       phoneNumber: '0911000001',
     })
-    expect(sessionStorage.length).toBe(0)
+    expect(JSON.stringify(sessionStorage)).not.toContain(session.accessToken)
     expect(localStorage.length).toBe(0)
   })
 

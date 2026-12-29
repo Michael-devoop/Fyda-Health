@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { StaffAuthFlow } from '@fyda/ui/components/staff-auth-flow'
 import { staffHomePath } from '../lib/roles'
 
-type LoginReason = 'required' | 'expired' | 'idle' | 'manual'
+type LoginReason = 'required' | 'expired' | 'idle' | 'manual' | 'locked'
 
 export const Route = createFileRoute('/login')({
   validateSearch: (
@@ -13,7 +13,8 @@ export const Route = createFileRoute('/login')({
     return reason === 'required' ||
       reason === 'expired' ||
       reason === 'idle' ||
-      reason === 'manual'
+      reason === 'manual' ||
+      reason === 'locked'
       ? { reason }
       : {}
   },
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/login')({
 })
 
 const reasonMessages: Partial<Record<LoginReason, string>> = {
+  locked: 'Screen locked. Sign in again to continue.',
   expired: 'Your session ended. Sign in again to continue.',
   idle: 'You were signed out after a period of inactivity.',
   manual: 'You have been signed out.',

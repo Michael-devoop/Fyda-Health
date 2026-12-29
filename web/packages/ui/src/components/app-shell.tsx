@@ -1,6 +1,6 @@
 import type * as React from "react"
 import { LanguageSwitcher } from "@fyda/i18n"
-import { LogOut } from "lucide-react"
+import { Lock, LogOut } from "lucide-react"
 import { useTranslation } from "@fyda/i18n"
 import { Button } from "./button"
 import { Separator } from "./separator"
@@ -52,6 +52,7 @@ export interface AppShellProps {
   navItemClassName?: string
   user?: AppShellUser
   onSignOut?: () => void
+  onLock?: () => void
   homeHref?: string
   defaultOpen?: boolean
 }
@@ -78,6 +79,7 @@ function AppShellInner({
   navItemClassName,
   user,
   onSignOut,
+  onLock,
   homeHref = "/",
 }: Omit<AppShellProps, "defaultOpen">) {
   const { t } = useTranslation()
@@ -198,6 +200,18 @@ function AppShellInner({
                   <span className="text-muted-foreground">{user.detail}</span>
                 ) : null}
               </div>
+            ) : null}
+            {onLock ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onLock}
+                aria-label="Lock screen"
+                title="Lock screen"
+              >
+                <Lock className="size-4" />
+              </Button>
             ) : null}
             {onSignOut ? (
               <Button

@@ -19,8 +19,12 @@ public class StaffService(
     IFacilityDirectory facilityDirectory,
     INotificationSender notificationSender,
     IPasswordHasher passwordHasher,
-    TimeProvider timeProvider) : IStaffService
+    TimeProvider timeProvider,
+    IConfiguration? configuration = null) : IStaffService
 {
+    // When set, staff are active as soon as a facility administrator adds them.
+    private bool AutoApprove => configuration?.GetValue("Staff:AutoApprove", false) ?? false;
+
     public async Task<(StaffDto? Staff, string? Error)> AddStaffAsync(
         Guid facilityId,
         CreateStaffRequest request,
@@ -77,6 +81,14 @@ public class StaffService(
             existing.Specialty ??= request.Specialty?.Trim();
             existing.ContactEmail ??= request.ContactEmail?.Trim();
             await staffUserStore.UpdateAsync(existing, cancellationToken);
+            if (AutoApprove)
+            {
+                return await VerifyStaffAsync(
+                    existing.Id,
+                    new VerifyStaffRequest { IsApproved = true, FacilityId = facilityId },
+                    null,
+                    cancellationToken);
+            }
             return (MapToDto(existing, membership), null);
         }
 
@@ -107,6 +119,15 @@ public class StaffService(
         }
 
         await staffUserStore.AddAsync(staff, cancellationToken);
+        if (AutoApprove)
+        {
+            // Approving activates the membership and texts the invitation code.
+            return await VerifyStaffAsync(
+                staff.Id,
+                new VerifyStaffRequest { IsApproved = true, FacilityId = facilityId },
+                null,
+                cancellationToken);
+        }
         return (MapToDto(staff, staff.Memberships[0]), null);
     }
 

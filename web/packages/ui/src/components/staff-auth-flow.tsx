@@ -29,7 +29,7 @@ import {
   loginSecondaryButtonClassName,
 } from "./login-shell"
 
-export type StaffAuthLoginReason = "required" | "expired" | "idle" | "manual"
+export type StaffAuthLoginReason = "required" | "expired" | "idle" | "manual" | "locked"
 
 export interface StaffAuthLabels {
   footerText: string

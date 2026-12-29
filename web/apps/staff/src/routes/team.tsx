@@ -86,8 +86,8 @@ function TeamPage() {
       <div>
         <h1 className="text-3xl font-semibold">Staff</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Add a staff member. After a system administrator approves them, they
-          receive an invitation code by SMS to set their password.
+          Add a staff member. New staff receive an invitation code by SMS to set
+          their password.
         </p>
       </div>
 
@@ -139,7 +139,9 @@ function TeamPage() {
         ) : null}
         {add.isSuccess ? (
           <p role="status" className="text-sm text-emerald-700 sm:col-span-2">
-            {add.data.fullName} was added and is waiting for approval.
+            {add.data.status === 'Active'
+              ? `${add.data.fullName} was added.`
+              : `${add.data.fullName} was added and is waiting for approval.`}
           </p>
         ) : null}
         <Button type="submit" className="w-fit" disabled={add.isPending}>

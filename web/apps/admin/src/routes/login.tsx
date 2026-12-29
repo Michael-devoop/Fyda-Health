@@ -2,7 +2,7 @@ import { canAccessApp } from '@fyda/auth'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { StaffAuthFlow } from '@fyda/ui/components/staff-auth-flow'
 
-export type LoginReason = 'required' | 'expired' | 'idle' | 'manual'
+export type LoginReason = 'required' | 'expired' | 'idle' | 'manual' | 'locked'
 
 const reasons: readonly LoginReason[] = [
   'required',

@@ -3,7 +3,7 @@ import { useTranslation } from '@fyda/i18n'
 import { StaffAuthFlow } from '@fyda/ui/components/staff-auth-flow'
 import { useNavigate } from '@tanstack/react-router'
 
-export type LoginReason = 'required' | 'expired' | 'idle' | 'manual'
+export type LoginReason = 'required' | 'expired' | 'idle' | 'manual' | 'locked'
 
 const reasons: readonly LoginReason[] = ['required', 'expired', 'idle', 'manual']
 
