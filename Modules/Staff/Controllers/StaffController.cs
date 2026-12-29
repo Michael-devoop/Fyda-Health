@@ -52,6 +52,21 @@ public class StaffController(IStaffService staffService) : ControllerBase
         return Ok(staff);
     }
 
+    /// <summary>Sends a new invitation code to approved staff who have not set a password.</summary>
+    [HttpPost("staff/{staffId:guid}/invitation")]
+    [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
+    [ProducesResponseType(typeof(StaffDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<StaffDto>> ResendInvitation(
+        Guid staffId,
+        [FromQuery] Guid? facilityId,
+        CancellationToken cancellationToken)
+    {
+        if (!TryResolveFacilityScope(facilityId, out var scope)) return Forbid();
+        var (staff, error) = await staffService.ResendInvitationAsync(staffId, scope, cancellationToken);
+        if (error is not null) return MapError(error);
+        return Ok(staff);
+    }
+
     /// <summary>Get a single staff member by account ID. Facility Admins are scoped to their own facility.</summary>
     [HttpGet("staff/{staffId:guid}")]
     [Authorize(Roles = $"{AuthorizationRoles.FacilityAdmin},{AuthorizationRoles.Admin}")]
@@ -217,6 +232,9 @@ public class StaffController(IStaffService staffService) : ControllerBase
         "ALREADY_ACTIVE" => BadRequest(new { message = "Staff member is already active." }),
         "ALREADY_DEACTIVATED" => BadRequest(new { message = "Staff member is already suspended." }),
         "ALREADY_SUSPENDED" => BadRequest(new { message = "Staff member is already suspended." }),
+        "INVITE_NOT_APPROVED" => BadRequest(new { message = "Staff membership must be approved before sending an invitation." }),
+        "ALREADY_ONBOARDED" => BadRequest(new { message = "This staff member has already set a password." }),
+        "SMS_FAILED" => StatusCode(StatusCodes.Status502BadGateway, new { title = "We could not send the SMS code to this phone number." }),
         "INVALID_STATUS" => BadRequest(new { message = "Staff membership status cannot be verified." }),
         "MEMBERSHIP_NOT_ACTIVE" => BadRequest(new { message = "Staff membership must be active before issuing a temporary password." }),
         _ => BadRequest(new { message = "The staff request could not be completed." })

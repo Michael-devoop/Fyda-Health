@@ -21,6 +21,7 @@ export {
   listFacilities,
   listFacilityStaff,
   listPendingStaff,
+  resendInvitation,
   verifyStaff,
   type FacilityRecord,
   type NewStaff,

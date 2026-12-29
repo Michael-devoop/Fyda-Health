@@ -26,6 +26,10 @@ public class StaffDto
     public string? Specialty { get; set; }
     public string ContactPhone { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    /// <summary>Approved, but has not set a password yet.</summary>
+    public bool InvitationPending { get; set; }
+    /// <summary>The change was saved but the invitation SMS could not be sent.</summary>
+    public bool InvitationSmsFailed { get; set; }
 }
 
 public class VerifyStaffRequest

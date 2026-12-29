@@ -273,6 +273,39 @@ public sealed class StaffServiceTests
         return staff;
     }
 
+    [Fact]
+    public async Task FailedInviteSmsKeepsTheApprovalAndCanBeResent()
+    {
+        var setup = CreateSetup();
+        setup.Notifications.FailInvites = true;
+        var (added, _) = await setup.Service.AddStaffAsync(FacilityA, new CreateStaffRequest
+        {
+            FullName = "New Nurse",
+            ContactPhone = "0933000001",
+            LicenseNumber = "LIC-SMS-1",
+            Role = "Nurse"
+        });
+
+        var (approved, error) = await setup.Service.VerifyStaffAsync(
+            added!.StaffId, new VerifyStaffRequest { IsApproved = true, FacilityId = FacilityA });
+
+        Assert.Null(error);
+        Assert.Equal("Active", approved!.Status);
+        Assert.True(approved.InvitationSmsFailed);
+        Assert.True(approved.InvitationPending);
+
+        var (_, stillFailing) = await setup.Service.ResendInvitationAsync(added.StaffId, FacilityA);
+        Assert.Equal("SMS_FAILED", stillFailing);
+
+        setup.Notifications.FailInvites = false;
+        var (_, resendError) = await setup.Service.ResendInvitationAsync(added.StaffId, FacilityA);
+
+        Assert.Null(resendError);
+        var sent = Assert.Single(setup.Notifications.Invites);
+        var stored = await setup.StaffStore.GetAsync(added.StaffId);
+        Assert.True(StaffOnboarding.VerifySecret(sent.Code, stored!.InviteCodeHash));
+    }
+
     private static Setup CreateSetup()
     {
         var clock = new TestTimeProvider(Now);
@@ -312,12 +345,15 @@ public sealed class StaffServiceTests
         public Task SendOtpAsync(string phoneNumber, string code, string purpose, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
+        public bool FailInvites { get; set; }
+
         public Task SendStaffInviteAsync(
             string phoneNumber,
             string inviteCode,
             DateTimeOffset expiresAt,
             CancellationToken cancellationToken = default)
         {
+            if (FailInvites) return Task.FromException(new HttpRequestException("rejected"));
             Invites.Add((phoneNumber, inviteCode, expiresAt));
             return Task.CompletedTask;
         }

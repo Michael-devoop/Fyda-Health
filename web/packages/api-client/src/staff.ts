@@ -11,6 +11,8 @@ export interface StaffRecord {
   status: string
   specialty?: string | null
   contactPhone: string
+  invitationPending?: boolean
+  invitationSmsFailed?: boolean
 }
 
 export interface FacilityRecord {
@@ -63,6 +65,15 @@ export function verifyStaff(
       method: 'POST',
       body: JSON.stringify({ isApproved, facilityId: staff.facilityId }),
     },
+  )
+}
+
+export function resendInvitation(
+  staff: Pick<StaffRecord, 'staffId' | 'facilityId'>,
+) {
+  return apiRequest<StaffRecord>(
+    `/api/v1/staff/${encodeURIComponent(staff.staffId)}/invitation?facilityId=${encodeURIComponent(staff.facilityId)}`,
+    { method: 'POST' },
   )
 }
 

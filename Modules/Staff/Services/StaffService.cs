@@ -236,16 +236,71 @@ public class StaffService(
         await staffUserStore.UpdateAsync(staff, cancellationToken);
         await refreshTokenService.RevokeAllForMembershipAsync(membership.Id, cancellationToken);
 
-        if (invitationCode is not null && staff.InviteExpiresAt is not null)
+        var dto = MapToDto(staff, membership);
+        if (invitationCode is not null)
+        {
+            // The approval is already saved, so a failed SMS is reported rather than thrown.
+            dto.InvitationSmsFailed = !await TrySendInviteAsync(staff, invitationCode, cancellationToken);
+        }
+
+        return (dto, null);
+    }
+
+    public async Task<(StaffDto? Staff, string? Error)> ResendInvitationAsync(
+        Guid staffId,
+        Guid? facilityId,
+        CancellationToken cancellationToken = default)
+    {
+        var staff = await staffUserStore.GetAsync(staffId, cancellationToken);
+        if (staff is null) return (null, "NOT_FOUND");
+
+        StaffFacilityMembership? membership;
+        if (facilityId is { } requested)
+        {
+            membership = staff.FindMembership(requested);
+            if (membership is null) return (null, "NOT_IN_FACILITY");
+        }
+        else
+        {
+            if (staff.Memberships.Count != 1) return (null, "FACILITY_REQUIRED");
+            membership = staff.Memberships[0];
+        }
+
+        if (!staff.IsActive) return (null, "STAFF_INACTIVE");
+        if (!string.Equals(membership.Status, StaffMembershipStatuses.Active, StringComparison.Ordinal))
+            return (null, "INVITE_NOT_APPROVED");
+        if (!string.IsNullOrWhiteSpace(staff.PasswordHash)) return (null, "ALREADY_ONBOARDED");
+
+        var invitationCode = StaffOnboarding.GenerateInviteCode();
+        staff.InviteCodeHash = StaffOnboarding.HashSecret(invitationCode);
+        staff.InviteExpiresAt = timeProvider.GetUtcNow().Add(StaffOnboarding.InviteLifetime);
+        staff.InviteConsumedAt = null;
+        await staffUserStore.UpdateAsync(staff, cancellationToken);
+
+        return await TrySendInviteAsync(staff, invitationCode, cancellationToken)
+            ? (MapToDto(staff, membership), null)
+            : (null, "SMS_FAILED");
+    }
+
+    private async Task<bool> TrySendInviteAsync(
+        StaffUser staff,
+        string invitationCode,
+        CancellationToken cancellationToken)
+    {
+        try
         {
             await notificationSender.SendStaffInviteAsync(
                 staff.PhoneNumber,
                 invitationCode,
-                staff.InviteExpiresAt.Value,
+                staff.InviteExpiresAt!.Value,
                 cancellationToken);
+            return true;
         }
-
-        return (MapToDto(staff, membership), null);
+        catch (Exception ex) when (ex is HttpRequestException ||
+                                   (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            return false;
+        }
     }
 
     public async Task<(StaffDto? Staff, string? Error)> GetStaffByIdAsync(
@@ -474,7 +529,9 @@ public class StaffService(
             Status = MapStatus(staff, membership),
             Specialty = staff.Specialty,
             ContactPhone = staff.PhoneNumber,
-            ContactEmail = staff.ContactEmail ?? string.Empty
+            ContactEmail = staff.ContactEmail ?? string.Empty,
+            InvitationPending = string.IsNullOrWhiteSpace(staff.PasswordHash) &&
+                string.Equals(membership.Status, StaffMembershipStatuses.Active, StringComparison.Ordinal)
         };
     }
 

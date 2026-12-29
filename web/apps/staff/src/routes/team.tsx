@@ -2,7 +2,9 @@ import {
   addFacilityStaff,
   isLocalMobileNumber,
   listFacilityStaff,
+  resendInvitation,
   type NewStaff,
+  type StaffRecord,
 } from '@fyda/api-client'
 import { hasRole, ROLES } from '@fyda/auth'
 import { Button } from '@fyda/ui/components/button'
@@ -66,6 +68,10 @@ function TeamPage() {
         queryKey: ['facility-staff', facilityId],
       })
     },
+  })
+
+  const resend = useMutation({
+    mutationFn: (member: StaffRecord) => resendInvitation(member),
   })
 
   const set = (patch: Partial<NewStaff>) =>
@@ -137,7 +143,13 @@ function TeamPage() {
             {phoneError ?? add.error?.message}
           </p>
         ) : null}
-        {add.isSuccess ? (
+        {add.data?.invitationSmsFailed ? (
+          <p role="alert" className="text-sm text-amber-700 sm:col-span-2">
+            {add.data.fullName} was added, but the invitation SMS could not be
+            sent. Check the number can receive messages, then use Resend
+            invitation below.
+          </p>
+        ) : add.isSuccess ? (
           <p role="status" className="text-sm text-emerald-700 sm:col-span-2">
             {add.data.status === 'Active'
               ? `${add.data.fullName} was added.`
@@ -149,6 +161,16 @@ function TeamPage() {
         </Button>
       </form>
 
+      {resend.error ? (
+        <p role="alert" className="text-sm text-red-700">
+          {resend.error.message}
+        </p>
+      ) : null}
+      {resend.isSuccess ? (
+        <p role="status" className="text-sm text-emerald-700">
+          A new invitation code was sent to {resend.data.fullName}.
+        </p>
+      ) : null}
       {staff.isPending ? <p className="text-sm">Loading staff…</p> : null}
       {staff.error ? (
         <p role="alert" className="text-sm text-red-700">
@@ -164,7 +186,24 @@ function TeamPage() {
                 {member.roles.join(', ')} · {member.contactPhone}
               </p>
             </div>
-            <p className="text-sm">{STATUS_LABELS[member.status] ?? member.status}</p>
+            <div className="flex items-center gap-3 text-sm">
+              <p>
+                {member.invitationPending
+                  ? 'Invitation not accepted'
+                  : (STATUS_LABELS[member.status] ?? member.status)}
+              </p>
+              {member.invitationPending ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={resend.isPending}
+                  onClick={() => resend.mutate(member)}
+                >
+                  Resend invitation
+                </Button>
+              ) : null}
+            </div>
           </li>
         ))}
       </ul>
