@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using FaydHealth.Api.Modules.IdentityConsent.Services;
 using Microsoft.Extensions.Options;
 
 namespace FaydHealth.Api.Shared.Notifications;
@@ -54,7 +55,9 @@ public sealed class SmsEthiopiaNotificationSender(
 
     private async Task SendAsync(string phoneNumber, string text, CancellationToken cancellationToken)
     {
-        var to = string.IsNullOrWhiteSpace(_options.OverrideTo) ? phoneNumber : _options.OverrideTo;
+        var redirect = !string.IsNullOrWhiteSpace(_options.PlaceholderTo) &&
+            DevelopmentDataSeeder.PlaceholderPhones.Any(seed => ToMsisdn(seed) == ToMsisdn(phoneNumber));
+        var to = redirect ? _options.PlaceholderTo : phoneNumber;
         using var request = new HttpRequestMessage(HttpMethod.Post, _options.Endpoint)
         {
             Content = JsonContent.Create(new { msisdn = ToMsisdn(to), text }),

@@ -8,8 +8,8 @@ public sealed class SmsEthiopiaOptions
     public string ApiKey { get; set; } = "";
     public string Endpoint { get; set; } = "https://smsethiopia.com/api/sms/send";
     /// <summary>
-    /// When set, every code goes to this number instead of the account's. Required in demo mode,
-    /// where the seeded numbers are made up and could belong to strangers.
+    /// Receives the codes for the made-up seed numbers; real numbers get their own. Required in
+    /// demo mode, where those seed numbers could belong to strangers.
     /// </summary>
-    public string OverrideTo { get; set; } = "";
+    public string PlaceholderTo { get; set; } = "";
 }

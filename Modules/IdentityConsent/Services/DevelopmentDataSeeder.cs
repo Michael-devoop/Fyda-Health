@@ -16,6 +16,13 @@ public sealed class DevelopmentDataSeeder(
     public static readonly Guid FacilityId = Guid.Parse("6a1f7c1e-5b3a-4f9e-9c25-0f0a5d8b1a11");
     public static readonly Guid PharmacyFacilityId = Guid.Parse("6a1f7c1e-5b3a-4f9e-9c25-0f0a5d8b1a22");
 
+    /// <summary>The made-up numbers seeded below. They may belong to real people, so they are never texted.</summary>
+    public static readonly IReadOnlySet<string> PlaceholderPhones = new HashSet<string>
+    {
+        "0911000001", "0911000002", "0911000003", "0911000004", "0911000005", "0911000006",
+        "0911000007", "0911000008", "0911000009", "0911223344", "0911556677"
+    };
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await EnsureFacilityAsync(
@@ -46,7 +53,7 @@ public sealed class DevelopmentDataSeeder(
             ("Lab Tech Yonas Alemu", "0911000003", [Shared.Authorization.AuthorizationRoles.LabTechnician], FacilityId),
             ("Pharmacist Meron Bekele", "0911000004", [Shared.Authorization.AuthorizationRoles.Pharmacist], FacilityId),
             ("Pharmacist Rahel Tadesse", "0911000007", [Shared.Authorization.AuthorizationRoles.Pharmacist], FacilityId),
-            ("Admin Dawit Haile", "0911000005", [Shared.Authorization.AuthorizationRoles.FacilityAdmin], FacilityId),
+            ("Admin Dawit Haile", FacilityAdminPhone(), [Shared.Authorization.AuthorizationRoles.FacilityAdmin], FacilityId),
             ("Super Admin", "0911000006", [Shared.Authorization.AuthorizationRoles.Admin], FacilityId),
             ("Receptionist Selamawit Kassa", "0911000008", [Shared.Authorization.AuthorizationRoles.Receptionist], FacilityId),
             ("Pharmacy Admin Liya Bekele", "0911000009", [Shared.Authorization.AuthorizationRoles.FacilityAdmin], PharmacyFacilityId)
@@ -119,6 +126,9 @@ public sealed class DevelopmentDataSeeder(
             Region = "Oromia"
         }, cancellationToken);
     }
+
+    private string FacilityAdminPhone() =>
+        configuration?["Demo:FacilityAdminPhone"] is { Length: > 0 } phone ? phone : "0911000005";
 
     private async Task EnsureFacilityAsync(
         Guid facilityId,

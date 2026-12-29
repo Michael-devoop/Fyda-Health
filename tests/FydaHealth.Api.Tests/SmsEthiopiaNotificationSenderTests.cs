@@ -16,13 +16,14 @@ public sealed class SmsEthiopiaNotificationSenderTests
         Assert.Equal(expected, SmsEthiopiaNotificationSender.ToMsisdn(input));
 
     [Theory]
-    [InlineData("", "251911000001")]
-    [InlineData("0922000002", "251922000002")]
-    public async Task OtpGoesToTheAccountUnlessOverridden(string overrideTo, string expected)
+    [InlineData("0911000001", "", "251911000001")]
+    [InlineData("0911000001", "0922000002", "251922000002")]
+    [InlineData("0933000003", "0922000002", "251933000003")]
+    public async Task OnlyPlaceholderNumbersAreRedirected(string account, string placeholderTo, string expected)
     {
         var handler = new Handler(HttpStatusCode.OK);
 
-        await Create(handler, overrideTo).SendOtpAsync("0911000001", "123987", "StaffMfa");
+        await Create(handler, placeholderTo).SendOtpAsync(account, "123987", "StaffMfa");
 
         Assert.Equal("test-key", handler.Key);
         Assert.Contains(expected, handler.Body);
@@ -43,9 +44,9 @@ public sealed class SmsEthiopiaNotificationSenderTests
             () => Create(new Handler(HttpStatusCode.OK, """{"sent":false}"""), "").SendOtpAsync("0911000001", "123987", "StaffMfa"));
     }
 
-    private static SmsEthiopiaNotificationSender Create(Handler handler, string overrideTo) => new(
+    private static SmsEthiopiaNotificationSender Create(Handler handler, string placeholderTo) => new(
         new HttpClient(handler),
-        Options.Create(new SmsEthiopiaOptions { ApiKey = "test-key", OverrideTo = overrideTo }),
+        Options.Create(new SmsEthiopiaOptions { ApiKey = "test-key", PlaceholderTo = placeholderTo }),
         NullLogger<SmsEthiopiaNotificationSender>.Instance,
         NullLogger<LoggingNotificationSender>.Instance);
 

@@ -73,9 +73,9 @@ if (demo && !builder.Environment.IsDevelopment() && (builder.Configuration["Demo
 
 // An SMSEthiopia API key switches one-time codes from the log to SMS.
 var smsSection = builder.Configuration.GetSection(SmsEthiopiaOptions.SectionName);
-// Demo mode also needs OverrideTo, so that made-up seed numbers are never texted.
+// Demo mode also needs PlaceholderTo, so that made-up seed numbers are never texted.
 if (!string.IsNullOrWhiteSpace(smsSection["ApiKey"]) &&
-    (!demo || !string.IsNullOrWhiteSpace(smsSection["OverrideTo"])))
+    (!demo || !string.IsNullOrWhiteSpace(smsSection["PlaceholderTo"])))
 {
     builder.Services.AddOptions<SmsEthiopiaOptions>()
         .Bind(smsSection)
