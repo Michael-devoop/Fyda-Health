@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   ListOrdered,
   Pill,
+  UserPlus,
   UsersRound,
 } from 'lucide-react'
 import { useTranslation } from '@fyda/i18n'
@@ -243,8 +244,20 @@ function RootLayout() {
     ...(canOpenPatients ? [patientsNavItem] : []),
   ]
 
+  const teamNavItem: AppShellNavItem = {
+    title: 'Staff',
+    isActive: pathname === '/team',
+    node: (
+      <Link to="/team">
+        <UserPlus className="size-4" />
+        <span>Staff</span>
+      </Link>
+    ),
+  }
+
   const facilityAdminNavItems: AppShellNavItem[] = [
     dashboardNavItem,
+    teamNavItem,
     ...(canOpenPatients ? [patientsNavItem] : []),
   ]
 

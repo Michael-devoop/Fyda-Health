@@ -22,6 +22,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as PrescriptionsRouteImport } from './routes/prescriptions'
 import { Route as QueueRouteImport } from './routes/queue'
+import { Route as TeamRouteImport } from './routes/team'
 import { Route as ConsentRequestRouteImport } from './routes/consent.request'
 import { Route as ConsentApprovalRequestIdRouteImport } from './routes/consent.approval.$requestId'
 import { Route as ConsentFaydaCallbackRouteImport } from './routes/consent.fayda.callback'
@@ -93,6 +94,11 @@ const QueueRoute = QueueRouteImport.update({
   path: '/queue',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConsentRequestRoute = ConsentRequestRouteImport.update({
   id: '/consent/request',
   path: '/consent/request',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/queue': typeof QueueRoute
+  '/team': typeof TeamRoute
   '/consent/request': typeof ConsentRequestRoute
   '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
   '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/queue': typeof QueueRoute
+  '/team': typeof TeamRoute
   '/consent/request': typeof ConsentRequestRoute
   '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
   '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/patients': typeof PatientsRoute
   '/prescriptions': typeof PrescriptionsRoute
   '/queue': typeof QueueRoute
+  '/team': typeof TeamRoute
   '/consent/request': typeof ConsentRequestRoute
   '/consent/approval/$requestId': typeof ConsentApprovalRequestIdRoute
   '/consent/fayda/callback': typeof ConsentFaydaCallbackRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/prescriptions'
     | '/queue'
+    | '/team'
     | '/consent/request'
     | '/consent/approval/$requestId'
     | '/consent/fayda/callback'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/prescriptions'
     | '/queue'
+    | '/team'
     | '/consent/request'
     | '/consent/approval/$requestId'
     | '/consent/fayda/callback'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/patients'
     | '/prescriptions'
     | '/queue'
+    | '/team'
     | '/consent/request'
     | '/consent/approval/$requestId'
     | '/consent/fayda/callback'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   PatientsRoute: typeof PatientsRoute
   PrescriptionsRoute: typeof PrescriptionsRoute
   QueueRoute: typeof QueueRoute
+  TeamRoute: typeof TeamRoute
   ConsentRequestRoute: typeof ConsentRequestRoute
   ConsentApprovalRequestIdRoute: typeof ConsentApprovalRequestIdRoute
   ConsentFaydaCallbackRoute: typeof ConsentFaydaCallbackRoute
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QueueRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/consent/request': {
       id: '/consent/request'
       path: '/consent/request'
@@ -411,6 +431,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatientsRoute: PatientsRoute,
   PrescriptionsRoute: PrescriptionsRoute,
   QueueRoute: QueueRoute,
+  TeamRoute: TeamRoute,
   ConsentRequestRoute: ConsentRequestRoute,
   ConsentApprovalRequestIdRoute: ConsentApprovalRequestIdRoute,
   ConsentFaydaCallbackRoute: ConsentFaydaCallbackRoute,
