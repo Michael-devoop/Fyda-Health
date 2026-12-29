@@ -1,9 +1,12 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FaydHealth.Api.Modules.IdentityConsent.Services;
 using Microsoft.Extensions.Options;
 
 namespace FaydHealth.Api.Shared.Notifications;
+
+public sealed class SmsDeliveryException() : HttpRequestException("The code could not be sent.");
 
 /// <summary>Texts one-time codes through SMSEthiopia. Notices without a code are only logged.</summary>
 public sealed class SmsEthiopiaNotificationSender(
@@ -71,8 +74,13 @@ public sealed class SmsEthiopiaNotificationSender(
         if (!accepted)
         {
             // Never log the message: it contains the code.
-            logger.LogError("SMSEthiopia rejected a message with status {Status}.", (int)response.StatusCode);
-            throw new HttpRequestException("The code could not be sent.");
+            // The provider's reason, with long numbers masked in case it echoes the code or phone.
+            var reason = Regex.Replace(await response.Content.ReadAsStringAsync(cancellationToken), @"\d{4,}", "****");
+            logger.LogError(
+                "SMSEthiopia rejected a message with status {Status}: {Reason}",
+                (int)response.StatusCode,
+                reason[..Math.Min(reason.Length, 300)]);
+            throw new SmsDeliveryException();
         }
     }
 }

@@ -1,6 +1,7 @@
 using FydaHealth.Api.Modules.ClinicalRecords.Services;
 using PharmServices = FaydaHealth.Pharmacy.Services;
 using RxServices = FaydaHealth.Prescriptions.Services;
+using FaydHealth.Api.Shared.Notifications;
 using Microsoft.AspNetCore.Http;
 
 namespace FydaHealth.Api.Common;
@@ -29,6 +30,11 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             var status = PrescriptionStatus(ex);
             logger.LogWarning("Prescription request refused: {Status} {Message}", status, ex.Message);
             await WriteProblem(http, status, ex.Message);
+        }
+        catch (SmsDeliveryException)
+        {
+            // Already logged by the sender.
+            await WriteProblem(http, 502, "We could not send the SMS code to this phone number.");
         }
         catch (Exception ex)
         {
